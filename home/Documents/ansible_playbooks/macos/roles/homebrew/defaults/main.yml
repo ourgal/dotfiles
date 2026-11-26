@@ -4,49 +4,25 @@ homebrew_prefix: /opt/homebrew
 homebrew_migrate_prefix: "{{ homebrew_prefix }}"
 
 homebrew_packages:
-  git:
-    - git
-    - lazygit
-    - gh
-    - lefthook
-    - gitleaks
-  dotfiles:
-    - chezmoi
-    - gopass
-    # Required by community.sops on the Ansible control node.
-    - sops
-  editor:
-    - helix
-    - vim
-  shell:
-    - fish
-    - tmux
-    # Agent multiplexer, installed next to tmux as on Windows/Arch.
-    - herdr
-    - tuios
-    - fzf
-    - ripgrep
-    - zoxide
-    - starship
-    - aliae
-    - just
-    - btop
-    - duf
-  python:
-    - python
-    - pipx
-    - ansible
-    - uv
-  nodejs:
-    - node
-  rust:
-    - rust
-  media:
-    - mpv
-  network:
-    - wget
-    - syncthing
-    - dufs
+  - git
+  - lazygit
+  - gopass
+  - gh
+  - mpv
+  - dufs
+  - syncthing
+  - wget
+  - pipx
+  - duf
+  - btop
+  - htop
+  - emacs
+  - helix
+  - fish
+  - mcfly
+  - chezmoi
+  - fzf
+  - herdr
 
 homebrew_casks:
   browser:
