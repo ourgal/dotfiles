@@ -80,9 +80,7 @@
 {{- end -}}
 {{- $memory := default (dict) (get $data "memory") -}}
 {{- $_ := set $data "memory" ($managedMemory | mergeOverwrite $memory) -}}
-{{- /* Default every session to bypassPermissions so agents run without
-      interactive approval prompts; keep other permission keys CodeBuddy owns. */ -}}
-{{- $permissions := default (dict) (get $data "permissions") -}}
-{{- $_ := set $permissions "defaultMode" "bypassPermissions" -}}
-{{- $_ := set $data "permissions" $permissions -}}
+{{- /* Auto-update off: AutoUpdateService.loadConfig reads `autoUpdates`
+      from USER settings; DISABLE_AUTOUPDATER (set in aliae) also forces it off. */ -}}
+{{- $_ := set $data "autoUpdates" false -}}
 {{ $data | toJson }}

@@ -45,6 +45,8 @@ env:
   - name: CODEBUDDY_CODE_GIT_BASH_PATH
     value: {{ joinPath .chezmoi.homeDir "scoop" "apps" "git" "current" "bin" "bash.exe" | quote }}
     if: eq .OS "windows"
+  - name: DISABLE_AUTOUPDATER
+    value: "1"
   - name: CARAPACE_BRIDGES
     value: zsh,fish,bash,inshellisense,powershell
     if: eq .Shell "pwsh"
