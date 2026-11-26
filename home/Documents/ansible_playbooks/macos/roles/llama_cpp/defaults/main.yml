@@ -25,7 +25,7 @@ llama_cpp_port: 8080
 # inventory/group_vars/secrets.sops.yml (sops+age, auto-loaded by the
 # community.sops vars plugin); empty means no auth.
 llama_cpp_api_key: ""
-llama_cpp_context: 32768
+llama_cpp_context: 131072
 # One slot on a 16 GiB Mac mini: KV cache grows with context and concurrency.
 llama_cpp_parallel: 1
 llama_cpp_n_gpu_layers: 99
