@@ -17,6 +17,10 @@
     name: "{{ mlx_vlm_service }}"
     state: stopped
     enabled: false
+    # The plist sets KeepAlive: true. A plain `launchctl stop` makes launchd
+    # relaunch the job instantly, so MLX keeps port 8080 and llama.cpp cannot
+    # bind. This rewrites KeepAlive to false before stopping.
+    force_stop: true
 
 - name: Remove the Bonsai MLX model
   tags:
