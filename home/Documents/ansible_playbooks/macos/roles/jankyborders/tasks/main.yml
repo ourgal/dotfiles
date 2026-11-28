@@ -8,6 +8,8 @@
   community.general.homebrew_tap:
     name: "{{ jankyborders_tap }}"
     state: present
+    # Newer Homebrew refuses to load formulae from untrusted third-party taps.
+    trust: true
     path: "{{ jankyborders_prefix }}/bin"
 
 - name: Install JankyBorders
