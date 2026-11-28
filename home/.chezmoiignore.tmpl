@@ -4,6 +4,8 @@
 !.hermes/
 !.hermes/skills/
 !.hermes/skills/**
+!.hermes/plugins/
+!.hermes/plugins/**
 !.hermes/shell-hooks-allowlist.json
 !.hermes/agent-hooks/
 .hermes/agent-hooks/*
@@ -95,6 +97,8 @@ AppData/Local/hermes/*
 !AppData/Local/hermes/skills/
 !AppData/Local/hermes/skills/**
 {{ if lookPath "hermes" -}}
+!AppData/Local/hermes/plugins/
+!AppData/Local/hermes/plugins/**
 # Hermes task-end hook: config + consent + script (Windows home is AppData\Local\hermes).
 !AppData/Local/hermes/config.yaml
 !AppData/Local/hermes/shell-hooks-allowlist.json

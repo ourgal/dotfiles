@@ -212,6 +212,20 @@
     url = {{ print $mirror "https://github.com/MrDLingters/KanagawaWin11" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
+{{ if lookPath "hermes" -}}
+{{ if eq .chezmoi.os "windows" -}}
+["AppData/Local/hermes/plugins/ponytail"]
+    type = "git-repo"
+    url = {{ print $mirror "https://github.com/dietrichgebert/ponytail" | quote }}
+    refreshPeriod = "168h"
+{{ end -}}
+{{ if eq .chezmoi.os "linux" "android" "darwin" -}}
+[".hermes/plugins/ponytail"]
+    type = "git-repo"
+    url = {{ print $mirror "https://github.com/dietrichgebert/ponytail" | quote }}
+    refreshPeriod = "168h"
+{{ end -}}
+{{ end -}}
 
 # [[[ fish plugins (cloned here, linked from .config/fish) ]]]
 {{ if lookPath "fish" -}}
