@@ -1,0 +1,12 @@
+---
+hyprmac_enabled: true
+# Ships in homebrew-cask's own tap, so unlike deskflow it needs no tap task.
+hyprmac_cask: hyprmac
+hyprmac_prefix: /opt/homebrew
+hyprmac_app: /Applications/HyprMac.app
+
+# The Hypr modifier is a single physical key: leftCommand or rightCommand.
+# Left matches the `cmd - h` binds the retired skhdrc used; the right key would
+# leave the ⌘S/⌘T/⌘W/⌘1–9 chords to macOS.
+hyprmac_hypr_key: leftCommand
+hyprmac_config: "{{ ansible_facts.user_dir }}/Library/Application Support/HyprMac/config.json"

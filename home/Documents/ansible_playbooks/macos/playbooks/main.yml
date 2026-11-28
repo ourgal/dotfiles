@@ -31,6 +31,10 @@
     # chezmoi; this role installs the formulae and their login services, or
     # stops and disables them when yabai_skhd_enabled is false.
     - role: yabai_skhd
+    # Hyprland-style dwindle tiling from a signed .app, the successor to the
+    # yabai + skhd pair above. Accessibility is granted by hand once.
+    - role: hyprmac
+      when: hyprmac_enabled | bool
     # KVM: one keyboard and mouse across this Mac, the Windows box and the
     # Linux ones. Installed from the upstream deskflow tap; macOS still needs a
     # manual Accessibility + Input Monitoring pass on the first launch.

@@ -1,0 +1,63 @@
+---
+# Hyprland-style dwindle tiling as a signed, notarized .app: SIP stays on and
+# there is no LaunchAgent for us to own — the app registers its own login item
+# and updates itself through Sparkle, so `brew upgrade` leaves it alone.
+- name: Install the HyprMac cask
+  tags:
+    - pkg
+    - hyprmac
+    - install
+  community.general.homebrew_cask:
+    name: "{{ hyprmac_cask }}"
+    state: present
+    path: "{{ hyprmac_prefix }}/bin"
+    accept_external_apps: true
+
+- name: Create the HyprMac config directory
+  tags:
+    - config
+    - hyprmac
+  ansible.builtin.file:
+    path: "{{ hyprmac_config | dirname }}"
+    state: directory
+    mode: "0755"
+
+# Every setting lives in config.json and the app reloads it within a couple of
+# seconds, so the file is the only way to set the Hypr key from here. Only
+# hyprKey is rewritten; the rest is the app's own state. Its decoder requires
+# keybinds, gapSize, outerPadding and enabled, so a fresh Mac gets a skeleton
+# with the app's own defaults and an empty keybind list, which the loader fills
+# with the full default set.
+- name: Read the HyprMac config
+  tags:
+    - config
+    - hyprmac
+  ansible.builtin.slurp:
+    src: "{{ hyprmac_config }}"
+  register: hyprmac_config_raw
+  failed_when: false
+
+- name: Point the Hypr key at the Command key
+  tags:
+    - config
+    - hyprmac
+  ansible.builtin.copy:
+    dest: "{{ hyprmac_config }}"
+    mode: "0644"
+    content: >-
+      {{ (hyprmac_config_raw.content | b64decode | from_json
+          if hyprmac_config_raw.content is defined
+          else {'keybinds': [], 'gapSize': 8, 'outerPadding': 8, 'enabled': true})
+         | combine({'hyprKey': hyprmac_hypr_key}) | to_json }}
+
+# It tiles nothing until Accessibility is granted in System Settings on first
+# launch, which no task can do; starting it only brings up the setup prompt.
+- name: Start HyprMac
+  tags:
+    - service
+    - hyprmac
+  ansible.builtin.command:
+    argv:
+      - open
+      - "{{ hyprmac_app }}"
+  changed_when: false
