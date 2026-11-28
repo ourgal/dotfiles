@@ -23,11 +23,11 @@
     mode: "0755"
 
 # Every setting lives in config.json and the app reloads it within a couple of
-# seconds, so the file is the only way to set the Hypr key and keybinds from
-# here. Only hyprKey and the Hyper+Return bind are rewritten; the rest is the
-# app's own state. Its decoder requires keybinds, gapSize, outerPadding and
-# enabled, so a fresh Mac gets a skeleton with the app's own defaults and an
-# empty keybind list, which the loader fills with the full default set.
+# seconds, so the file is the only way to set the Hypr key, keybinds and
+# windowRules from here. Those three are rewritten; the rest is the app's own
+# state. Its decoder requires keybinds, gapSize, outerPadding and enabled, so a
+# fresh Mac gets a skeleton with the app's own defaults and an empty keybind
+# list, which the loader fills with the full default set.
 - name: Read the HyprMac config
   tags:
     - config
@@ -37,7 +37,7 @@
   register: hyprmac_config_raw
   failed_when: false
 
-- name: Point the Hypr key at the Command key and Hyper+Return at kitty
+- name: Point the Hypr key at the Command key, bind Hyper+Return at kitty and pin window rules
   tags:
     - config
     - hyprmac
@@ -51,9 +51,10 @@
     mode: "0644"
     # Anything already on the Hypr+Return chord is dropped (the shipped default
     # opens Terminal.app, and duplicate chords are unsupported), then the kitty
-    # bind is appended. Appending last makes a re-run byte-identical. The `int`
-    # filters keep keyCode a JSON number: a templated var would be a string the
-    # app's UInt16 decoder rejects.
+    # bind is appended. windowRules keeps existing rules and replaces any rule
+    # for the same bundleID before appending the new one, so both merges are
+    # byte-identical on a re-run. The `int` filters keep keyCode a JSON number:
+    # a templated var would be a string the app's UInt16 decoder rejects.
     content: |
       {%- set kept = [] -%}
       {%- for bind in hyprmac_saved.keybinds | default([]) -%}
@@ -61,12 +62,17 @@
       {%-     set _ = kept.append(bind) -%}
       {%-   endif -%}
       {%- endfor -%}
+      {%- set ns = namespace(rules=hyprmac_saved.windowRules | default([])) -%}
+      {%- for rule in hyprmac_window_rules | default([]) -%}
+      {%-   set ns.rules = ns.rules | rejectattr("bundleID", "equalto", rule.bundleID) | list + [rule] -%}
+      {%- endfor -%}
       {{ hyprmac_saved | combine({
            'hyprKey': hyprmac_hypr_key,
            'keybinds': kept + [{
              'keyCode': hyprmac_terminal_key_code | int,
              'modifiers': 1,
-             'action': {'launchApp': {'bundleID': hyprmac_terminal_bundle_id}}}]})
+             'action': {'launchApp': {'bundleID': hyprmac_terminal_bundle_id}}}],
+           'windowRules': ns.rules})
          | to_json }}
 
 # No explicit `open` here: the login item below starts the app in the
