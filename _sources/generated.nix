@@ -96,10 +96,10 @@
   };
   pi-coding-agent = {
     pname = "pi-coding-agent";
-    version = "1.6.1";
+    version = "1.7.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-linux-x64.tar.gz";
-      sha256 = "sha256-PH8AcV61EuFlwNqMrTFNc8g7VNW/d0i+Stxhj8g1e2g=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.7.0/pi-linux-x64.tar.gz";
+      sha256 = "sha256-QvftZ+g/cn/lHdJ0bVDcRcfReEFZqVGClqKCQCrGj0o=";
     };
   };
   rtk = {
