@@ -19,6 +19,17 @@ src.github = "5rahim/seanime"
 src.prefix = "v"
 fetch.url = "https://github.com/5rahim/seanime/releases/download/v$ver/seanime-$ver_Linux_x86_64.tar.gz"
 
+# Same release, macOS assets: consumed by the macOS seanime role via _sources/generated.json.
+[seanime_macos_arm64]
+src.github = "5rahim/seanime"
+src.prefix = "v"
+fetch.url = "https://github.com/5rahim/seanime/releases/download/v$ver/seanime-$ver_MacOS_arm64.tar.gz"
+
+[seanime_macos_x86_64]
+src.github = "5rahim/seanime"
+src.prefix = "v"
+fetch.url = "https://github.com/5rahim/seanime/releases/download/v$ver/seanime-$ver_MacOS_x86_64.tar.gz"
+
 [tuios]
 src.github = "Gaurav-Gosain/tuios"
 src.prefix = "v"

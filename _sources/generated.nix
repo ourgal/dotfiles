@@ -118,6 +118,22 @@
       sha256 = "sha256-GlWm6UVdmPGAp1and1x6SgeCiOxnN/Eogeo4L1yght0=";
     };
   };
+  seanime_macos_arm64 = {
+    pname = "seanime_macos_arm64";
+    version = "3.10.5";
+    src = fetchurl {
+      url = "https://github.com/5rahim/seanime/releases/download/v3.10.5/seanime-3.10.5_MacOS_arm64.tar.gz";
+      sha256 = "sha256-xfPbdz+Bbf7uifZJsuAopM5Z2N9mtfMphYw4uTGvWt0=";
+    };
+  };
+  seanime_macos_x86_64 = {
+    pname = "seanime_macos_x86_64";
+    version = "3.10.5";
+    src = fetchurl {
+      url = "https://github.com/5rahim/seanime/releases/download/v3.10.5/seanime-3.10.5_MacOS_x86_64.tar.gz";
+      sha256 = "sha256-W/EdL6GEYKkNGBT+hZ1VneRLbx9eooxKLj0N/CTc2iY=";
+    };
+  };
   tuios = {
     pname = "tuios";
     version = "0.13.3";
