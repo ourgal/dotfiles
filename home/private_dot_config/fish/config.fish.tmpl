@@ -1,7 +1,7 @@
 if status is-interactive
     set -g fish_greeting
 
-    {{ $aliae := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "aliae" "opt" (list "shell" "fish" "aliae" "enable") "os" (list "linux" "android")) | trim | atoi -}}
+    {{ $aliae := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "aliae" "opt" (list "shell" "fish" "aliae" "enable") "os" (list "linux" "android" "darwin")) | trim | atoi -}}
     # [[[ aliae
     {{ if $aliae -}}
     # Runtime init so env/alias changes in ~/.aliae.yaml need no re-apply.

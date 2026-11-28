@@ -4,3 +4,11 @@
 # ~/.zprofile is owned by the Python installer, so this lives in ~/.zshrc.
 path=("/opt/homebrew/bin" "/opt/homebrew/sbin" ${path:#/opt/homebrew/bin} ${path:#/opt/homebrew/sbin})
 export PATH
+
+# [[[ aliae
+{{ $aliae := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "aliae" "opt" (list "shell" "zsh" "aliae" "enable") "os" "darwin") | trim | atoi -}}
+{{ if $aliae -}}
+# Runtime init so env/alias changes in ~/.aliae.yaml need no re-apply.
+eval "$(aliae init zsh --print)"
+{{ end -}}
+# ]]]
