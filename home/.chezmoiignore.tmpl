@@ -1284,7 +1284,7 @@ AppData/Roaming/maki/*
 {{ end -}}
 {{ end -}}
 {{ if lookPath "gmc" -}}
-{{ if eq .chezmoi.os "linux" "android" -}}
+{{ if eq .chezmoi.os "linux" "android" "darwin" -}}
 !.config/geminicommit/
 !.config/geminicommit/**
 {{ end -}}

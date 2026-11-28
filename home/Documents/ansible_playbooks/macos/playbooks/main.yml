@@ -11,6 +11,11 @@
     # Before homebrew: its geerlingguy role calls git, which needs the CLT.
     - role: xcode_clt
     - role: homebrew
+    # No maintained Homebrew formula exists (the upstream tap's formula is
+    # stale), so the pinned GitHub tarball is unpacked into ~/.local/bin,
+    # like the Arch nvfetcher role. Config is chezmoi's ~/.config/geminicommit/config.toml.
+    - role: geminicommit
+      when: geminicommit_enabled | bool
     # Syncthing config files are managed by chezmoi at ~/.config/syncthing;
     # this role installs the user LaunchAgent that runs the daemon.
     - role: syncthing

@@ -1,0 +1,111 @@
+---
+- name: Verify the nvfetcher sources file
+  ansible.builtin.stat:
+    path: "{{ geminicommit_sources }}"
+  register: geminicommit_sources_stat
+  tags:
+    - pkg
+    - geminicommit
+
+- name: Fail when nvfetcher sources are missing
+  ansible.builtin.assert:
+    that: geminicommit_sources_stat.stat.exists
+    fail_msg: >-
+      {{ geminicommit_sources }} is missing; run the nvfetcher workflow or generate
+      _sources/generated.json before installing geminicommit.
+  tags:
+    - pkg
+    - geminicommit
+
+# The marker is the pin itself (version + checksum), so a refreshed pin always
+# triggers a reinstall even when the archive filename stays the same.
+- name: Set the expected geminicommit marker
+  ansible.builtin.set_fact:
+    geminicommit_marker: "{{ geminicommit_pin.version }}|{{ geminicommit_pin.src.sha256 }}"
+  tags:
+    - pkg
+    - geminicommit
+
+- name: Check the installed geminicommit marker
+  ansible.builtin.slurp:
+    src: "{{ geminicommit_version_file }}"
+  register: geminicommit_installed
+  changed_when: false
+  failed_when: false
+  tags:
+    - pkg
+    - geminicommit
+
+- name: Check the installed geminicommit binary
+  ansible.builtin.stat:
+    path: "{{ geminicommit_binary }}"
+  register: geminicommit_binary_stat
+  changed_when: false
+  tags:
+    - pkg
+    - geminicommit
+
+- name: Install geminicommit
+  when: >-
+    geminicommit_installed.failed or
+    (geminicommit_installed.content | default('') | b64decode | trim) != geminicommit_marker or
+    not geminicommit_binary_stat.stat.exists
+  tags:
+    - pkg
+    - geminicommit
+    - install
+  block:
+    - name: Create geminicommit directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ geminicommit_bin_dir }}"
+        - "{{ geminicommit_data_dir }}"
+        - "{{ geminicommit_cache_dir }}"
+
+    - name: Reset the geminicommit staging directory
+      ansible.builtin.file:
+        path: "{{ geminicommit_staging_dir }}"
+        state: absent
+
+    - name: Create the geminicommit staging directory
+      ansible.builtin.file:
+        path: "{{ geminicommit_staging_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Download geminicommit and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ geminicommit_pin.src.url }}"
+        dest: "{{ geminicommit_cache_dir }}/{{ geminicommit_pin.src.url.split('/') | last }}"
+        checksum: "sha256:{{ geminicommit_pin.src.sha256 | sri_sha256_hex }}"
+        mode: '0600'
+      retries: 3
+      delay: 5
+
+    # unarchive demands GNU tar, which macOS lacks. bsdtar handles .tar.gz
+    # natively; extract the whole (single-binary) archive into staging.
+    - name: Extract geminicommit
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - -C
+          - "{{ geminicommit_staging_dir }}"
+          - -xzf
+          - "{{ geminicommit_cache_dir }}/{{ geminicommit_pin.src.url.split('/') | last }}"
+      changed_when: true
+
+    - name: Install the geminicommit binary
+      ansible.builtin.copy:
+        src: "{{ geminicommit_staging_dir }}/gmc"
+        dest: "{{ geminicommit_binary }}"
+        mode: '0755'
+        remote_src: true
+
+    - name: Record the installed geminicommit pin
+      ansible.builtin.copy:
+        dest: "{{ geminicommit_version_file }}"
+        content: "{{ geminicommit_marker }}\n"
+        mode: '0644'

@@ -1,0 +1,16 @@
+---
+geminicommit_enabled: true
+# The pin comes from the same nvfetcher source of truth as the Arch role:
+# .github/workflows/nvfetcher.yaml refreshes _sources/generated.json daily.
+geminicommit_sources: "{{ ansible_facts.user_dir }}/.local/share/chezmoi/_sources/generated.json"
+geminicommit_pin_name: "{{ 'geminicommit_macos_arm64' if ansible_facts.architecture == 'arm64' else 'geminicommit_macos_x86_64' }}"
+geminicommit_pin: "{{ (lookup('file', geminicommit_sources) | from_json)[geminicommit_pin_name] }}"
+# Installed for this user only; no maintained Homebrew formula exists, so the
+# pinned release tarball is unpacked into ~/.local/bin (on PATH via aliae).
+geminicommit_user_home: "{{ ansible_facts.user_dir }}"
+geminicommit_bin_dir: "{{ geminicommit_user_home }}/.local/bin"
+geminicommit_binary: "{{ geminicommit_bin_dir }}/gmc"
+geminicommit_data_dir: "{{ geminicommit_user_home }}/.local/share/geminicommit"
+geminicommit_cache_dir: "{{ geminicommit_data_dir }}/cache"
+geminicommit_staging_dir: "{{ geminicommit_data_dir }}/staging"
+geminicommit_version_file: "{{ geminicommit_data_dir }}/version"
