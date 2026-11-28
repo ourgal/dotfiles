@@ -1036,6 +1036,12 @@ AppData/Roaming/pet/*
 !.config/Seanime/
 .config/Seanime/*
 !.config/Seanime/config.toml
+{{ else if eq .chezmoi.os "darwin" -}}
+!Videos/Seanime/
+!Videos/Seanime/**
+!Library/Application Support/Seanime/
+Library/Application Support/Seanime/*
+!Library/Application Support/Seanime/config.toml
 {{ end -}}
 {{ end -}}
 # ]]]
