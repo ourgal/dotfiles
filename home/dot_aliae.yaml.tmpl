@@ -17,6 +17,10 @@ alias:
     value: xset dpms force off
     type: function
     if: eq .OS "linux"
+  - name: scroff
+    value: pmset displaysleepnow
+    type: function
+    if: eq .OS "darwin"
 env:
   - name: EDITOR
     value: {{ includeTemplate "editor" . | quote }}
