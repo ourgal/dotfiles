@@ -606,6 +606,12 @@ Library/Deskflow/*
 !Library/Deskflow/Deskflow.conf
 {{ end -}}
 {{ end -}}
+# [[[ jankyborders
+{{ if and (eq .chezmoi.os "darwin") (lookPath "borders") -}}
+!.config/borders/
+!.config/borders/**
+{{ end -}}
+# ]]]
 {{ if eq .chezmoi.os "linux" -}}
 {{ if lookPath "deskflow-core" -}}
 !.config/Deskflow/

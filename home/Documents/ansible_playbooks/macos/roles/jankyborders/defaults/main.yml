@@ -1,0 +1,16 @@
+---
+jankyborders_enabled: true
+# JankyBorders is not in homebrew-core or homebrew-cask: it is a formula in the
+# author's own tap (FelixKratz/formulae -> FelixKratz/homebrew-formulae), so the
+# tap has to be trusted and added before the formula can resolve.
+jankyborders_tap: FelixKratz/formulae
+jankyborders_formula: borders
+jankyborders_prefix: /opt/homebrew
+
+# ~/.config/borders/bordersrc is managed by chezmoi. The formula's own service
+# runs `borders` with no arguments, and in that case the binary reads this file
+# on start (and on restart), so the appearance lives there, not in arguments.
+jankyborders_config: "{{ ansible_facts.user_dir }}/.config/borders/bordersrc"
+
+# JankyBorders needs macOS 14+ and no Accessibility grant: it draws the border
+# from the window server instead of the accessibility API.
