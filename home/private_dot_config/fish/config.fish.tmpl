@@ -4,6 +4,15 @@ if status is-interactive
     {{ $aliae := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "aliae" "opt" (list "shell" "fish" "aliae" "enable") "os" (list "linux" "android" "darwin")) | trim | atoi -}}
     # [[[ aliae
     {{ if $aliae -}}
+    # The path fallback further down only runs without aliae, so aliae's own
+    # install dir may still be off PATH here. Prepend the first dir that has
+    # the binary so the init call below resolves.
+    for _aliae_dir in ~/.local/bin $PREFIX/bin /opt/homebrew/bin /usr/local/bin ~/go/bin ~/scoop/shims
+        if test -x $_aliae_dir/aliae
+            fish_add_path --prepend $_aliae_dir
+            break
+        end
+    end
     # Runtime init so env/alias changes in ~/.aliae.yaml need no re-apply.
     aliae init fish --print | source
     {{ end -}}
