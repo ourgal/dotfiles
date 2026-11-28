@@ -4,6 +4,41 @@
     (set-language-environment "UTF-8")
     (setenv "CC" "gcc")) ; or "cl" if using MSVC
 
+;; PERF: Raise the subprocess pipe limits together. Doom's early-init sets both
+;; to 64kb, but eglot and other subprocess-backed tools benefit from larger
+;; reads, especially on Windows where IPC is comparatively expensive.
+(when (eq system-type 'windows-nt)
+  (setq read-process-output-max (* 1024 1024)
+        w32-pipe-buffer-size (* 1024 1024)))
+
+;; PERF: Windows PATH is long and `executable-find' is called repeatedly while
+;; modules load. Cache results here (not in config.el, which loads too late),
+;; keyed on the search path so a later `exec-path'/`exec-suffixes' change can
+;; never return a stale result.
+(when (eq system-type 'windows-nt)
+  (setq exec-suffixes '("" ".exe" ".bat")
+        exec-path (delete-dups (mapcar #'directory-file-name exec-path))))
+
+(defvar my-executable-find-cache (make-hash-table :test 'equal :size 100))
+(defvar my-executable-find-cache-miss (make-symbol "miss"))
+
+(defun my-executable-find-clear-cache ()
+  "Clear the `executable-find' result cache."
+  (clrhash my-executable-find-cache))
+
+(define-advice executable-find
+    (:around (orig-fun command &optional remote) my-executable-find-cache-advice)
+  (if remote
+      (funcall orig-fun command remote)
+    (let* ((key (list command exec-path exec-suffixes))
+           (cached (gethash key my-executable-find-cache my-executable-find-cache-miss)))
+      (if (eq cached my-executable-find-cache-miss)
+          (puthash key (funcall orig-fun command) my-executable-find-cache)
+        cached))))
+
+;; Drop the startup cache once the final `exec-path' is in place.
+(add-hook 'after-init-hook #'my-executable-find-clear-cache)
+
 ;; This file controls what Doom modules are enabled and what order they load
 ;; in. Remember to run 'doom sync' after modifying it!
 

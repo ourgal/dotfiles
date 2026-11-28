@@ -83,8 +83,6 @@
 
 (+global-word-wrap-mode)
 
-(global-visual-line-mode)
-
 (when (not (eq system-type 'windows-nt))
     (add-hook! 'after-save-hook #'executable-make-buffer-file-executable-if-script-p))
 
@@ -305,27 +303,6 @@
         browse-url-text-browser nil
         browse-url-browser-function 'eww-browse-url
         sgml-validate-command nil)
-
-  ;; exec
-  (when (eq system-type 'windows-nt)
-    (setq exec-suffixes '("" ".exe" ".bat")
-          exec-path (delete-dups (mapcar #'directory-file-name exec-path))))
-
-  (defvar my-executable-find-cache (make-hash-table :test 'equal :size 100))
-  (defvar my-executable-find-cache-miss (make-symbol "miss"))
-
-  (defun my-executable-find-clear-cache ()
-    (clrhash my-executable-find-cache))
-
-  (define-advice executable-find
-      (:around (orig-fun command &optional remote)
-               my-executable-find-cache-advice)
-    (if remote
-        (funcall orig-fun command remote)
-      (let ((cached (gethash command my-executable-find-cache my-executable-find-cache-miss)))
-        (if (eq cached my-executable-find-cache-miss)
-            (puthash command (funcall orig-fun command) my-executable-find-cache)
-          cached))))
 
   ;; dired
   (setq shell-command-guess-open nil)

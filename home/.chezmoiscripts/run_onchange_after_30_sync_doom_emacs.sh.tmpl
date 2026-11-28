@@ -8,16 +8,17 @@
 set -euo pipefail
 {{ if stat (joinPath .chezmoi.homeDir ".config" "doom" "config.el") -}}
 
-{{ $homeDir := .chezmoi.homeDir -}}
-    {{ range (glob (joinPath $homeDir ".config" "doom" "**" "*.el")) -}}
-#   {{ include . | sha256sum }}
-    {{ end -}}
+{{ $doomdir := joinPath .chezmoi.homeDir ".config" "doom" -}}
+# Only init.el and packages.el affect `doom sync'; config.el does not require it.
+# If $DOOMDIR/autoload/*.el is ever added, include it in this hash.
+# {{ include (joinPath $doomdir "init.el") | sha256sum }}
+# {{ include (joinPath $doomdir "packages.el") | sha256sum }}
 # {{ output "git" "-C" $doom_dir "rev-parse" "HEAD" }}
 # {{ output "emacs" "--version" | trim | splitList "\n" | first }}
 {{ if joinPath $doom_dir ".local" | stat | not }}
-{{ $doom_bin }} install
+{{ $doom_bin }} install -!
 {{ else -}}
-{{ $doom_bin }} sync
+{{ $doom_bin }} sync -!
 {{ end -}}
 
 {{ end -}}
