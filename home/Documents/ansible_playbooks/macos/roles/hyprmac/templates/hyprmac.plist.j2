@@ -4,10 +4,12 @@
 <dict>
   <key>Label</key>
   <string>{{ hyprmac_service }}</string>
-  <!-- One shot: `open` launches the .app and exits, so no KeepAlive. -->
+  <!-- One shot: `open` launches the .app and exits, so no KeepAlive. -g keeps
+       it from stealing focus or raising its windows at login. -->
   <key>ProgramArguments</key>
   <array>
     <string>/usr/bin/open</string>
+    <string>-g</string>
     <string>-a</string>
     <string>{{ hyprmac_app }}</string>
   </array>

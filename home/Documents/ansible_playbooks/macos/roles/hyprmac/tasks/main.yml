@@ -69,17 +69,9 @@
              'action': {'launchApp': {'bundleID': hyprmac_terminal_bundle_id}}}]})
          | to_json }}
 
-# It tiles nothing until Accessibility is granted in System Settings on first
-# launch, which no task can do; starting it only brings up the setup prompt.
-- name: Start HyprMac
-  tags:
-    - service
-    - hyprmac
-  ansible.builtin.command:
-    argv:
-      - open
-      - "{{ hyprmac_app }}"
-  changed_when: false
+# No explicit `open` here: the login item below starts the app in the
+# background, and bringing a GUI app forward during an apply is unwanted.
+# Accessibility is granted by hand once in System Settings; no task can do it.
 
 # The app's "Launch at login" switch is SMAppService state with no CLI, so this
 # LaunchAgent is what gets it up after a reboot.
