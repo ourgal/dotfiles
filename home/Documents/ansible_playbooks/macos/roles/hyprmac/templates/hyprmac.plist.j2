@@ -4,14 +4,16 @@
 <dict>
   <key>Label</key>
   <string>{{ hyprmac_service }}</string>
-  <!-- One shot: `open` launches the .app and exits, so no KeepAlive. -g keeps
-       it from stealing focus or raising its windows at login. -->
+  <!-- One shot: no KeepAlive. The pgrep guard matters twice: `open` on an app
+       that is already running is a "reopen", and HyprMac answers that by
+       raising its Settings window. The app can already be up from its own
+       Launch at login switch, or from an earlier apply in this session. -g
+       keeps a real launch from stealing focus. -->
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/bin/open</string>
-    <string>-g</string>
-    <string>-a</string>
-    <string>{{ hyprmac_app }}</string>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>pgrep -qx HyprMac || exec /usr/bin/open -g -a {{ hyprmac_app }}</string>
   </array>
   <key>RunAtLoad</key>
   <true/>
