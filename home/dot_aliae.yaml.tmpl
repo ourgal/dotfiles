@@ -32,6 +32,10 @@ env:
     value: {{ includeTemplate "editor" . | quote }}
   - name: GOPROXY
     value: {{ printf "%s,direct" .my.go_proxy | quote }}
+  # XDG base dirs for XDG-compliant apps that expect ~/.config on macOS.
+  - name: XDG_CONFIG_HOME
+    value: {{ joinPath .chezmoi.homeDir ".config" | quote }}
+    if: eq .OS "darwin"
   - name: TERM
     value: xterm-256color
     if: eq .Shell "pwsh"
