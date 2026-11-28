@@ -25,6 +25,11 @@
     # chezmoi; this role installs the formulae and their login services.
     - role: yabai_skhd
       when: yabai_skhd_enabled | bool
+    # KVM: one keyboard and mouse across this Mac, the Windows box and the
+    # Linux ones. Installed from the upstream deskflow tap; macOS still needs a
+    # manual Accessibility + Input Monitoring pass on the first launch.
+    - role: deskflow
+      when: deskflow_enabled | bool
     # Needs npm from the Homebrew `node` formula above.
     - role: npm
     - role: pipx

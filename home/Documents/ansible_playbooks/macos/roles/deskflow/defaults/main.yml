@@ -1,0 +1,10 @@
+---
+deskflow_enabled: true
+# Not in homebrew-cask: the upstream project publishes the cask in its own
+# tap, and newer Homebrew loads a third-party tap only once it is trusted.
+deskflow_tap: deskflow/tap
+deskflow_cask: deskflow
+deskflow_prefix: /opt/homebrew
+
+# The app is useless until Accessibility and Input Monitoring are granted in
+# System Settings; no task can toggle those, so the first launch is manual.

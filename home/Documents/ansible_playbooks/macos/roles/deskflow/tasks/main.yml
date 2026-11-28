@@ -1,0 +1,23 @@
+---
+# Same shape as yabai_skhd: the user's own Homebrew prefix, no become.
+- name: Add the Deskflow tap
+  tags:
+    - pkg
+    - deskflow
+  community.general.homebrew_tap:
+    name: "{{ deskflow_tap }}"
+    state: present
+    # Newer Homebrew refuses to load casks from untrusted third-party taps.
+    trust: true
+    path: "{{ deskflow_prefix }}/bin"
+
+- name: Install the Deskflow cask
+  tags:
+    - pkg
+    - deskflow
+    - install
+  community.general.homebrew_cask:
+    name: "{{ deskflow_cask }}"
+    state: present
+    path: "{{ deskflow_prefix }}/bin"
+    accept_external_apps: true
