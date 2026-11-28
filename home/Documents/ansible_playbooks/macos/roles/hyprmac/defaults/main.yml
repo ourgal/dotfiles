@@ -11,6 +11,11 @@ hyprmac_app: /Applications/HyprMac.app
 hyprmac_hypr_key: leftCommand
 hyprmac_config: "{{ ansible_facts.user_dir }}/Library/Application Support/HyprMac/config.json"
 
+# Hyper+Return launches the terminal; HyprMac's default points it at Terminal.app
+# (kVK_Return = 36, modifiers 1 = Hypr). kitty is installed by the homebrew role.
+hyprmac_terminal_key_code: 36
+hyprmac_terminal_bundle_id: net.kovidgoyal.kitty
+
 # The .app's own "Launch at login" toggle is SMAppService state that only its
 # UI can write, so a user LaunchAgent starts it instead. `open` therefore can
 # duplicate an in-app login item if that toggle is also on; harmless.

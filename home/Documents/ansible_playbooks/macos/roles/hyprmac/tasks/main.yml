@@ -23,11 +23,11 @@
     mode: "0755"
 
 # Every setting lives in config.json and the app reloads it within a couple of
-# seconds, so the file is the only way to set the Hypr key from here. Only
-# hyprKey is rewritten; the rest is the app's own state. Its decoder requires
-# keybinds, gapSize, outerPadding and enabled, so a fresh Mac gets a skeleton
-# with the app's own defaults and an empty keybind list, which the loader fills
-# with the full default set.
+# seconds, so the file is the only way to set the Hypr key and keybinds from
+# here. Only hyprKey and the Hyper+Return bind are rewritten; the rest is the
+# app's own state. Its decoder requires keybinds, gapSize, outerPadding and
+# enabled, so a fresh Mac gets a skeleton with the app's own defaults and an
+# empty keybind list, which the loader fills with the full default set.
 - name: Read the HyprMac config
   tags:
     - config
@@ -37,18 +37,37 @@
   register: hyprmac_config_raw
   failed_when: false
 
-- name: Point the Hypr key at the Command key
+- name: Point the Hypr key at the Command key and Hyper+Return at kitty
   tags:
     - config
     - hyprmac
+  vars:
+    hyprmac_saved: >-
+      {{ (hyprmac_config_raw.content | b64decode | from_json)
+         if hyprmac_config_raw.content is defined
+         else {'keybinds': [], 'gapSize': 8, 'outerPadding': 8, 'enabled': true} }}
   ansible.builtin.copy:
     dest: "{{ hyprmac_config }}"
     mode: "0644"
-    content: >-
-      {{ (hyprmac_config_raw.content | b64decode | from_json
-          if hyprmac_config_raw.content is defined
-          else {'keybinds': [], 'gapSize': 8, 'outerPadding': 8, 'enabled': true})
-         | combine({'hyprKey': hyprmac_hypr_key}) | to_json }}
+    # Anything already on the Hypr+Return chord is dropped (the shipped default
+    # opens Terminal.app, and duplicate chords are unsupported), then the kitty
+    # bind is appended. Appending last makes a re-run byte-identical. The `int`
+    # filters keep keyCode a JSON number: a templated var would be a string the
+    # app's UInt16 decoder rejects.
+    content: |
+      {%- set kept = [] -%}
+      {%- for bind in hyprmac_saved.keybinds | default([]) -%}
+      {%-   if bind.keyCode | int != hyprmac_terminal_key_code | int or bind.modifiers | int != 1 -%}
+      {%-     set _ = kept.append(bind) -%}
+      {%-   endif -%}
+      {%- endfor -%}
+      {{ hyprmac_saved | combine({
+           'hyprKey': hyprmac_hypr_key,
+           'keybinds': kept + [{
+             'keyCode': hyprmac_terminal_key_code | int,
+             'modifiers': 1,
+             'action': {'launchApp': {'bundleID': hyprmac_terminal_bundle_id}}}]})
+         | to_json }}
 
 # It tiles nothing until Accessibility is granted in System Settings on first
 # launch, which no task can do; starting it only brings up the setup prompt.
