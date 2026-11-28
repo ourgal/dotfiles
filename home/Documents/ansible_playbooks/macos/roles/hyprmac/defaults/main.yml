@@ -24,8 +24,8 @@ hyprmac_launch_agents: "{{ ansible_facts.user_dir }}/Library/LaunchAgents"
 hyprmac_plist: "{{ hyprmac_launch_agents }}/{{ hyprmac_service }}.plist"
 
 # windowRules in config.json pins an app's windows to a workspace (0 =
-# scratchpad), one rule per app, matched by bundleID. ungoogled-chromium keeps
-# the upstream Chromium bundle ID, not a google one.
+# scratchpad), one rule per app, matched by bundleID. ungoogled-chromium ships
+# its own bundle ID, not upstream Chromium's org.chromium.Chromium.
 hyprmac_window_rules:
-  - bundleID: org.chromium.Chromium
+  - bundleID: io.ungoogled-software.ungoogled-chromium
     workspace: 2
