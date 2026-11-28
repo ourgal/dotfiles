@@ -1,21 +1,12 @@
-[internalConfig]
-screens\1\name=
-screens\2\name=
-screens\3\name=
-screens\4\name=
-screens\5\name=
-screens\6\name=
-screens\7\name=
-screens\8\name=
-screens\9\name=
-screens\10\name=
-screens\11\name=
-screens\12\name=
-screens\13\name=
-screens\14\name=
-screens\15\name=
-screens\size=15
-hotkeys\size=0
+# Screens for the server; deskflow-core reads these groups as its computer list
+# in 1.27+ (a `section: screens` block in deskflow-server.conf is no longer parsed).
+# Layout: home -- macmini -- nuc; the links live in deskflow-server.conf.
+[computer_home]
+name=home
+[computer_macmini]
+name=macmini
+[computer_nuc]
+name=nuc
 
 [core]
 computerName={{ .chezmoi.hostname }}
