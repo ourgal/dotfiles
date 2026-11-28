@@ -1,0 +1,33 @@
+---
+# Both services are per-user LaunchAgents, so no become. `launchctl bootout`
+# stops the loaded job; deleting the plist keeps it from being reloaded at the
+# next login. The formulae stay installed so re-enabling is just a re-run.
+- name: Stop the yabai and skhd login services
+  tags:
+    - service
+    - yabai
+    - skhd
+  ansible.builtin.command:
+    argv:
+      - launchctl
+      - bootout
+      - "gui/{{ ansible_facts.user_uid }}/{{ item }}"
+  loop:
+    - "{{ yabai_skhd_yabai_service }}"
+    - "{{ yabai_skhd_skhd_service }}"
+  register: yabai_skhd_bootout
+  # Already unloaded (or never loaded) is the desired end state, not a failure.
+  failed_when: yabai_skhd_bootout.rc not in [0, 3, 113]
+  changed_when: yabai_skhd_bootout.rc == 0
+
+- name: Remove the yabai and skhd LaunchAgents
+  tags:
+    - config
+    - yabai
+    - skhd
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ yabai_skhd_yabai_plist }}"
+    - "{{ yabai_skhd_skhd_plist }}"
