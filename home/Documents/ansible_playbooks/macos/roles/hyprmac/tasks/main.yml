@@ -1,7 +1,7 @@
 ---
 # Hyprland-style dwindle tiling as a signed, notarized .app: SIP stays on and
-# there is no LaunchAgent for us to own — the app registers its own login item
-# and updates itself through Sparkle, so `brew upgrade` leaves it alone.
+# updates come from Sparkle. Its own login-item toggle is SMAppService state
+# only its UI can write, so a user LaunchAgent below provides boot start.
 - name: Install the HyprMac cask
   tags:
     - pkg
@@ -61,3 +61,33 @@
       - open
       - "{{ hyprmac_app }}"
   changed_when: false
+
+# The app's "Launch at login" switch is SMAppService state with no CLI, so this
+# LaunchAgent is what gets it up after a reboot.
+- name: Create the LaunchAgents directory
+  tags:
+    - config
+    - hyprmac
+  ansible.builtin.file:
+    path: "{{ hyprmac_launch_agents }}"
+    state: directory
+    mode: "0755"
+
+- name: Install the HyprMac login item
+  tags:
+    - config
+    - hyprmac
+  ansible.builtin.template:
+    src: hyprmac.plist.j2
+    dest: "{{ hyprmac_plist }}"
+    mode: "0644"
+  notify: Restart the HyprMac login item
+
+- name: Enable the HyprMac login item
+  tags:
+    - service
+    - hyprmac
+  community.general.launchd:
+    name: "{{ hyprmac_service }}"
+    state: started
+    enabled: true

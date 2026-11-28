@@ -1,0 +1,5 @@
+---
+- name: Restart the HyprMac login item
+  community.general.launchd:
+    name: "{{ hyprmac_service }}"
+    state: restarted

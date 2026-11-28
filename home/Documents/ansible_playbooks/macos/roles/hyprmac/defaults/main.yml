@@ -10,3 +10,10 @@ hyprmac_app: /Applications/HyprMac.app
 # leave the ⌘S/⌘T/⌘W/⌘1–9 chords to macOS.
 hyprmac_hypr_key: leftCommand
 hyprmac_config: "{{ ansible_facts.user_dir }}/Library/Application Support/HyprMac/config.json"
+
+# The .app's own "Launch at login" toggle is SMAppService state that only its
+# UI can write, so a user LaunchAgent starts it instead. `open` therefore can
+# duplicate an in-app login item if that toggle is also on; harmless.
+hyprmac_service: local.hyprmac
+hyprmac_launch_agents: "{{ ansible_facts.user_dir }}/Library/LaunchAgents"
+hyprmac_plist: "{{ hyprmac_launch_agents }}/{{ hyprmac_service }}.plist"
