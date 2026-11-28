@@ -6,5 +6,15 @@ deskflow_tap: deskflow/tap
 deskflow_cask: deskflow
 deskflow_prefix: /opt/homebrew
 
+# This Mac is a client of the nuc server; Config is managed by chezmoi at
+# ~/Library/Deskflow/Deskflow.conf (computerName=macmini, remoteHost=nuc).
+deskflow_user_home: "{{ ansible_facts.user_dir }}"
+deskflow_core: /Applications/Deskflow.app/Contents/MacOS/deskflow-core
+deskflow_cli: "{{ deskflow_user_home }}/.local/bin/deskflow-core"
+deskflow_service: local.deskflow-client
+deskflow_launch_agents: "{{ deskflow_user_home }}/Library/LaunchAgents"
+deskflow_plist: "{{ deskflow_launch_agents }}/{{ deskflow_service }}.plist"
+deskflow_log_dir: "{{ deskflow_user_home }}/.local/share/deskflow/logs"
+
 # The app is useless until Accessibility and Input Monitoring are granted in
 # System Settings; no task can toggle those, so the first launch is manual.

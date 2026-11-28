@@ -1,0 +1,5 @@
+---
+- name: Restart deskflow client
+  community.general.launchd:
+    name: "{{ deskflow_service }}"
+    state: restarted

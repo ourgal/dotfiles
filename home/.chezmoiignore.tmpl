@@ -245,6 +245,10 @@ Videos/*
 !.local/share/
 .local/share/*
 
+# Parent dirs: their contents still need their own whitelists below.
+!Videos/
+!Library/
+
 # Homebrew's bin dirs are appended by path_helper after /usr/bin, so brew
 # binaries lose to Apple's. ~/.zshrc prepends them; ~/.zprofile is Python's.
 !.zshrc
@@ -587,11 +591,26 @@ Videos/*
 {{ end -}}
 # ]]]
 # [[[ deskflow
-{{ if lookPath "deskflow-core" -}}
 {{ if eq .chezmoi.os "windows" -}}
+{{ if lookPath "deskflow-core" -}}
 !AppData/Roaming/Deskflow/
 AppData/Roaming/Deskflow/*
 !AppData/Roaming/Deskflow/Deskflow.conf
+!AppData/Roaming/Deskflow/deskflow-server.conf
+{{ end -}}
+{{ end -}}
+{{ if eq .chezmoi.os "darwin" -}}
+{{ if stat "/Applications/Deskflow.app" -}}
+!Library/Deskflow/
+Library/Deskflow/*
+!Library/Deskflow/Deskflow.conf
+{{ end -}}
+{{ end -}}
+{{ if eq .chezmoi.os "linux" -}}
+{{ if lookPath "deskflow-core" -}}
+!.config/Deskflow/
+.config/Deskflow/*
+!.config/Deskflow/Deskflow.conf
 {{ end -}}
 {{ end -}}
 # ]]]
@@ -1316,6 +1335,17 @@ AppData/Roaming/maki/*
 !.config/syncthing/config.xml
 !.config/syncthing/cert.pem
 !.config/syncthing/key.pem
+{{ end -}}
+# ]]]
+# [[[ deskflow-client (home)
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.hostname "home") -}}
+!.config
+.config/*
+!.config/systemd
+.config/systemd/*
+!.config/systemd/user
+.config/systemd/user/*
+!.config/systemd/user/deskflow-client.service
 {{ end -}}
 # ]]]
 # [[[ syncthing (macOS)

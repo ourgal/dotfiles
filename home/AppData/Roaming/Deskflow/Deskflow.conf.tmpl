@@ -18,9 +18,10 @@ screens\size=15
 hotkeys\size=0
 
 [core]
-computerName=nuc
+computerName={{ .chezmoi.hostname }}
 lastVersion=1.27.0.0
-coreMode=1
+# 1=client, 2=server; nuc is the only Deskflow server.
+coreMode={{ if eq .chezmoi.hostname "nuc" }}2{{ else }}1{{ end }}
 processMode=1
 port=24800
 preventSleep=false
@@ -42,7 +43,7 @@ shownFirstConnectedMessage=true
 closeReminder=false
 
 [client]
-remoteHost=192.168.123.100
+remoteHost=192.168.123.123
 
 [log]
 level=INFO

@@ -1,0 +1,13 @@
+[Unit]
+Description=Deskflow client (nuc server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart={{ lookPath "deskflow-core" | default "deskflow-core" }} client
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

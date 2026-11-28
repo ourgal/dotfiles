@@ -18,6 +18,7 @@ SetTitleMatchMode(2)
 {{ $yasb := joinPath .chezmoi.homeDir "scoop" "apps" "yasb" "current" "yasb.exe" -}}
 {{ $seelen_ui := joinPath .chezmoi.homeDir "scoop" "apps" "seelen-ui" "current" "seelen-ui.exe" -}}
 {{ $deskflow_core := joinPath .chezmoi.homeDir "scoop" "apps" "deskflow" "current" "deskflow-core.exe" -}}
+{{ $deskflow_server_config := joinPath .chezmoi.homeDir "AppData" "Roaming" "Deskflow" "deskflow-server.conf" -}}
 {{ $alist := joinPath .chezmoi.homeDir "scoop" "apps" "alist" "current" "alist.exe" -}}
 {{ $mpd := joinPath .chezmoi.homeDir "scoop" "apps" "mpd" "current" "mpd.exe" -}}
 {{ $gpg_connect_agent := joinPath .chezmoi.homeDir "scoop" "apps" "gpg" "current" "bin" "gpg-connect-agent.exe" -}}
@@ -64,7 +65,7 @@ Run("{{ $seelen_ui }}", {{ .chezmoi.homeDir | quote }}, "Hide")
 Run "{{ $deskflow_core }} client", , "Hide"
 {{ end -}}
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" $deskflow_core "opt" (list "windows" "startup" "deskflow_server" "enable") "os" "windows") | trim | atoi -}}
-Run "{{ $deskflow_core }} server", , "Hide"
+Run "{{ $deskflow_core }} server -s {{ $deskflow_server_config }}", , "Hide"
 {{ end -}}
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "aria2c" "opt" (list "windows" "startup" "aria2" "enable") "os" "windows") | trim | atoi -}}
 Run "{{ joinPath .chezmoi.homeDir "scoop" "apps" "aria2" "current" "aria2c.exe" }} --enable-rpc --rpc-listen-all", {{ joinPath .chezmoi.homeDir "Downloads" | quote }}, "Hide"
