@@ -1,0 +1,16 @@
+---
+sketchybar_enabled: true
+# SketchyBar is not in homebrew-core or homebrew-cask: it is a formula in the
+# author's own tap (FelixKratz/formulae -> FelixKratz/homebrew-formulae), so the
+# tap has to be added before the formula can resolve.
+sketchybar_tap: FelixKratz/formulae
+sketchybar_formula: sketchybar
+sketchybar_prefix: /opt/homebrew
+
+# ~/.config/sketchybar/sketchybarrc and its plugins/ are managed by chezmoi.
+# The formula's launchd service runs `sketchybar` with no arguments, which is
+# the case where the binary loads that config file and its plugins.
+sketchybar_config_dir: "{{ ansible_facts.user_dir }}/.config/sketchybar"
+
+# First start needs a one-time macOS grant: System Settings > Privacy & Security
+# > Accessibility for sketchybar (it draws the bar from the window server).

@@ -612,6 +612,12 @@ Library/Deskflow/*
 !.config/borders/**
 {{ end -}}
 # ]]]
+# [[[ sketchybar (macOS status bar)
+{{ if and (eq .chezmoi.os "darwin") (lookPath "sketchybar") -}}
+!.config/sketchybar/
+!.config/sketchybar/**
+{{ end -}}
+# ]]]
 {{ if eq .chezmoi.os "linux" -}}
 {{ if lookPath "deskflow-core" -}}
 !.config/Deskflow/

@@ -40,6 +40,11 @@
     # and its login service.
     - role: jankyborders
       when: jankyborders_enabled | bool
+    # Status bar (tap formula + login service). Its config is chezmoi's
+    # ~/.config/sketchybar/sketchybarrc; macOS needs a one-time Accessibility
+    # grant for sketchybar on the first start.
+    - role: sketchybar
+      when: sketchybar_enabled | bool
     # KVM: one keyboard and mouse across this Mac, the Windows box and the
     # Linux ones. Installed from the upstream deskflow tap; macOS still needs a
     # manual Accessibility + Input Monitoring pass on the first launch.

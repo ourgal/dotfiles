@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+# ~/.config/sketchybar/sketchybarrc — managed by chezmoi.
+# sketchybar executes this file with CONFIG_DIR set to this directory.
+# API reference: https://felixkratz.github.io/SketchyBar/config/bar
+
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+
+##### Bar #####
+sketchybar --bar position=top height=30 blur_radius=20 color=0x40000000
+
+##### Defaults (applied to every following item) #####
+default=(
+  padding_left=5
+  padding_right=5
+  icon.font="IosevkaTerm Nerd Font Mono:Bold:15.0"
+  label.font="IosevkaTerm Nerd Font Mono:Bold:13.0"
+  icon.color=0xffffffff
+  label.color=0xffffffff
+  icon.padding_left=4
+  icon.padding_right=4
+  label.padding_left=4
+  label.padding_right=4
+)
+sketchybar --default "${default[@]}"
+
+##### Left: focused application #####
+sketchybar --add item front_app left \
+           --set front_app icon.drawing=off label="" \
+                 script="$PLUGIN_DIR/front_app.sh" \
+           --subscribe front_app front_app_switched
+
+##### Right: clock, volume, battery #####
+sketchybar --add item clock right \
+           --set clock update_freq=10 label="$(date '+%d/%m %H:%M')" \
+                 script="$PLUGIN_DIR/clock.sh" \
+           --add item volume right \
+           --set volume script="$PLUGIN_DIR/volume.sh" \
+           --subscribe volume volume_change \
+           --add item battery right \
+           --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
+           --subscribe battery system_woke power_source_change
+
+##### Run all scripts once now (only ever here, never inside a script) #####
+sketchybar --update
