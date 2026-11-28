@@ -21,6 +21,12 @@ alias:
     value: pmset displaysleepnow
     type: function
     if: eq .OS "darwin"
+  - name: unlock-keepass
+    value: |
+      gopass show -o keepassxc/main | /Applications/KeePassXC.app/Contents/MacOS/KeePassXC --pw-stdin {{ joinPath .chezmoi.homeDir "Syncthing" "keepassxc" "main.kdbx" | quote }} >/dev/null 2>&1 &
+      disown 2>/dev/null
+    type: function
+    if: and (eq .OS "darwin") (hasCommand "gopass") (hasCommand "keepassxc-cli")
 env:
   - name: EDITOR
     value: {{ includeTemplate "editor" . | quote }}
