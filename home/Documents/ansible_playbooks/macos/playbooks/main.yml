@@ -35,16 +35,16 @@
     # yabai + skhd pair above. Accessibility is granted by hand once.
     - role: hyprmac
       when: hyprmac_enabled | bool
-    # Focused-window border for whichever WM is active. The config is
-    # chezmoi's ~/.config/borders/bordersrc; this role adds the tap formula
-    # and its login service.
+    # Both bars are switched off, so both roles are listed ungated: a disabled
+    # role still has to run its retire path (brew services stop), otherwise the
+    # launchd job keeps starting the bar at every login.
+    #
+    # Focused-window border for whichever WM is active; config is chezmoi's
+    # ~/.config/borders/bordersrc.
     - role: jankyborders
-      when: jankyborders_enabled | bool
-    # Status bar (tap formula + login service). Its config is chezmoi's
-    # ~/.config/sketchybar/sketchybarrc; macOS needs a one-time Accessibility
-    # grant for sketchybar on the first start.
+    # Status bar; config is chezmoi's ~/.config/sketchybar/sketchybarrc and
+    # macOS needs a one-time Accessibility grant when it is re-enabled.
     - role: sketchybar
-      when: sketchybar_enabled | bool
     # KVM: one keyboard and mouse across this Mac, the Windows box and the
     # Linux ones. Installed from the upstream deskflow tap; macOS still needs a
     # manual Accessibility + Input Monitoring pass on the first launch.

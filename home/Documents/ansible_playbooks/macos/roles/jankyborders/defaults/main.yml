@@ -1,5 +1,7 @@
 ---
-jankyborders_enabled: true
+# Off: the border is disabled on the only mac host; the role's retire path
+# stops the login service. Flipping this back to true reinstalls and starts it.
+jankyborders_enabled: false
 # JankyBorders is not in homebrew-core or homebrew-cask: it is a formula in the
 # author's own tap (FelixKratz/formulae -> FelixKratz/homebrew-formulae), so the
 # tap has to be trusted and added before the formula can resolve.

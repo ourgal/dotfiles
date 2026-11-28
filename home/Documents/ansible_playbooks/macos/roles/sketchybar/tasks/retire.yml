@@ -1,0 +1,17 @@
+---
+# `brew services stop` boots the launchd job out and deletes the plist Homebrew
+# generated, so nothing relaunches the bar at login. The formula stays installed
+# so re-enabling is just a re-run. On an already-stopped service brew prints
+# "<name> is not started." and exits 0, hence the changed_when test.
+- name: Stop SketchyBar at login
+  tags:
+    - service
+    - sketchybar
+  ansible.builtin.command:
+    argv:
+      - "{{ sketchybar_prefix }}/bin/brew"
+      - services
+      - stop
+      - "{{ sketchybar_formula }}"
+  register: sketchybar_stop
+  changed_when: "'not started' not in sketchybar_stop.stdout"

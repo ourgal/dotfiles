@@ -1,0 +1,38 @@
+---
+# User-level Homebrew (no become), same shape as jankyborders/deskflow: there is
+# no cask here, sketchybar is a formula run as a login service.
+- name: Add the SketchyBar tap
+  tags:
+    - pkg
+    - sketchybar
+  community.general.homebrew_tap:
+    name: "{{ sketchybar_tap }}"
+    state: present
+    path: "{{ sketchybar_prefix }}/bin"
+
+- name: Install SketchyBar
+  tags:
+    - pkg
+    - sketchybar
+    - install
+  community.general.homebrew:
+    name: "{{ sketchybar_formula }}"
+    state: present
+    path: "{{ sketchybar_prefix }}/bin"
+
+# The formula ships a launchd service (`sketchybar` with no arguments, which is
+# what makes it read ~/.config/sketchybar/sketchybarrc). `brew services start` on
+# an already-running service exits 0 with "Service `sketchybar` already started",
+# so the changed_when test keeps re-runs idempotent.
+- name: Start SketchyBar at login
+  tags:
+    - service
+    - sketchybar
+  ansible.builtin.command:
+    argv:
+      - "{{ sketchybar_prefix }}/bin/brew"
+      - services
+      - start
+      - "{{ sketchybar_formula }}"
+  register: sketchybar_service
+  changed_when: "'already started' not in sketchybar_service.stdout"

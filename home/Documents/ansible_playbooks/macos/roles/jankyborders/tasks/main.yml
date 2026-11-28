@@ -1,40 +1,10 @@
 ---
-# User-level Homebrew (no become), same shape as deskflow/hyprmac. The cask
-# installs nothing here: borders is a formula, run as a login service.
-- name: Add the JankyBorders tap
-  tags:
-    - pkg
-    - jankyborders
-  community.general.homebrew_tap:
-    name: "{{ jankyborders_tap }}"
-    state: present
-    # Newer Homebrew refuses to load formulae from untrusted third-party taps.
-    trust: true
-    path: "{{ jankyborders_prefix }}/bin"
+# Listed unconditionally in playbooks/main.yml: a disabled role must still run
+# the retire path, or brew's launchd job keeps starting the border at every login.
+- name: Install and start JankyBorders
+  when: jankyborders_enabled | bool
+  ansible.builtin.import_tasks: serve.yml
 
-- name: Install JankyBorders
-  tags:
-    - pkg
-    - jankyborders
-    - install
-  community.general.homebrew:
-    name: "{{ jankyborders_formula }}"
-    state: present
-    path: "{{ jankyborders_prefix }}/bin"
-
-# The formula ships a launchd service (`borders` with no arguments), which is
-# what makes it read ~/.config/borders/bordersrc. `brew services start` on an
-# already-running service exits 0 with "Service `borders` already started", so
-# the changed_when test keeps re-runs idempotent.
-- name: Start borders at login
-  tags:
-    - service
-    - jankyborders
-  ansible.builtin.command:
-    argv:
-      - "{{ jankyborders_prefix }}/bin/brew"
-      - services
-      - start
-      - "{{ jankyborders_formula }}"
-  register: jankyborders_service
-  changed_when: "'already started' not in jankyborders_service.stdout"
+- name: Retire JankyBorders
+  when: not (jankyborders_enabled | bool)
+  ansible.builtin.import_tasks: retire.yml
