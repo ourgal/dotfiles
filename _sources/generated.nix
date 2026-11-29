@@ -46,6 +46,22 @@
       sha256 = "sha256-k5f6fsFGhChy8BsTnl2mjT83bgYpP1IdQuihv+UCX2w=";
     };
   };
+  geminicommit_macos_arm64 = {
+    pname = "geminicommit_macos_arm64";
+    version = "0.8.0";
+    src = fetchurl {
+      url = "https://github.com/tfkhdyt/geminicommit/releases/download/v0.8.0/gmc-v0.8.0-darwin-arm64.tar.gz";
+      sha256 = "sha256-GHBq1yYUDdYcRFqDi2cmGJ57ywUfmT5iRSKtqQI+kUo=";
+    };
+  };
+  geminicommit_macos_x86_64 = {
+    pname = "geminicommit_macos_x86_64";
+    version = "0.8.0";
+    src = fetchurl {
+      url = "https://github.com/tfkhdyt/geminicommit/releases/download/v0.8.0/gmc-v0.8.0-darwin-amd64.tar.gz";
+      sha256 = "sha256-xUv0WUku+GZ5bpKE5TTzg06ybcD9OYOq4n1J6MLsShQ=";
+    };
+  };
   handy = {
     pname = "handy";
     version = "0.10.2";
@@ -88,10 +104,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.2.1";
+    version = "19.3.0";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.2.1/omp-linux-x64";
-      sha256 = "sha256-6Lk3+b8CO6oUe90wCtVCGvCm74sfNQxHqak9X8qU/so=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-x64";
+      sha256 = "sha256-QmwIEhI30wCRKuhjWbw9XFb+tS4LiyFZ1+x4JGj67ZY=";
     };
   };
   pi-coding-agent = {
