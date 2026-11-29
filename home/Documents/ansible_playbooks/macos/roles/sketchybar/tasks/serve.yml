@@ -8,6 +8,8 @@
   community.general.homebrew_tap:
     name: "{{ sketchybar_tap }}"
     state: present
+    # Newer Homebrew refuses to load formulae from untrusted third-party taps.
+    trust: true
     path: "{{ sketchybar_prefix }}/bin"
 
 - name: Install SketchyBar

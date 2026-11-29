@@ -1,8 +1,21 @@
 ---
-# `brew services stop` boots the launchd job out and deletes the plist Homebrew
-# generated, so nothing relaunches the border at login. The formula stays
-# installed so re-enabling is just a re-run. On an already-stopped service brew
-# prints "<name> is not started." and exits 0, hence the changed_when test.
+# `brew services stop` loads the formula to find its service, and newer
+# Homebrew refuses to load one from an untrusted third-party tap, so trust it
+# here as well as on the enable path (serve.yml). `brew services stop` boots the
+# launchd job out and deletes the plist Homebrew generated, so nothing relaunches
+# the border at login. The formula stays installed so re-enabling is just a
+# re-run. On an already-stopped service brew prints "<name> is not started." and
+# exits 0, hence the changed_when test.
+- name: Trust the JankyBorders tap
+  tags:
+    - service
+    - jankyborders
+  community.general.homebrew_tap:
+    name: "{{ jankyborders_tap }}"
+    state: present
+    trust: true
+    path: "{{ jankyborders_prefix }}/bin"
+
 - name: Stop JankyBorders at login
   tags:
     - service
