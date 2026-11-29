@@ -90,6 +90,9 @@
       server would silently fall back to CPU. Check that
       {{ bonsai_rocm_home }}/lib resolves the HIP runtime, or pair the
       -ubuntu-vulkan-x64 asset with bonsai_expected_device: Vulkan0.
+      Probe output: {{ ((bonsai_devices.msg | default('')) ~ ' ' ~
+      (bonsai_devices.stdout | default('')) ~ ' ' ~
+      (bonsai_devices.stderr | default(''))) | trim }}
 
 - name: Create the Bonsai group
   become: true

@@ -16,7 +16,10 @@ bonsai_asset: llama-prism-b12232-f702476-bin-ubuntu-rocm-7.2-x64.tar.gz
 bonsai_url: >-
   https://github.com/PrismML-Eng/llama.cpp/releases/download/{{ bonsai_release_tag }}/{{ bonsai_asset }}
 bonsai_prefix: /opt/bonsai
-bonsai_binary: "{{ bonsai_prefix }}/bin/llama-server"
+# The archive's top level is llama-<release_tag>/, not bin/, and the binaries
+# carry RUNPATH $ORIGIN, so they must stay beside their bundled libggml-*.so.
+bonsai_extract_dir: "{{ bonsai_prefix }}/llama-{{ bonsai_release_tag }}"
+bonsai_binary: "{{ bonsai_extract_dir }}/llama-server"
 bonsai_marker: "{{ bonsai_prefix }}/.installed-{{ bonsai_release_tag }}-{{ bonsai_asset }}"
 bonsai_rocm_home: /opt/rocm
 # Device the --list-devices probe must show; set to Vulkan0 together with the
