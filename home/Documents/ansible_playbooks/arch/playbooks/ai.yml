@@ -8,6 +8,15 @@
     - name: Load encrypted credentials
       community.sops.load_vars:
         file: "{{ inventory_dir }}/group_vars/secrets.sops.yml"
+    # The role is skipped when disabled, so its unit would otherwise keep running.
+    - name: Stop the Bonsai server when disabled
+      when: not (bonsai_enabled | default(true) | bool)
+      become: true
+      ansible.builtin.systemd_service:
+        name: bonsai-server
+        state: stopped
+        enabled: false
+      failed_when: false
   roles:
     - role: pacman
       when: pacman_enabled | default(true) | bool
