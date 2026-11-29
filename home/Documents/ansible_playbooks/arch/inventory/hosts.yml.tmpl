@@ -12,5 +12,7 @@ ai_servers:
     ansible_become_pass: {{ includeTemplate "secrets" . | fromToml | dig "password" "linux" "user" "" }}
   hosts:
     bed:
+      # exllamav3 (TabbyAPI) serving; bonsai stays off.
+      exllamav3_enabled: true
       # Bonsai server disabled; set true to re-enable.
       bonsai_enabled: false
