@@ -6,7 +6,7 @@
   preserved as-is. Managed keys win over whatever is already in the file.
 */ -}}
 {{- $hooks := dict -}}
-{{- if eq .chezmoi.os "linux" -}}
+{{- if ne .chezmoi.os "windows" -}}
 {{- $hooks = dict "on_session_end" (list (dict "command" (joinPath .chezmoi.homeDir ".hermes" "agent-hooks" "notify.sh") "timeout" 10)) -}}
 {{- end -}}
 {{- $enabled := append (default (list) (dig "plugins" "enabled" (list) (fromYaml .chezmoi.stdin))) "disk-cleanup" | uniq -}}

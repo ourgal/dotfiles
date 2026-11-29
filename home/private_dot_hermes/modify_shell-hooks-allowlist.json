@@ -1,7 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   Hermes silently skips configured shell hooks unless the (event, command) pair is
-  approved in this file. Mirror the Windows hook setup so the Linux notify.sh hook
+  approved in this file. Mirror the Windows hook setup so the macOS/Linux notify.sh hook
   actually fires. Manage only our own approval entry; any other approvals Hermes
   records are preserved. Matching uses event + command only, so no mtime field is
   written (chezmoi may rewrite the script later).
@@ -12,8 +12,8 @@
 {{- $data = fromJson .chezmoi.stdin -}}
 {{- end -}}
 {{- $approvals := default (list) (get $data "approvals") -}}
-{{- /* The Linux hook is only registered on Linux; don't approve a stray command elsewhere. */ -}}
-{{- if eq .chezmoi.os "linux" -}}
+{{- /* The notify.sh hook is registered on every non-Windows host; don't approve a stray command elsewhere. */ -}}
+{{- if ne .chezmoi.os "windows" -}}
 {{- $present := false -}}
 {{- range $approvals -}}
 {{- if and (eq (dig "event" "" .) "on_session_end") (eq (dig "command" "" .) $command) -}}

@@ -9,8 +9,12 @@ set -u
 label="${1:-Agent}"
 message="${2:-Answer complete}"
 
-# Desktop popup: noti (Windows), termux-notification (Android), notify-send (Linux).
-{{ if lookPath "noti" }}"{{ lookPath "noti" | replace "\\" "/" }}" -t "$label" -m "$message" >/dev/null 2>&1 || true
+# Desktop popup: osascript (macOS), noti (Windows), termux-notification (Android),
+# notify-send (Linux). Title is the agent label; the body is the message.
+{{ if lookPath "osascript" }}osascript -e 'on run argv' \
+  -e 'display notification (item 1 of argv) with title (item 2 of argv)' \
+  -e 'end run' "$message" "$label" >/dev/null 2>&1 || true
+{{ else if lookPath "noti" }}"{{ lookPath "noti" | replace "\\" "/" }}" -t "$label" -m "$message" >/dev/null 2>&1 || true
 {{ else }}if command -v termux-notification >/dev/null 2>&1; then
   termux-notification -t "$label" -c "$message" --sound 2>/dev/null || true
 elif command -v notify-send >/dev/null 2>&1; then
