@@ -11,6 +11,8 @@ homebrew_packages:
   dotfiles:
     - chezmoi
     - gopass
+    # Required by community.sops on the Ansible control node.
+    - sops
   editor:
     - helix
     - vim
