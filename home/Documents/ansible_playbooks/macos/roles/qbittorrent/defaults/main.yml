@@ -1,0 +1,16 @@
+---
+qbittorrent_enabled: true
+# homebrew-cask disabled its qbittorrent cask on 2026-09-01
+# (:fails_gatekeeper_check), so the official upstream DMG is pinned here
+# instead, like seanime's pinned tarball. Version and sha256 are the pair the
+# cask carried before it was disabled; bump both together.
+qbittorrent_version: 5.2.3
+qbittorrent_sha256: 9e37f6c7ff848c7bdd3c10167614c0cb78c00e2ddcc323f1ad3ac6c008a0481f
+qbittorrent_url: >-
+  https://downloads.sourceforge.net/qbittorrent/qbittorrent-mac/qbittorrent-{{ qbittorrent_version }}/qbittorrent-{{ qbittorrent_version }}.dmg
+# The cask renamed the app for consistency ("qbittorrent.app" in the DMG,
+# "Qbittorrent.app" once installed); keep that name so a future re-enable of
+# the cask recognizes it instead of installing a second copy.
+qbittorrent_app: /Applications/Qbittorrent.app
+qbittorrent_dmg: "{{ ansible_facts.user_dir }}/Library/Caches/qbittorrent/qbittorrent-{{ qbittorrent_version }}.dmg"
+qbittorrent_mountpoint: "{{ ansible_facts.user_dir }}/Library/Caches/qbittorrent/mnt"

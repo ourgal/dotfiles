@@ -32,6 +32,12 @@
     # Maple Mono NF CN and Noto Sans CJK SC, all into ~/Library/Fonts.
     - role: fonts
       when: fonts_enabled | bool
+    # Bittorrent client. homebrew-cask disabled its cask (Gatekeeper), so the
+    # role copies the pinned upstream DMG into /Applications instead.
+    - role: qbittorrent
+      when: qbittorrent_enabled | bool
+      tags:
+        - qbittorrent
     # Tiling WM + hotkey daemon (replaces Glide). Config files are managed by
     # chezmoi; this role installs the formulae and their login services, or
     # stops and disables them when yabai_skhd_enabled is false.

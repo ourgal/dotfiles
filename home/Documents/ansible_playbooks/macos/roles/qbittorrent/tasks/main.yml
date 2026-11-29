@@ -1,0 +1,94 @@
+---
+# homebrew-cask's qbittorrent cask is disabled (:fails_gatekeeper_check), so
+# Homebrew cannot install it and the pinned DMG is the install path.
+- name: Check the installed qBittorrent app
+  tags:
+    - pkg
+    - qbittorrent
+  ansible.builtin.stat:
+    path: "{{ qbittorrent_app }}"
+  register: qbittorrent_app_stat
+  changed_when: false
+
+- name: Read the installed qBittorrent version
+  when: qbittorrent_app_stat.stat.exists
+  tags:
+    - pkg
+    - qbittorrent
+  ansible.builtin.command:
+    argv:
+      - defaults
+      - read
+      - "{{ qbittorrent_app }}/Contents/Info.plist"
+      - CFBundleShortVersionString
+  register: qbittorrent_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install qBittorrent
+  when: >-
+    not qbittorrent_app_stat.stat.exists or
+    (qbittorrent_installed.stdout | default('') | trim) != qbittorrent_version
+  tags:
+    - pkg
+    - qbittorrent
+    - install
+  block:
+    - name: Remove the previous qBittorrent app
+      when: qbittorrent_app_stat.stat.exists
+      ansible.builtin.file:
+        path: "{{ qbittorrent_app }}"
+        state: absent
+
+    - name: Create the qBittorrent cache directory
+      ansible.builtin.file:
+        path: "{{ qbittorrent_dmg | dirname }}"
+        state: directory
+        mode: "0755"
+
+    - name: Create the qBittorrent mountpoint
+      ansible.builtin.file:
+        path: "{{ qbittorrent_mountpoint }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download the qBittorrent DMG and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ qbittorrent_url }}"
+        dest: "{{ qbittorrent_dmg }}"
+        checksum: "sha256:{{ qbittorrent_sha256 }}"
+        mode: "0600"
+      retries: 3
+      delay: 5
+
+    - name: Mount the qBittorrent DMG
+      ansible.builtin.command:
+        argv:
+          - hdiutil
+          - attach
+          - -nobrowse
+          - -readonly
+          - -mountpoint
+          - "{{ qbittorrent_mountpoint }}"
+          - "{{ qbittorrent_dmg }}"
+      changed_when: true
+
+    # ditto, not copy: it keeps the bundle's symlinks, permissions and extended
+    # attributes, which a plain recursive copy can flatten.
+    - name: Copy qBittorrent into /Applications
+      ansible.builtin.command:
+        argv:
+          - ditto
+          - "{{ qbittorrent_mountpoint }}/qbittorrent.app"
+          - "{{ qbittorrent_app }}"
+      changed_when: true
+
+  always:
+    - name: Unmount the qBittorrent DMG
+      ansible.builtin.command:
+        argv:
+          - hdiutil
+          - detach
+          - "{{ qbittorrent_mountpoint }}"
+      changed_when: false
+      failed_when: false
