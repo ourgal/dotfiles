@@ -71,5 +71,7 @@ caveling_build_packages:
   - cmake
   - git
   - vulkan-headers
-  # shaderc supplies glslc, which ggml-vulkan's CMake configure requires.
+  # spirv-headers supplies the SPIRV-Headers CMake config and shaderc the
+  # glslc binary; ggml-vulkan's configure requires both.
   - shaderc
+  - spirv-headers

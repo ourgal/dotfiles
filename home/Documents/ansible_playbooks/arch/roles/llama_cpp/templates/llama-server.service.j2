@@ -30,9 +30,9 @@ ExecStart={{ llama_cpp_binary }} \
     --spec-type {{ llama_cpp_spec_type }} \
     --spec-draft-n-max {{ llama_cpp_spec_draft_n_max }} \
     --parallel 1 \
-    --jinja{% if llama_cpp_lora_file | length > 0 %} \
-    --lora {{ llama_cpp_lora_path }} \
-    --chat-template-kwargs '{"enable_thinking": false}'{% endif %}
+{% if llama_cpp_lora_file | length > 0 %}    --lora {{ llama_cpp_lora_path }} \
+    --chat-template-kwargs '{"enable_thinking": false}' \
+{% endif %}    --jinja
 Restart=on-failure
 RestartSec=10
 

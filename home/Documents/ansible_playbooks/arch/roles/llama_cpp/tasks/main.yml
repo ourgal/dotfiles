@@ -62,6 +62,13 @@
     - pkg
     - llama_cpp
   block:
+    - name: Drop stale prebuilt UI assets
+      # The pinned fork predates the current HF UI layout; a dist from an
+      # earlier failed configure fails the fork's asset validation.
+      ansible.builtin.file:
+        path: "{{ llama_cpp_source_dir }}/build/tools/ui/dist"
+        state: absent
+
     - name: Configure the llama.cpp build
       ansible.builtin.command:
         argv:
@@ -74,6 +81,15 @@
           - -DGGML_BACKEND_DL=ON
           - -DGGML_CPU_ALL_VARIANTS=ON
           - -DCMAKE_BUILD_TYPE=Release
+          # Only the server and quantizer are used. The fork's
+          # examples/speculative-simple does not compile against its own
+          # common/speculative.h, and tests/examples are most of the build time.
+          - -DLLAMA_BUILD_TESTS=OFF
+          - -DLLAMA_BUILD_EXAMPLES=OFF
+          # No HF bucket entry exists for this build number and `latest` uses
+          # the new SvelteKit layout, which the fork's bundle[hash] check
+          # rejects; build without the embedded web UI.
+          - -DLLAMA_USE_PREBUILT_UI=OFF
         chdir: "{{ llama_cpp_source_dir }}"
       changed_when: true
 

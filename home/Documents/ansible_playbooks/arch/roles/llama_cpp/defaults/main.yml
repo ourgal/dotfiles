@@ -43,13 +43,15 @@ llama_cpp_packages:
   - python-huggingface-hub
   - vulkan-icd-loader
   - vulkan-radeon
-# shaderc supplies glslc, which ggml-vulkan's CMake configure requires.
+# shaderc supplies glslc and spirv-headers the SPIRV-Headers CMake config,
+# both required by ggml-vulkan's configure.
 llama_cpp_build_packages:
   - base-devel
   - cmake
   - git
   - vulkan-headers
   - shaderc
+  - spirv-headers
 # Fork tuning recommended for Qwen3.8-27B (MTP draft + long context).
 llama_cpp_fa_qtok_fold: true
 llama_cpp_no_cm1_mmq: true
