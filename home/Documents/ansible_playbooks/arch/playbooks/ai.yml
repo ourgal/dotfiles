@@ -33,6 +33,14 @@
         state: stopped
         enabled: false
       failed_when: false
+    - name: Stop the llama.cpp server when disabled
+      when: not (llama_cpp_enabled | default(true) | bool)
+      become: true
+      ansible.builtin.systemd_service:
+        name: llama-server
+        state: stopped
+        enabled: false
+      failed_when: false
   roles:
     - role: pacman
       when: pacman_enabled | default(true) | bool
@@ -47,16 +55,18 @@
       when: exllamav3_enabled | default(true) | bool
     - role: bonsai
       when: bonsai_enabled | default(true) | bool
+    - role: llama_cpp
+      when: llama_cpp_enabled | default(true) | bool
     # Caveling-2-Mini is mutually exclusive with the other local servers: one
     # card, so the role stops bonsai/exl3/llama-server when it runs. Enable it
     # per host in the inventory and disable exllamav3 there.
     - role: caveling
       when: caveling_enabled | default(false) | bool
-    # LLM is the active local server, reached from the container via the
-    # host-gateway. Caveling is unauthenticated; exllamav3 keys come from SOPS.
+    # LLM is the local llama.cpp-rdna server, reached from the container via the
+    # host-gateway. It is unauthenticated, so the client key is EMPTY.
     - role: hindsight
       when: hindsight_enabled | default(true) | bool
       vars:
-        hindsight_llm_model: "{{ caveling_alias if caveling_enabled | default(false) | bool else exllamav3_model_name }}"
-        hindsight_llm_base_url: "http://host.docker.internal:{{ caveling_port if caveling_enabled | default(false) | bool else exllamav3_port }}/v1"
-        hindsight_llm_api_key: "{{ 'EMPTY' if caveling_enabled | default(false) | bool else exllamav3_api_key }}"
+        hindsight_llm_model: "{{ llama_cpp_alias }}"
+        hindsight_llm_base_url: "http://host.docker.internal:{{ llama_cpp_port }}/v1"
+        hindsight_llm_api_key: EMPTY

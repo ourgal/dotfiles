@@ -12,9 +12,10 @@ ai_servers:
     ansible_become_pass: {{ includeTemplate "secrets" . | fromToml | dig "password" "linux" "user" "" }}
   hosts:
     bed:
-      # exllamav3 (TabbyAPI) serving; bonsai stays off.
-      exllamav3_enabled: true
+      # llama.cpp-rdna fork serving; the other model servers stay off.
+      llama_cpp_enabled: true
+      exllamav3_enabled: false
       # Bonsai server disabled; set true to re-enable.
       bonsai_enabled: false
-      # To serve Caveling-2-Mini instead, set caveling_enabled: true here and
-      # exllamav3_enabled: false (one GPU, one server).
+      # Alternative servers: set caveling_enabled true here and turn the
+      # others off (one GPU, one server).
