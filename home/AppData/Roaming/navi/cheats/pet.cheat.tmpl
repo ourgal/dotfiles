@@ -1,0 +1,28 @@
+# Remove file from git history
+git filter-repo --path <path> --invert-paths
+
+% termux
+
+# Forward note20 adb port
+adb forward tcp:8023 tcp:8022
+
+# Forward m6 adb port
+adb forward tcp:8022 tcp:8022
+
+% anime, seanime
+
+# Download anime into Seanime (blank title = clipboard)
+uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "anime-fetch" }}" anime-fetch "<title>"
+
+# Batch-download unwatched episodes of all Watching anime into Seanime (--all)
+uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "anime-fetch" }}" anime-fetch --all
+
+% youtube, rss
+
+# Convert YouTube URL to uploads RSS feed (blank URL = clipboard)
+make -C "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "youtube-rss" }}" URL="<url>"
+
+% npm, update, packages, windows
+
+# Update global npm packages (kill/start 10router, update + restart creditdaddy)
+Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*10router*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; npm update -g @techysy/10router; npm update -g creditdaddy; creditdaddy restart

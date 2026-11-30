@@ -1028,6 +1028,21 @@ AppData/Roaming/pet/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ navi
+{{ if lookPath "navi" -}}
+{{ if ne .chezmoi.os "windows" -}}
+!.config/navi/
+.config/navi/*
+!.config/navi/cheats/
+!.config/navi/cheats/pet.cheat
+{{ else -}}
+!AppData/Roaming/navi/
+AppData/Roaming/navi/*
+!AppData/Roaming/navi/cheats/
+!AppData/Roaming/navi/cheats/pet.cheat
+{{ end -}}
+{{ end -}}
+# ]]]
 # [[[ code-oss
 {{ if lookPath "code-oss" -}}
 {{ if eq .chezmoi.os "linux" -}}
