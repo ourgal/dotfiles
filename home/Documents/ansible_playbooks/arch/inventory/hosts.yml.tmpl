@@ -12,10 +12,8 @@ ai_servers:
     ansible_become_pass: {{ includeTemplate "secrets" . | fromToml | dig "password" "linux" "user" "" }}
   hosts:
     bed:
-      # llama.cpp-rdna fork serving; the other model servers stay off.
-      llama_cpp_enabled: true
+      # Caveling only; the other model servers stay off (one GPU, one server).
+      caveling_enabled: true
+      llama_cpp_enabled: false
       exllamav3_enabled: false
-      # Bonsai server disabled; set true to re-enable.
       bonsai_enabled: false
-      # Alternative servers: set caveling_enabled true here and turn the
-      # others off (one GPU, one server).
