@@ -104,10 +104,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.3.0";
+    version = "19.4.0";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-x64";
-      sha256 = "sha256-QmwIEhI30wCRKuhjWbw9XFb+tS4LiyFZ1+x4JGj67ZY=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-linux-x64";
+      sha256 = "sha256-LxxFX1wp00lgiXH7sPKxiOlIaJJP1EfvUQesQyCUY/U=";
     };
   };
   pi-coding-agent = {
@@ -120,10 +120,10 @@
   };
   rtk = {
     pname = "rtk";
-    version = "1.2.1";
+    version = "1.3.0";
     src = fetchurl {
-      url = "https://github.com/rtk-ai/rtk/releases/download/v1.2.1/rtk-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-dfZFJXEb6TVlemsijZKcJL2dGrfWQOo3SouRPltbrAU=";
+      url = "https://github.com/rtk-ai/rtk/releases/download/v1.3.0/rtk-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-ze+EExEVkmoanEKqTsJM2t+sQw11f5BCTTwHh2qoMWM=";
     };
   };
   seanime = {
