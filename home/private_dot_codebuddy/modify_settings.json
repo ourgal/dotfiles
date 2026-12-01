@@ -6,9 +6,9 @@
   Only our own command entries are managed; matching is by the exact command
   path, so chezmoi may rewrite the scripts freely.
 
-  On Termux the script is inverted: the Mnemosyne hooks are stripped (the
-  notification hook stays) and CodeBuddy's built-in Auto Memory is switched on,
-  so the two memory systems never run side by side.
+  On hosts outside my.mnemosyne.hosts the script is inverted: the Mnemosyne
+  hooks are stripped (the notification hook stays) and CodeBuddy's built-in
+  Auto Memory is switched on, so the two memory systems never run side by side.
 */ -}}
 {{- $data := dict -}}
 {{- if .chezmoi.stdin -}}
@@ -19,10 +19,10 @@
 {{- $endCmd := joinPath $hooksDir "mnemosyne-session-end.sh" | replace "\\" "/" -}}
 {{- $notifyCmd := joinPath $hooksDir "notify-stop.sh" | replace "\\" "/" -}}
 {{- $hooks := default (dict) (get $data "hooks") -}}
-{{- $isTermux := or (lookPath "termux-info") (env "TERMUX_VERSION") -}}
-{{- /* On Termux, drop the Mnemosyne recall/store hooks from their events and
-      remove any hook groups left empty. */ -}}
-{{- if $isTermux -}}
+{{- $mnemosyneEnabled := has .chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) .)) -}}
+{{- /* On other hosts, drop the Mnemosyne recall/store hooks from their events
+      and remove any hook groups left empty. */ -}}
+{{- if not $mnemosyneEnabled -}}
 {{- range $event, $cmd := dict "SessionStart" $startCmd "SessionEnd" $endCmd -}}
 {{- $groups := default (list) (get $hooks $event) -}}
 {{- $kept := list -}}
@@ -41,9 +41,9 @@
 {{- end -}}
 {{- end -}}
 {{- /* Always manage the task-end notification hook; Mnemosyne hooks only
-      off Termux. */ -}}
+      on allowlisted hosts. */ -}}
 {{- $entries := dict "Stop" $notifyCmd -}}
-{{- if not $isTermux -}}
+{{- if $mnemosyneEnabled -}}
 {{- $_ := set $entries "SessionStart" $startCmd -}}
 {{- $_ := set $entries "SessionEnd" $endCmd -}}
 {{- end -}}
@@ -63,16 +63,16 @@
 {{- $_ := set $hooks $event $groups -}}
 {{- end -}}
 {{- $_ := set $data "hooks" $hooks -}}
-{{- /* Off Termux, Auto Memory is off so Mnemosyne is the sole automatic store.
-      On Termux it is on so the built-in store is the only one. typedMemory is
-      left alone: it only changes the file format, not whether memory is active.
-      parentDiscovery is left alone: it only controls upward lookup of
-      CODEBUDDY.md / AGENTS.md, not static instruction loading. */ -}}
+{{- /* On Mnemosyne hosts Auto Memory is off so Mnemosyne is the sole automatic
+      store. Elsewhere it is on so the built-in store is the only one.
+      typedMemory is left alone: it only changes the file format, not whether
+      memory is active. parentDiscovery is left alone: it only controls upward
+      lookup of CODEBUDDY.md / AGENTS.md, not static instruction loading. */ -}}
 {{- $managedMemory := dict
       "autoMemoryEnabled" false
       "relevanceSelection" false
       "memoryExtraction" false -}}
-{{- if $isTermux -}}
+{{- if not $mnemosyneEnabled -}}
 {{- $managedMemory = dict
       "autoMemoryEnabled" true
       "relevanceSelection" true

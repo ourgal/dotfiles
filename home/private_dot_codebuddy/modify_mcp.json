@@ -6,17 +6,18 @@
   same Mnemosyne build as the Hermes provider, and point HERMES_HOME at the
   active Windows home so both agents share one SQLite store. Without that env
   the standalone CLI would fall back to ~/.hermes/mnemosyne/data (an empty DB).
-  On Termux the built-in memory system is used instead, so the Mnemosyne entry
-  is actively removed even if it was registered here previously.
+  On hosts outside my.mnemosyne.hosts the built-in memory system is used
+  instead, so the Mnemosyne entry is actively removed even if it was
+  registered here previously.
 */ -}}
 {{- $data := dict "mcpServers" (dict) -}}
 {{- if .chezmoi.stdin -}}
 {{- $data = fromJson .chezmoi.stdin -}}
 {{- end -}}
 {{- $servers := default (dict) (get $data "mcpServers") -}}
-{{- $isTermux := or (lookPath "termux-info") (env "TERMUX_VERSION") -}}
-{{- if $isTermux -}}
-{{- /* Termux uses CodeBuddy's built-in memory; strip the Mnemosyne server. */ -}}
+{{- $mnemosyneEnabled := has .chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) .)) -}}
+{{- if not $mnemosyneEnabled -}}
+{{- /* Other hosts use CodeBuddy's built-in memory; strip the Mnemosyne server. */ -}}
 {{- $servers = unset $servers "mnemosyne" -}}
 {{- else -}}
 {{- $hermesHome := "" -}}

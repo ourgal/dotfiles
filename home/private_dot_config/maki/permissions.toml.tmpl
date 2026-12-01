@@ -38,10 +38,10 @@ allow = [
 allow = [
     "chezmoi .chezmoiignore apply to externals git-repo .chezmoiexternal ignore patterns",
 ]
-{{- /* Termux uses CodeBuddy's built-in memory, so Maki has no Mnemosyne
-      MCP server to grant permissions to. */ -}}
-{{- $isTermux := or (lookPath "termux-info") (env "TERMUX_VERSION") -}}
-{{- if not $isTermux }}
+{{- /* Hosts outside my.mnemosyne.hosts have no Mnemosyne MCP server to grant
+      permissions to. */ -}}
+{{- $mnemosyneEnabled := has .chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) .)) -}}
+{{- if $mnemosyneEnabled }}
 # Mnemosyne MCP tools prompt by default; allow them so memory reads/writes are
 # seamless. Global file only — project files cannot grant default = "allow".
 [mcp.mnemosyne]

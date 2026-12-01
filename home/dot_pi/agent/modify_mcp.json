@@ -4,17 +4,17 @@
   here; servers Pi or the user adds are kept. On Windows use the persistent
   Hermes side-venv executable and point HERMES_HOME at the active Windows home
   so both agents share one SQLite store. Without HERMES_HOME the CLI would fall
-  back to an empty DB. On Termux the built-in memory system is used instead,
-  so the Mnemosyne entry is actively removed.
+  back to an empty DB. On hosts outside my.mnemosyne.hosts the built-in memory
+  system is used instead, so the Mnemosyne entry is actively removed.
 */ -}}
 {{- $data := dict "mcpServers" (dict) -}}
 {{- if .chezmoi.stdin -}}
 {{- $data = fromJson .chezmoi.stdin -}}
 {{- end -}}
 {{- $servers := default (dict) (get $data "mcpServers") -}}
-{{- $isTermux := or (lookPath "termux-info") (env "TERMUX_VERSION") -}}
-{{- if $isTermux -}}
-{{- /* Termux uses CodeBuddy's built-in memory; strip the Mnemosyne server. */ -}}
+{{- $mnemosyneEnabled := has .chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) .)) -}}
+{{- if not $mnemosyneEnabled -}}
+{{- /* Other hosts use the built-in memory; strip the Mnemosyne server. */ -}}
 {{- $servers = unset $servers "mnemosyne" -}}
 {{- else -}}
 {{- $hermesHome := "" -}}
