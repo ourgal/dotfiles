@@ -1,0 +1,32 @@
+{{ include (joinPath .chezmoi.sourceDir "private_dot_config" "lf" "lfrc") -}}
+
+# Windows overrides -------------------------------------------------------
+# The shared keymap above is the source of truth for all platforms.
+# lf defaults to cmd.exe on Windows, which cannot run the POSIX helper
+# commands (mkdir -p / mv / touch / read) used above. Switch to PowerShell
+# and redefine those three helpers; the keybindings stay identical.
+
+set shell powershell
+
+# Keep the default e/i/w conveniences usable under PowerShell.
+map e $& $env:EDITOR $Env:f
+map i $& $env:PAGER $Env:f
+map w $powershell
+
+cmd trash ${{ "{{" }}
+  $trash = Join-Path $env:LOCALAPPDATA 'lf\trash'
+  New-Item -ItemType Directory -Force -Path $trash | Out-Null
+  $env:fx -split "`n" | Where-Object { $_ } | ForEach-Object {
+    Move-Item -LiteralPath $_ -Destination $trash
+  }
+}}
+
+cmd create_file ${{ "{{" }}
+  $name = Read-Host 'New file'
+  if ($name) { New-Item -ItemType File -Path $name | Out-Null }
+}}
+
+cmd create_dir ${{ "{{" }}
+  $name = Read-Host 'New dir'
+  if ($name) { New-Item -ItemType Directory -Force -Path $name | Out-Null }
+}}

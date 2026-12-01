@@ -517,8 +517,8 @@ Videos/*
 {{ end -}}
 # ]]]
 # [[[ terminal file managers
-# Shared keymaps for lf, yazi and ranger. Unix-like only: on Windows these
-# apps use AppData paths instead of ~/.config.
+# Shared keymaps for lf, yazi and ranger. Unix-like uses ~/.config; Windows
+# uses AppData (lf: Local, yazi: Roaming). Ranger is Unix-only here.
 {{ if eq .chezmoi.os "linux" "android" "darwin" -}}
 {{ if lookPath "lf" -}}
 !.config/lf/
@@ -531,6 +531,16 @@ Videos/*
 {{ if lookPath "ranger" -}}
 !.config/ranger/
 !.config/ranger/**
+{{ end -}}
+{{ end -}}
+{{ if eq .chezmoi.os "windows" -}}
+{{ if lookPath "lf" -}}
+!AppData/Local/lf/
+!AppData/Local/lf/**
+{{ end -}}
+{{ if lookPath "yazi" -}}
+!AppData/Roaming/yazi/
+!AppData/Roaming/yazi/**
 {{ end -}}
 {{ end -}}
 # ]]]
