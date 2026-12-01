@@ -1,0 +1,75 @@
+---
+# Disabled by default: the AI host has a single 24 GiB card, so enabling this
+# role stops the other model servers (see caveling_exclusive_services). Enable
+# it per host in the inventory and turn exllamav3/bonsai off there.
+caveling_enabled: false
+caveling_port: 8082
+# 0.0.0.0 exposes the unauthenticated OpenAI-compatible API on the LAN.
+caveling_host: 0.0.0.0
+caveling_alias: caveling-2-mini
+
+# Upstream llama.cpp pinned to a commit that carries LLM_ARCH_INKLING2_LOOP.
+# The other builds in this playbook (SelfRef rdna, PrismML) predate the model
+# card's b12600+ requirement and cannot load this architecture.
+caveling_source_repo: https://github.com/ggml-org/llama.cpp.git
+caveling_source_version: 7dca4a8daa01d1c040332dddd2cd236eab494e86
+caveling_source_dir: /opt/caveling/llama.cpp
+# Host RAM is only 16 GiB: a full nproc build would exhaust it.
+caveling_build_jobs: 2
+caveling_binary: "{{ caveling_source_dir }}/build/bin/llama-server"
+caveling_vulkan_backend: "{{ caveling_source_dir }}/build/bin/libggml-vulkan.so"
+
+# Q4_K_M is the portable quant recommended by the model card for Vulkan/ROCm
+# backends without GGML_TYPE_NVFP4 (gfx1100 has no FP4 hardware). The Q8_0
+# mmproj and DSpark drafter are the small sidecars from the same repo.
+caveling_model_repo: caveman-so/caveling-2-mini-GGUF
+caveling_model_file: Caveling-2-Mini-Q4_K_M.gguf
+caveling_mmproj_file: mmproj-Caveling-2-Mini-Q8_0.gguf
+caveling_draft_file: dspark-Caveling-2-Mini-Q8_0.gguf
+caveling_model_files:
+  - "{{ caveling_model_file }}"
+  - "{{ caveling_mmproj_file }}"
+  - "{{ caveling_draft_file }}"
+
+# 18.4 GB model + sidecars leave ~4.8 GiB on the 24 GiB card for the KV cache.
+caveling_context_length: 131072
+caveling_gpu_layers: 999
+# Quantized KV requires flash attention.
+caveling_cache_type_k: q8_0
+caveling_cache_type_v: q8_0
+caveling_vision: true
+caveling_speculative_enabled: true
+caveling_spec_draft_n_max: 2
+caveling_sampling_args:
+  - "--temp 1.0"
+  - "--top-p 1.0"
+# The model card recommends xhigh (0.99) for accuracy; clients can override it
+# per request. Set to "" to keep the template's own default.
+caveling_reasoning_effort: xhigh
+caveling_reasoning_format: auto
+caveling_reasoning_budget: -1
+
+# One card, one server at a time.
+caveling_exclusive_services:
+  - bonsai-server
+  - exl3-server
+  - llama-server
+
+caveling_user: caveling
+caveling_home: /var/lib/caveling
+caveling_model_dir: "{{ caveling_home }}/models"
+caveling_model_path: "{{ caveling_model_dir }}/{{ caveling_model_file }}"
+caveling_mmproj_path: "{{ caveling_model_dir }}/{{ caveling_mmproj_file }}"
+caveling_draft_path: "{{ caveling_model_dir }}/{{ caveling_draft_file }}"
+
+caveling_packages:
+  - python-huggingface-hub
+  - vulkan-icd-loader
+  - vulkan-radeon
+caveling_build_packages:
+  - base-devel
+  - cmake
+  - git
+  - vulkan-headers
+  # shaderc supplies glslc, which ggml-vulkan's CMake configure requires.
+  - shaderc

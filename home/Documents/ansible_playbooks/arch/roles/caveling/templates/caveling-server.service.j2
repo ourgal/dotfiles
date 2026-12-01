@@ -1,0 +1,41 @@
+{% set argv = ["--model " ~ caveling_model_path]
+  + (["--mmproj " ~ caveling_mmproj_path] if caveling_vision | bool else [])
+  + ["--alias " ~ caveling_alias,
+     "--host " ~ caveling_host,
+     "--port " ~ caveling_port,
+     "--ctx-size " ~ caveling_context_length,
+     "--n-gpu-layers " ~ caveling_gpu_layers,
+     "-fa on",
+     "--cache-type-k " ~ caveling_cache_type_k,
+     "--cache-type-v " ~ caveling_cache_type_v,
+     "--parallel 1",
+     "--jinja",
+     "--reasoning-format " ~ caveling_reasoning_format]
+  + caveling_sampling_args
+  + (["--reasoning-effort " ~ caveling_reasoning_effort]
+     if caveling_reasoning_effort | length > 0 else [])
+  + ["--reasoning-budget " ~ caveling_reasoning_budget]
+  + (["--spec-type draft-dspark",
+      "--spec-draft-model " ~ caveling_draft_path,
+      "--spec-draft-n-max " ~ caveling_spec_draft_n_max]
+     if caveling_speculative_enabled | bool else []) %}
+[Unit]
+Description=Caveling-2-Mini llama.cpp OpenAI-compatible server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ caveling_user }}
+Group={{ caveling_user }}
+SupplementaryGroups=video render
+WorkingDirectory={{ caveling_home }}
+Environment=HOME={{ caveling_home }}
+Environment=HF_HOME={{ caveling_home }}
+ExecStart={{ caveling_binary }}{% for arg in argv %} \
+    {{ arg }}{% endfor %}
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

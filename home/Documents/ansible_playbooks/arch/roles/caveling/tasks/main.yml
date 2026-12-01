@@ -1,0 +1,260 @@
+---
+- name: Install Caveling runtime dependencies
+  become: true
+  tags:
+    - pkg
+    - caveling
+  community.general.pacman:
+    name: "{{ caveling_packages }}"
+    state: present
+
+- name: Install Caveling build dependencies
+  become: true
+  tags:
+    - pkg
+    - caveling
+  community.general.pacman:
+    name: "{{ caveling_build_packages }}"
+    state: present
+
+- name: Clone upstream llama.cpp
+  become: true
+  tags:
+    - pkg
+    - caveling
+  ansible.builtin.git:
+    repo: "{{ caveling_source_repo }}"
+    dest: "{{ caveling_source_dir }}"
+    version: "{{ caveling_source_version }}"
+  retries: 3
+  delay: 5
+  register: caveling_source
+
+- name: Check the llama.cpp build state
+  become: true
+  tags:
+    - pkg
+    - caveling
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ caveling_source_dir }}/build/CMakeCache.txt"
+    - "{{ caveling_binary }}"
+  register: caveling_build_state
+
+- name: Build llama.cpp for gfx1100
+  when: >-
+    caveling_source.changed
+    or not caveling_build_state.results[0].stat.exists
+    or not caveling_build_state.results[1].stat.exists
+  become: true
+  tags:
+    - pkg
+    - caveling
+  block:
+    - name: Configure the llama.cpp build
+      ansible.builtin.command:
+        argv:
+          - cmake
+          - -B
+          - build
+          - -DGGML_VULKAN=ON
+          - -DGGML_NATIVE=OFF
+          - -DBUILD_SHARED_LIBS=ON
+          - -DGGML_BACKEND_DL=ON
+          - -DGGML_CPU_ALL_VARIANTS=ON
+          - -DCMAKE_BUILD_TYPE=Release
+        chdir: "{{ caveling_source_dir }}"
+      changed_when: true
+
+    - name: Compile llama.cpp
+      ansible.builtin.command:
+        argv:
+          - cmake
+          - --build
+          - build
+          - --parallel
+          - "{{ caveling_build_jobs }}"
+        chdir: "{{ caveling_source_dir }}"
+      changed_when: true
+      notify: Restart Caveling
+
+    - name: Check the server flags
+      ansible.builtin.command:
+        argv:
+          - "{{ caveling_binary }}"
+          - --help
+      register: caveling_server_help
+      changed_when: false
+      failed_when: false
+
+    - name: Require the reasoning, vision and DSpark flags in the build
+      ansible.builtin.assert:
+        that:
+          - "'--reasoning-format' in caveling_server_help.stdout"
+          - "'--mmproj' in caveling_server_help.stdout"
+          - "'draft-dspark' in caveling_server_help.stdout"
+        fail_msg: >-
+          {{ caveling_binary }} lacks a flag required by Caveling-2-Mini;
+          the pinned llama.cpp commit may not support inkling2_loop.
+
+    - name: Check the Vulkan backend for unresolved symbols
+      ansible.builtin.command:
+        argv:
+          - ldd
+          - -r
+          - "{{ caveling_vulkan_backend }}"
+      register: caveling_vulkan_ldd
+      changed_when: false
+      failed_when: false
+
+    - name: Require a resolvable Vulkan backend
+      ansible.builtin.assert:
+        that: "'undefined symbol' not in (caveling_vulkan_ldd.stdout + caveling_vulkan_ldd.stderr)"
+        fail_msg: >-
+          {{ caveling_vulkan_backend }} has unresolved symbols; check the ldd -r output.
+
+    - name: List llama.cpp Vulkan devices
+      ansible.builtin.command:
+        argv:
+          - "{{ caveling_binary }}"
+          - --list-devices
+      register: caveling_devices
+      changed_when: false
+      failed_when: false
+
+    - name: Require a Vulkan device to be visible
+      ansible.builtin.assert:
+        that: "'Vulkan0' in (caveling_devices.stdout + caveling_devices.stderr)"
+        fail_msg: >-
+          {{ caveling_binary }} did not list Vulkan0; the server would silently
+          fall back to CPU. Check the RADV/Vulkan driver setup.
+
+- name: Free the GPU from the other model servers
+  become: true
+  tags:
+    - service
+    - caveling
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ caveling_exclusive_services }}"
+  failed_when: false
+
+- name: Create the Caveling group
+  become: true
+  tags:
+    - caveling
+  ansible.builtin.group:
+    name: "{{ caveling_user }}"
+    system: true
+
+- name: Create the Caveling service user
+  become: true
+  tags:
+    - caveling
+  ansible.builtin.user:
+    name: "{{ caveling_user }}"
+    group: "{{ caveling_user }}"
+    home: "{{ caveling_home }}"
+    create_home: true
+    shell: /usr/bin/nologin
+    system: true
+    groups:
+      - video
+      - render
+    append: true
+
+- name: Create the Caveling model directory
+  become: true
+  tags:
+    - caveling
+  ansible.builtin.file:
+    path: "{{ caveling_model_dir }}"
+    state: directory
+    owner: "{{ caveling_user }}"
+    group: "{{ caveling_user }}"
+    mode: "0755"
+
+- name: Check the Caveling GGUF files
+  become: true
+  tags:
+    - pkg
+    - config
+    - caveling
+  ansible.builtin.stat:
+    path: "{{ caveling_model_dir }}/{{ item }}"
+  loop: "{{ caveling_model_files }}"
+  register: caveling_model_state
+
+- name: Download the Caveling GGUF files
+  when: caveling_model_state.results | rejectattr('stat.exists') | list | length > 0
+  become: true
+  become_user: "{{ caveling_user }}"
+  tags:
+    - pkg
+    - config
+    - caveling
+  ansible.builtin.command:
+    cmd: >-
+      hf download {{ caveling_model_repo }}
+      --include {{ caveling_model_files | join(' --include ') }}
+      --local-dir {{ caveling_model_dir }}
+  environment:
+    HOME: "{{ caveling_home }}"
+    HF_HOME: "{{ caveling_home }}"
+
+- name: Check the downloaded Caveling GGUF files
+  become: true
+  tags:
+    - pkg
+    - config
+    - caveling
+  ansible.builtin.stat:
+    path: "{{ caveling_model_dir }}/{{ item }}"
+  loop: "{{ caveling_model_files }}"
+  register: caveling_model_after
+
+- name: Require the Caveling GGUF files to be present
+  tags:
+    - pkg
+    - config
+    - caveling
+  ansible.builtin.assert:
+    that: caveling_model_after.results | rejectattr('stat.exists') | list | length == 0
+    fail_msg: >-
+      {{ caveling_model_dir }} is missing a file from {{ caveling_model_repo }};
+      check `hf download` output and the file names.
+
+- name: Install the Caveling systemd unit
+  become: true
+  tags:
+    - config
+    - caveling
+  ansible.builtin.template:
+    src: caveling-server.service.j2
+    dest: /etc/systemd/system/caveling-server.service
+    mode: "0644"
+  notify: Restart Caveling
+
+- name: Enable and start Caveling
+  become: true
+  tags:
+    - service
+    - caveling
+  ansible.builtin.systemd_service:
+    name: caveling-server
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Open the Caveling port
+  become: true
+  tags:
+    - service
+    - caveling
+  community.general.ufw:
+    rule: allow
+    port: "{{ caveling_port }}"
+    proto: tcp
