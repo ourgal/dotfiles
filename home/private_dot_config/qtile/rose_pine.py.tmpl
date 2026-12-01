@@ -10,6 +10,7 @@ import psutil
 from libqtile import bar, widget
 from libqtile.lazy import lazy
 from libqtile.widget.battery import BatteryState
+from qtile_extras.widget import StatusNotifier
 
 WINDOW_FONT = "{{ .my.font.monospace }}:style=Italic"
 
@@ -26,7 +27,7 @@ MARGIN = int(round(9 * BAR_SCALE))
 BORDER_WIDTH = max(1, int(round(2 * BAR_SCALE)))
 LOGO_SIZE = int(round(18 * BAR_SCALE))
 BIG_SIZE = int(round(16 * BAR_SCALE))
-TRAY_ICON_SIZE = int(round(20 * BAR_SCALE))
+TRAY_ICON_SIZE = int(round(27 * BAR_SCALE))
 
 # Powerline "rounded left" glyph. Drawn in the next segment's colour over the
 # current segment's background, it produces the soft notches in the reference.
@@ -183,7 +184,7 @@ def _specs():
             False,
         ),
         (
-            widget.Systray,
+            StatusNotifier,
             dict(padding=5, background=colors["orange"], icon_size=TRAY_ICON_SIZE),
             True,
             False,

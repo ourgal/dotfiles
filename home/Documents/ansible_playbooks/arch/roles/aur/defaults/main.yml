@@ -8,6 +8,9 @@ aur_enabled: true
 # roles/nvfetcher_bins.
 aur_packages:
   - qoder-cli-cn-bin
+  # qtile's stock StatusNotifier has no context menu; this fork adds right-click
+  # menus for SNI items like fcitx5. Version pinned to match the qtile release.
+  - qtile-extras
 # Helper the module drives; must already be installed (paru role).
 aur_helper: paru
 # Track what this role installs; names dropped from aur_packages get removed.

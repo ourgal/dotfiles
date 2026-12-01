@@ -108,6 +108,10 @@ pacman_packages:
   desktop:
     - awesome
     - qtile
+    # Required by qtile's StatusNotifier widget (SNI tray icons, e.g. fcitx5):
+    # dbus-fast for D-Bus, pyxdg to resolve themed icon names like fcitx_rime_latin.
+    - python-dbus-fast
+    - python-pyxdg
     - rofi
     - picom
     - feh
