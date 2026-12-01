@@ -49,6 +49,8 @@
         dest: "{{ nvfetcher_asset }}"
         checksum: "sha256:{{ nvfetcher_source.src.sha256 | sri_sha256_hex }}"
         mode: '0600'
+        # Some assets (oh-my-pi) are hundreds of MB; the 10s default times out mid-transfer.
+        timeout: 600
       retries: 3
       delay: 5
 
