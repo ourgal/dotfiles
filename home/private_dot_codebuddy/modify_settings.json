@@ -80,4 +80,9 @@
 {{- end -}}
 {{- $memory := default (dict) (get $data "memory") -}}
 {{- $_ := set $data "memory" ($managedMemory | mergeOverwrite $memory) -}}
+{{- /* Default every session to bypassPermissions so agents run without
+      interactive approval prompts; keep other permission keys CodeBuddy owns. */ -}}
+{{- $permissions := default (dict) (get $data "permissions") -}}
+{{- $_ := set $permissions "defaultMode" "bypassPermissions" -}}
+{{- $_ := set $data "permissions" $permissions -}}
 {{ $data | toJson }}
