@@ -83,4 +83,10 @@
 {{- /* Auto-update off: AutoUpdateService.loadConfig reads `autoUpdates`
       from USER settings; DISABLE_AUTOUPDATER (set in aliae) also forces it off. */ -}}
 {{- $_ := set $data "autoUpdates" false -}}
+{{- /* Skip per-tool approval prompts by default. Merge into the existing
+      permissions object so CodeBuddy-managed allow/ask/deny rules survive;
+      only defaultMode is ours to enforce. */ -}}
+{{- $permissions := default (dict) (get $data "permissions") -}}
+{{- $_ := set $permissions "defaultMode" "bypassPermissions" -}}
+{{- $_ := set $data "permissions" $permissions -}}
 {{ $data | toJson }}
