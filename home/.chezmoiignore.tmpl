@@ -516,6 +516,24 @@ Videos/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ terminal file managers
+# Shared keymaps for lf, yazi and ranger. Unix-like only: on Windows these
+# apps use AppData paths instead of ~/.config.
+{{ if eq .chezmoi.os "linux" "android" "darwin" -}}
+{{ if lookPath "lf" -}}
+!.config/lf/
+!.config/lf/**
+{{ end -}}
+{{ if lookPath "yazi" -}}
+!.config/yazi/
+!.config/yazi/**
+{{ end -}}
+{{ if lookPath "ranger" -}}
+!.config/ranger/
+!.config/ranger/**
+{{ end -}}
+{{ end -}}
+# ]]]
 # [[[ gotify server
 {{ if lookPath "gotify" -}}
 {{ if eq .chezmoi.os "windows" "linux" "android" -}}

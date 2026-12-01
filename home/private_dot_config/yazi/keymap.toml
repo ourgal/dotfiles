@@ -1,0 +1,60 @@
+# ~/.config/yazi/keymap.toml
+# Shared terminal-file-manager keymap: lf / yazi / ranger.
+# Keep the common block in sync with:
+#   ~/.config/lf/lfrc
+#   ~/.config/ranger/rc.conf
+#
+# Common keys (where the tool supports them):
+#   h/j/k/l      parent / down / up / enter
+#   gg / G       top / bottom
+#   /  n  N      search / next / prev
+#   <space>      toggle mark
+#   zh           toggle hidden files
+#   y  x  p      copy / cut / paste
+#   d            delete (trash)
+#   r            rename
+#   a  A         create file / create directory
+#   R            reload  (no yazi equivalent; intentionally absent)
+#   S            shell
+#   t / w        new tab / close tab
+#   q            quit
+#
+# prepend_keymap keeps the rest of yazi's defaults intact; these rules win.
+
+[mgr]
+prepend_keymap = [
+  # --- navigation ---
+  { on = "k", run = "arrow prev", desc = "Previous file" },
+  { on = "j", run = "arrow next", desc = "Next file" },
+  { on = "h", run = "leave", desc = "Back to parent directory" },
+  { on = "l", run = "enter", desc = "Enter child directory" },
+  { on = "<Enter>", run = "open", desc = "Open" },
+  { on = [ "g", "g" ], run = "arrow top", desc = "Go to top" },
+  { on = "G", run = "arrow bot", desc = "Go to bottom" },
+  { on = [ "g", "h" ], run = "cd ~", desc = "Go home" },
+
+  # --- search ---
+  { on = "/", run = "find --smart", desc = "Find next file" },
+  { on = "?", run = "find --previous --smart", desc = "Find previous file" },
+  { on = "n", run = "find_arrow", desc = "Next found" },
+  { on = "N", run = "find_arrow --previous", desc = "Previous found" },
+
+  # --- selection and display ---
+  { on = "<Space>", run = [ "toggle", "arrow 1" ], desc = "Toggle selection" },
+  { on = [ "z", "h" ], run = "hidden toggle", desc = "Toggle hidden files" },
+
+  # --- file operations ---
+  { on = "y", run = "yank", desc = "Copy" },
+  { on = "x", run = "yank --cut", desc = "Cut" },
+  { on = "p", run = "paste", desc = "Paste" },
+  { on = "d", run = "remove", desc = "Trash" },
+  { on = "r", run = "rename --cursor=before_ext", desc = "Rename" },
+  { on = "a", run = "create", desc = "Create file (trailing / for directory)" },
+  { on = "A", run = "create --dir", desc = "Create directory" },
+
+  # --- misc ---
+  { on = "S", run = "shell --interactive", desc = "Shell command" },
+  { on = "t", run = "tab_create --current", desc = "New tab" },
+  { on = "w", run = "close", desc = "Close tab" },
+  { on = "q", run = "quit", desc = "Quit" },
+]

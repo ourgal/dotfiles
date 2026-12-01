@@ -1,0 +1,75 @@
+# ~/.config/lf/lfrc
+# Shared terminal-file-manager keymap: lf / yazi / ranger.
+# Keep the common block in sync with:
+#   ~/.config/yazi/keymap.toml
+#   ~/.config/ranger/rc.conf
+#
+# Common keys (where the tool supports them):
+#   h/j/k/l      parent / down / up / enter
+#   gg / G       top / bottom
+#   /  n  N      search / next / prev
+#   <space>      toggle mark
+#   zh           toggle hidden files
+#   y  x  p      copy / cut / paste
+#   d            delete (trash)
+#   r            rename
+#   a  A         create file / create directory
+#   R            reload
+#   S            shell
+#   q            quit
+# lf has no native tabs, so t/w are not part of the shared map.
+
+set ifs "\n"
+
+# --- navigation (lf defaults, kept explicit) ---
+map k up
+map j down
+map h updir
+map l open
+map <enter> open
+map gg top
+map G bottom
+map gh cd ~
+map / search
+map n search-next
+map N search-prev
+
+# --- selection and display ---
+map <space> toggle
+map v invert
+map u unselect
+map zh set hidden!
+
+# --- file operations ---
+map y copy
+map x cut
+map p paste
+
+cmd trash ${{
+  mkdir -p "$HOME/.trash"
+  for path in $fx; do
+    [ -n "$path" ] && mv -- "$path" "$HOME/.trash/"
+  done
+}}
+map d trash
+
+map r rename
+
+cmd create_file ${{
+  printf 'New file: '
+  read -r ans
+  [ -n "$ans" ] && touch -- "$ans"
+}}
+map a create_file
+
+cmd create_dir ${{
+  printf 'New dir: '
+  read -r ans
+  [ -n "$ans" ] && mkdir -p -- "$ans"
+}}
+map A create_dir
+
+# --- misc ---
+map R reload
+map S shell
+map q quit
