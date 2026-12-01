@@ -31,6 +31,14 @@ llama_cpp_user: llama
 llama_cpp_home: /var/lib/llama.cpp
 llama_cpp_model_dir: "{{ llama_cpp_home }}/models"
 llama_cpp_model_path: "{{ llama_cpp_model_dir }}/{{ llama_cpp_model_file }}"
+# LoRA adapter stacked on the base GGUF: harness-hub's Hermes Agent adapter for
+# Qwen3.8-27B, served with --lora exactly as the model card documents. The
+# adapter was trained on BF16, so this FP4 base drifts further from its learned
+# behavior than the card's Q8_0 default would; the FP4 base keeps the 24 GiB
+# card comfortable at 131k context. Set the file to "" to serve the base alone.
+llama_cpp_lora_repo: harness-hub/Qwen3.8-27B-hermes-adapted-GGUF
+llama_cpp_lora_file: Qwen3.8-27B-hermes-lora-F16.gguf
+llama_cpp_lora_path: "{{ llama_cpp_model_dir }}/{{ llama_cpp_lora_file }}"
 llama_cpp_packages:
   - python-huggingface-hub
   - vulkan-icd-loader

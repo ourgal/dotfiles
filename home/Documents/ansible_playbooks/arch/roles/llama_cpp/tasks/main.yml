@@ -236,6 +236,54 @@
       {{ llama_cpp_model_path }} is missing after downloading
       {{ llama_cpp_model_repo }}; check `hf download` output and the model file name.
 
+- name: Check whether the LoRA adapter is present
+  become: true
+  tags:
+    - pkg
+    - config
+    - llama_cpp
+  ansible.builtin.stat:
+    path: "{{ llama_cpp_lora_path }}"
+  register: llama_cpp_lora
+
+- name: Download the LoRA adapter
+  when: not llama_cpp_lora.stat.exists
+  become: true
+  become_user: "{{ llama_cpp_user }}"
+  tags:
+    - pkg
+    - config
+    - llama_cpp
+  ansible.builtin.command:
+    cmd: >-
+      hf download {{ llama_cpp_lora_repo }}
+      --include {{ llama_cpp_lora_file }}
+      --local-dir {{ llama_cpp_model_dir }}
+  environment:
+    HOME: "{{ llama_cpp_home }}"
+    HF_HOME: "{{ llama_cpp_home }}"
+
+- name: Check the downloaded LoRA adapter
+  become: true
+  tags:
+    - pkg
+    - config
+    - llama_cpp
+  ansible.builtin.stat:
+    path: "{{ llama_cpp_lora_path }}"
+  register: llama_cpp_lora_after
+
+- name: Require the LoRA adapter to be present
+  tags:
+    - pkg
+    - config
+    - llama_cpp
+  ansible.builtin.assert:
+    that: llama_cpp_lora_after.stat.exists
+    fail_msg: >-
+      {{ llama_cpp_lora_path }} is missing after downloading
+      {{ llama_cpp_lora_repo }}; check `hf download` output and the adapter file name.
+
 - name: Install the llama.cpp systemd unit
   become: true
   tags:
