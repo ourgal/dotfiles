@@ -1,0 +1,24 @@
+---
+firmware_minimal_enabled: true
+# The boot log on surface loads firmware only from these sets: i915 DMC and
+# IPU3 camera blobs (intel), Marvell WiFi (already explicit via surface_touch),
+# the catch-all set, and the license package required by every subpackage.
+firmware_minimal_keep:
+  - linux-firmware-intel
+  - linux-firmware-other
+  - linux-firmware-whence
+  - linux-firmware-marvell
+# linux-firmware is a metapackage that hard-depends on every vendor set, so it
+# has to go along with the ones this machine has no hardware for.
+firmware_minimal_remove:
+  - linux-firmware
+  - linux-firmware-amd
+  - linux-firmware-amdgpu
+  - linux-firmware-atheros
+  - linux-firmware-broadcom
+  - linux-firmware-cirrus
+  - linux-firmware-mediatek
+  - linux-firmware-nvidia
+  - linux-firmware-radeon
+  - linux-firmware-realtek
+  - linux-firmware-ti

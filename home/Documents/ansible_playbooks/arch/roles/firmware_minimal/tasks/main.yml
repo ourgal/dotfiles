@@ -1,0 +1,22 @@
+---
+# Mark the keepers explicit before removing the metapackage, otherwise a later
+# `pacman -Rs` could drag them away as its dependencies.
+- name: Keep only the firmware sets the Surface needs
+  become: true
+  community.general.pacman:
+    name: "{{ firmware_minimal_keep }}"
+    state: present
+    reason: explicit
+    reason_for: all
+  tags:
+    - pkg
+    - firmware_minimal
+
+- name: Remove firmware for hardware the Surface does not have
+  become: true
+  community.general.pacman:
+    name: "{{ firmware_minimal_remove }}"
+    state: absent
+  tags:
+    - pkg
+    - firmware_minimal
