@@ -12,6 +12,9 @@ miniforge_packages_list:
   - chezmoi
   - nodejs
   - python
+  # Python 3.13+ dropped the stdlib imghdr; ranger-fm and other legacy tools
+  # still import it. conda-forge ships the backport under this name.
+  - standard-imghdr
   - ansible-core
   - ansible
   - fish
