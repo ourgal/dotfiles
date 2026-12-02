@@ -231,6 +231,10 @@ Run "{{ joinPath .chezmoi.homeDir "scoop" "apps" "torrserver" "current" "torrser
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "flameshot" "opt" (list "windows" "startup" "flameshot" "enable") "os" "windows") | trim | atoi -}}
 Run "{{ joinPath .chezmoi.homeDir "scoop" "apps" "flameshot" "current" "bin" "flameshot.exe" }}", {{ .chezmoi.homeDir | quote }}, "Hide"
 {{ end -}}
+{{ $agent2api := joinPath .chezmoi.homeDir "scoop" "apps" "agent2api" "current" "agent2api-server.exe" -}}
+{{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" $agent2api "opt" (list "windows" "startup" "agent2api" "enable") "os" "windows") | trim | atoi -}}
+Run "{{ $agent2api }}", , "Hide"
+{{ end -}}
 {{ $seanime_server := joinPath .chezmoi.homeDir "scoop" "apps" "seanime-server" "current" "seanime.exe" -}}
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" $seanime_server "opt" (list "windows" "startup" "seanime" "enable") "os" "windows") | trim | atoi -}}
 Run "{{ joinPath .chezmoi.homeDir "scoop" "apps" "seanime-server" "current" "seanime.exe" }}", {{ .chezmoi.homeDir | quote }}, "Hide"
