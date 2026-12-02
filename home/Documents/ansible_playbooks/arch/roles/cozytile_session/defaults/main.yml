@@ -1,0 +1,11 @@
+---
+cozytile_session_enabled: false
+# Enable alongside [my.modules.qtile].cozytile = true in chezmoi data.
+cozytile_session_user: "{{ ansible_facts.user_id }}"
+cozytile_session_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+cozytile_session_unit: cozytile-session
+cozytile_session_display: ":0"
+# ly drops the Xauthority cookie here; the other user units use the same path.
+cozytile_session_xauth: "/run/user/%U/lyxauth"
+# pywal colours are applied once at login; the wallpaper role keeps rotating images.
+cozytile_session_wallpaper: "%h/Wallpaper/Aesthetic2.png"

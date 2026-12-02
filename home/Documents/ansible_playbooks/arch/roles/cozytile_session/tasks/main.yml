@@ -1,0 +1,42 @@
+---
+- name: Create the Cozytile user systemd unit directory
+  become: true
+  become_user: "{{ cozytile_session_user }}"
+  tags:
+    - config
+    - cozytile_session
+  ansible.builtin.file:
+    path: "{{ cozytile_session_unit_dir }}"
+    state: directory
+    owner: "{{ cozytile_session_user }}"
+    group: "{{ cozytile_session_user }}"
+    mode: "0755"
+
+- name: Install the Cozytile session unit
+  become: true
+  become_user: "{{ cozytile_session_user }}"
+  tags:
+    - config
+    - cozytile_session
+  ansible.builtin.template:
+    src: cozytile-session.service.j2
+    dest: "{{ cozytile_session_unit_dir }}/{{ cozytile_session_unit }}.service"
+    owner: "{{ cozytile_session_user }}"
+    group: "{{ cozytile_session_user }}"
+    mode: "0644"
+
+- name: Enable and start the Cozytile session unit
+  become: true
+  become_user: "{{ cozytile_session_user }}"
+  tags:
+    - service
+    - cozytile_session
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ cozytile_session_unit }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"

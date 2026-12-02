@@ -181,4 +181,8 @@ configuration {
 }
 
 /*****----- Default Theme (selected via chezmoi data) -----*****/
+{{ if .my.modules.qtile.cozytile -}}
+@theme "~/.config/rofi/settings/launcher/cozy.rasi"
+{{ else -}}
 @theme "~/.config/rofi/launchers/type-1/{{ .my.modules.rofi.style }}.rasi"
+{{ end -}}

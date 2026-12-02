@@ -1,0 +1,15 @@
+[Unit]
+Description=Cozytile wallpaper colours and compositor
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=DISPLAY={{ cozytile_session_display }}
+Environment=XAUTHORITY={{ cozytile_session_xauth }}
+ExecStartPre=-/usr/bin/wal -b 282738 -i {{ cozytile_session_wallpaper }}
+ExecStart=/usr/bin/picom --config %h/.config/picom/picom.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -38,6 +38,19 @@
 {{ end -}}
 {{ end -}}
 
+{{ if .my.modules.qtile.cozytile -}}
+{{ if eq .chezmoi.os "linux" "android" -}}
+# Cozytile's Assets/ (icons, layout thumbnails) are symlinked from .config/qtile.
+[".local/share/repos/Cozytile"]
+    type = "git-repo"
+    url = {{ print $mirror "https://github.com/Darkkal44/Cozytile" | quote }}
+    refreshPeriod = "168h"
+    clone.args = [
+        "--depth=1"
+    ]
+{{ end -}}
+{{ end -}}
+
 {{ if eq .chezmoi.os "windows" "linux" "android" -}}
 {{ if lookPath "mpv" -}}
 [".local/share/repos/Eisa01_mpv-scripts"]
