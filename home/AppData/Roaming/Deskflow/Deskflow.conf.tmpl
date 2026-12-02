@@ -1,17 +1,15 @@
-# Screens for the server; deskflow-core reads these groups as its computer list
-# in 1.27+ (a `section: screens` block in deskflow-server.conf is no longer parsed).
-# Layout: home -- macmini -- nuc; the links live in deskflow-server.conf.
 [computer_home]
 name=home
+
 [computer_macmini]
 name=macmini
+
 [computer_nuc]
 name=nuc
 
 [core]
 computerName={{ .chezmoi.hostname }}
 lastVersion=1.27.0.0
-# 1=client, 2=server; nuc is the only Deskflow server.
 coreMode={{ if eq .chezmoi.hostname "nuc" }}2{{ else }}1{{ end }}
 processMode=1
 port=24800
