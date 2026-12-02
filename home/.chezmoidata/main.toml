@@ -96,7 +96,9 @@ known_hosts = [
 [my.modules.qtile]
 rose_pine_bar = true
 terminal = "kitty"
-cozytile = false
+# Cozytile replaces the whole qtile config with ~/.config/qtile/cozytile.py
+# (from cozytile import *), plus its picom/dunst/rofi/alacritty assets.
+cozytile = true
 
 [my.modules.rofi]
 # Launcher theme from adi1090x/rofi under ~/.config/rofi/launchers/type-1/
