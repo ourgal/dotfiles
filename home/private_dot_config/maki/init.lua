@@ -6,6 +6,8 @@ maki.setup({
     allowed_private_hosts = {
       "28.0.0.0/8",
       "fc00::/16",
+      "198.18.0.1/16",
+      "fdfe:dcba:9876::1/64",
     },
   },
   ui = {
