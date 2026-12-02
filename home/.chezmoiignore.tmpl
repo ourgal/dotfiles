@@ -666,6 +666,16 @@ Library/Deskflow/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ alacritty (Cozytile)
+{{ if .my.modules.qtile.cozytile -}}
+{{ if lookPath "alacritty" -}}
+{{ if eq .chezmoi.os "linux" "android" -}}
+!.config/alacritty/
+!.config/alacritty/**
+{{ end -}}
+{{ end -}}
+{{ end -}}
+# ]]]
 # [[[ wezterm
 {{ if lookPath "wezterm" -}}
 {{ if eq .chezmoi.os "windows" -}}
@@ -1374,6 +1384,16 @@ AppData/Roaming/maki/*
 {{ if eq .chezmoi.os "linux" "android" -}}
 !.config/rofi/
 !.config/rofi/**
+{{ end -}}
+{{ end -}}
+# ]]]
+# [[[ dunst (Cozytile)
+{{ if .my.modules.qtile.cozytile -}}
+{{ if lookPath "dunst" -}}
+{{ if eq .chezmoi.os "linux" "android" -}}
+!.config/dunst/
+!.config/dunst/**
+{{ end -}}
 {{ end -}}
 {{ end -}}
 # ]]]

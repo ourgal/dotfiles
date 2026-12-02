@@ -1,3 +1,6 @@
+{{ if .my.modules.qtile.cozytile -}}
+from cozytile import *
+{{ else -}}
 import os
 import subprocess
 from collections.abc import Callable
@@ -273,3 +276,4 @@ def autostart():
         subprocess.run(["xinput", "set-prop", dev_id, "libinput Tapping Enabled", "1"])
   except (OSError, subprocess.CalledProcessError):
     pass
+{{ end -}}
