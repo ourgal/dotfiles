@@ -4,6 +4,9 @@
 {{ if lookPath "psmux" -}}
 [".psmux/plugins"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/psmux/psmux-plugins" | quote }}
 {{ end -}}
 {{ end -}}
@@ -12,11 +15,17 @@
 {{ if lookPath "clink" -}}
 ["AppData/Local/clink/clink-gizmos"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/chrisant996/clink-gizmos" | quote }}
     refreshPeriod = "168h"
 
 ["AppData/Local/clink/clink-completions"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/vladimir-kotikov/clink-completions" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -29,7 +38,8 @@
     url = {{ print $mirror "https://github.com/lcpz/awesome-copycats" | quote }}
     clone.args = [
         "--recurse-submodules",
-        "-j8"
+        "-j8",
+        "--depth=1"
     ]
     pull.args = [
         "--recurse-submodules",
@@ -55,47 +65,80 @@
 {{ if lookPath "mpv" -}}
 [".local/share/repos/Eisa01_mpv-scripts"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Eisa01/mpv-scripts" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/thumbfast"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/po5/thumbfast" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/mpv-manga-reader"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Dudemanguy/mpv-manga-reader" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/Seme4eg_mpv-scripts"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Seme4eg/mpv-scripts" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/mpv_sponsorblock_chapterized"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Deulfi/mpv_sponsorblock_chapterized" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/mpv-quality-menu"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/christoph-heinrich/mpv-quality-menu" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/mpv-torrserver-hook"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/eNV25/mpv-torrserver-hook" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/mpv-ytdlautoformat"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Samillion/mpv-ytdlautoformat" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/ObserverOfTime_mpv-scripts"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/ObserverOfTime/mpv-scripts" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/uosc"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/tomasklaen/uosc" | quote }}
     refreshPeriod = "168h"
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "mpv" "opt" (list "mpv" "plugins" "anilist_updater") "os" "windows") | trim | atoi -}}
 ["scoop/persist/mpv/portable_config/scripts/mpv-anilist-updater"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/AzuredBlue/mpv-anilist-updater" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -103,12 +146,18 @@
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "mpv" "opt" (list "mpv" "plugins" "anilist_updater") "os" "linux") | trim | atoi -}}
 [".config/mpv/scripts/mpv-anilist-updater"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/AzuredBlue/mpv-anilist-updater" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "mpv" "opt" (list "mpv" "plugins" "file_browser") "os" "windows") | trim | atoi -}}
 ["scoop/persist/mpv/portable_config/scripts/mpv-file-browser"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/CogentRedTester/mpv-file-browser" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -116,6 +165,9 @@
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "mpv" "opt" (list "mpv" "plugins" "file_browser") "os" "linux") | trim | atoi -}}
 [".config/mpv/scripts/mpv-file-browser"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/CogentRedTester/mpv-file-browser" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -126,6 +178,9 @@
 {{ if lookPath "vim" -}}
 [".local/share/repos/vim-plug"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/junegunn/vim-plug" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -135,10 +190,16 @@
 {{ if lookPath "firefox" -}}
 ["scoop/persist/firefox/shyfox"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Naezr/ShyFox" | quote }}
     refreshPeriod = "168h"
 ["scoop/persist/firefox/flexfox"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/yuuqilin/FlexFox" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -146,61 +207,97 @@
 
 [".local/share/repos/neturl"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/golgote/neturl" | quote }}
     refreshPeriod = "168h"
 
 {{ if eq .chezmoi.os "android" -}}
 [".local/share/repos/termux-nf"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/arnavgr/termux-nf" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
 
 [".local/share/repos/youtube-auto-like"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/austencm/youtube-auto-like" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/xapk2apk"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/Ccccccccvvm/xapk2apk" | quote }}
     refreshPeriod = "168h"
 [".local/share/repos/stardict"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "https://gitee.com/fairever/stardict"
     refreshPeriod = "168h"
 [".local/share/repos/info_manuals"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "https://gitee.com/fairever/info_manuals"
     refreshPeriod = "168h"
 
 [".config/doom-emacs"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "https://mirror.nju.edu.cn/git/doom-emacs.git/"
     refreshPeriod = "168h"
 
 [".local/share/repos/minimal-emacs.d"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "{{ print $mirror "https://github.com/jamescherti/minimal-emacs.d" }}"
     refreshPeriod = "168h"
 
 [".local/share/repos/emacs-solo"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "{{ print $mirror "https://github.com/LionyxML/emacs-solo" }}"
     refreshPeriod = "168h"
 
 [".local/share/repos/emacs-kick"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "{{ print $mirror "https://github.com/LionyxML/emacs-kick" }}"
     refreshPeriod = "168h"
 
 [".local/share/repos/lazyvim"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = "{{ print $mirror "https://github.com/LazyVim/starter" }}"
     refreshPeriod = "168h"
 
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "tmux" "opt" (list "tmux" "plugins" "tmux-power") "os" (list "linux" "android" "darwin")) | trim | atoi -}}
 [".config/tmux/plugins/tmux-power"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/wfxr/tmux-power" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -208,6 +305,9 @@
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "tmux" "opt" (list "tmux" "plugins" "tmux-resurrect") "os" (list "linux" "darwin")) | trim | atoi -}}
 [".config/tmux/plugins/tmux-resurrect"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/tmux-plugins/tmux-resurrect" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -215,6 +315,9 @@
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "tmux" "opt" (list "tmux" "plugins" "tmux-continuum") "os" (list "linux" "darwin")) | trim | atoi -}}
 [".config/tmux/plugins/tmux-continuum"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/ourgal/tmux-continuum" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -222,6 +325,9 @@
 {{ if eq .chezmoi.os "windows" -}}
 [".local/share/kanagawa-win11"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/MrDLingters/KanagawaWin11" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -229,12 +335,18 @@
 {{ if eq .chezmoi.os "windows" -}}
 ["AppData/Local/hermes/plugins/ponytail"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/dietrichgebert/ponytail" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
 {{ if eq .chezmoi.os "linux" "android" "darwin" -}}
 [".hermes/plugins/ponytail"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/dietrichgebert/ponytail" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
@@ -245,22 +357,37 @@
 {{ if eq .chezmoi.os "linux" "android" -}}
 [".local/share/fish-plugins/jorgebucaran_autopair.fish"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/jorgebucaran/autopair.fish" | quote }}
     refreshPeriod = "168h"
 [".local/share/fish-plugins/nickeb96_puffer-fish"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/nickeb96/puffer-fish" | quote }}
     refreshPeriod = "168h"
 [".local/share/fish-plugins/meaningful-ooo_sponge"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/meaningful-ooo/sponge" | quote }}
     refreshPeriod = "168h"
 [".local/share/fish-plugins/icezyclon_zoxide.fish"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/icezyclon/zoxide.fish" | quote }}
     refreshPeriod = "168h"
 [".local/share/fish-plugins/atusy_by-binds-yourself"]
     type = "git-repo"
+    clone.args = [
+        "--depth=1"
+    ]
     url = {{ print $mirror "https://github.com/atusy/by-binds-yourself" | quote }}
     refreshPeriod = "168h"
 {{ end -}}
