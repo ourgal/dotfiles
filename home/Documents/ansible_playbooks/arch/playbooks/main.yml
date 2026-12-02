@@ -2,6 +2,64 @@
 - name: Configure arch linux
   hosts: desktop
   ignore_unreachable: true
+  vars:
+    # A role that is switched off is skipped, so a unit an earlier run started
+    # keeps running. Stop those units before the roles run. `default` mirrors
+    # roles/<name>/defaults/main.yml (role defaults are not in scope here) and
+    # the unit names mirror the same files.
+    arch_off_system_units:
+      - { gate: autorandr_enabled, default: true, units: [autorandr.service] }
+      - { gate: ly_enabled, default: true, units: ["ly@tty{{ ly_tty | default(2) }}.service"] }
+      - { gate: mihomo_enabled, default: true, units: [mihomo] }
+      - { gate: miryoku_enabled, default: false, units: [kanata, kmonad] }
+      - { gate: pcscd_enabled, default: true, units: [pcscd.service, pcscd.socket] }
+      - { gate: tailscale_enabled, default: true, units: [tailscaled] }
+      - { gate: tlp_enabled, default: false, units: [tlp] }
+      - { gate: ufw_enabled, default: true, units: [ufw] }
+    # The services role is left out on purpose: its units (NetworkManager,
+    # bluetooth, ...) are system services it only switches on, not its daemon.
+    arch_off_user_units:
+      - { gate: cozytile_session_enabled, default: false, units: [cozytile-session.service] }
+      - { gate: dunst_enabled, default: true, units: [dunst.service] }
+      - { gate: fcitx5_enabled, default: true, units: [fcitx5.service] }
+      - { gate: redshift_enabled, default: true, units: [redshift.service, geoclue-agent.service] }
+      - { gate: ssh_agent_enabled, default: true, units: [ssh-agent.socket] }
+      - { gate: tmux_server_enabled, default: true, units: [tmux-server.service] }
+      - { gate: wallpaper_enabled, default: true, units: [wallpaper-rotate.timer, wallpaper-rotate.service] }
+  pre_tasks:
+    - name: Stop and disable system units of roles that are switched off
+      become: true
+      tags:
+        - service
+      ansible.builtin.systemd_service:
+        name: "{{ item.1 }}"
+        enabled: false
+        state: stopped
+      loop: "{{ arch_off_system_units | subelements('units') }}"
+      loop_control:
+        label: "{{ item.1 }}"
+      when: not (lookup('vars', item.0.gate, default=item.0.default) | bool)
+      failed_when: false
+
+    - name: Stop and disable user units of roles that are switched off
+      become: true
+      become_user: "{{ ansible_facts.user_id }}"
+      tags:
+        - service
+      ansible.builtin.systemd_service:
+        scope: user
+        name: "{{ item.1 }}"
+        enabled: false
+        state: stopped
+      loop: "{{ arch_off_user_units | subelements('units') }}"
+      loop_control:
+        label: "{{ item.1 }}"
+      when: not (lookup('vars', item.0.gate, default=item.0.default) | bool)
+      failed_when: false
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"
+
   roles:
     - role: pacman
       when: pacman_enabled | default(true) | bool

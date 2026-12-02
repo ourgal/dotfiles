@@ -17,6 +17,22 @@
         state: stopped
         enabled: false
       failed_when: false
+    - name: Stop the exllamav3 server when disabled
+      when: not (exllamav3_enabled | default(true) | bool)
+      become: true
+      ansible.builtin.systemd_service:
+        name: exl3-server
+        state: stopped
+        enabled: false
+      failed_when: false
+    - name: Stop the Caveling server when disabled
+      when: not (caveling_enabled | default(false) | bool)
+      become: true
+      ansible.builtin.systemd_service:
+        name: caveling-server
+        state: stopped
+        enabled: false
+      failed_when: false
   roles:
     - role: pacman
       when: pacman_enabled | default(true) | bool
