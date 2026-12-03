@@ -46,6 +46,14 @@
       sha256 = "sha256-WLG5wnDCQW88bLkGnfvPuILYLeM2nPZ1hhECk2/F9UA=";
     };
   };
+  fff = {
+    pname = "fff";
+    version = "2.2";
+    src = fetchurl {
+      url = "https://raw.githubusercontent.com/dylanaraps/fff/2.2/fff";
+      sha256 = "sha256-t1kDMWEoIbXd1UsrFVw/bbfv3XqoSbL3k56JkEjpNus=";
+    };
+  };
   geminicommit = {
     pname = "geminicommit";
     version = "0.8.0";
@@ -84,6 +92,14 @@
     src = fetchurl {
       url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-linux-x86_64";
       sha256 = "sha256-FNnovItKngEY13wyJm921GHwm0A0LrI3UpYL2J9Zkp0=";
+    };
+  };
+  joshuto = {
+    pname = "joshuto";
+    version = "0.9.9";
+    src = fetchurl {
+      url = "https://github.com/kamiyaa/joshuto/releases/download/v0.9.9/joshuto-v0.9.9-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-UifysJTir6AEToG/JzZt0c3gZitJd2XNOBzunXOTMlc=";
     };
   };
   kanata = {

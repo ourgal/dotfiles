@@ -48,6 +48,13 @@ nvfetcher_bins_retired_aur_packages:
   - clifm-bin
   - clifm
   - walk
+  # Replaced by nvfetcher pins, or dropped entirely.
+  - joshuto
+  - joshuto-bin
+  - fff
+  - hunter
+  - browsr
+  - sfm
 
 # install: flat_tar (single binary at archive root) | raw (already a binary)
 #          dir (bundle extracted to libexec, then linked)
@@ -148,3 +155,11 @@ nvfetcher_bins:
   - name: walk
     install: raw
     paths: [walk]
+  - name: joshuto
+    install: flat_tar
+    include: "*/joshuto"
+    paths: [joshuto]
+  # fff is a bash script, not a compiled binary.
+  - name: fff
+    install: raw
+    paths: [fff]

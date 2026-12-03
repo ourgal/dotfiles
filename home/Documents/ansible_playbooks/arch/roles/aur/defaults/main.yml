@@ -2,10 +2,10 @@
 aur_enabled: true
 # Package names exactly as published on https://aur.archlinux.org.
 # Empty list is a no-op: the builder user is only created when there is work.
-# GitHub-released binaries (aliae, dufs, espanso, geminicommit, handy,
+# GitHub-released tools (aliae, dufs, espanso, geminicommit, handy,
 # seanime, tuios, pi-coding-agent, herdr, maki, rtk, kanata, oh-my-pi,
-# lefthook, crush, clifm) are installed from the nvfetcher pins in this repo by
-# roles/nvfetcher_bins.
+# lefthook, crush, clifm, joshuto, fff) are installed from the nvfetcher
+# pins in this repo by roles/nvfetcher_bins.
 aur_packages:
   - qoder-cli-cn-bin
   # qtile's stock StatusNotifier has no context menu; this fork adds right-click
@@ -14,13 +14,6 @@ aur_packages:
   # Cozytile wallpaper colours and rofi clipboard launcher.
   - pywal-git
   - roficlip
-  # TUI file managers that only ship source; nvfetcher_bins already
-  # provides walk from its release binary.
-  - joshuto
-  - hunter
-  - browsr
-  - sfm
-  - fff
 # Helper the module drives; must already be installed (paru role).
 aur_helper: paru
 # Track what this role installs; names dropped from aur_packages get removed.
