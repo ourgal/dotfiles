@@ -5,4 +5,15 @@
 {{ end -}}
 {{ $origin = $origin | setValueAtPath "providers.openrouter.api_key" (includeTemplate "secrets" . | fromToml | dig "AI" "openrouter" "") -}}
 {{ $origin = $origin | setValueAtPath "providers.gemini.api_key" (includeTemplate "secrets" . | fromToml | dig "AI" "gemini" "") -}}
+{{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
+{{- $lsp := dict
+      "taplo" (dict "command" "taplo" "args" (list "lsp" "stdio") "filetypes" (list "toml"))
+      "biome" (dict "command" "biome" "args" (list "lsp-proxy") "filetypes" (list "json" "jsonc"))
+      "powershell" (dict
+          "command" "pwsh"
+          "args" (list "-NoLogo" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass" "-Command"
+                      (printf "& '%s/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '%s' -LogPath (Join-Path $env:TEMP 'pses-crush.log') -SessionDetailsPath (Join-Path $env:TEMP 'pses-crush-session.json') -FeatureFlags @() -AdditionalModules @() -HostName crush -HostProfileId crush -HostVersion 1.0.0 -Stdio -LogLevel Normal" $pses $pses))
+          "filetypes" (list "ps1" "psm1" "psd1")
+          "init_options" (dict "powershell" (dict "scriptAnalysis" (dict "enable" true)))) -}}
+{{ $origin = $origin | setValueAtPath "lsp" $lsp -}}
 {{ $origin | toJson }}

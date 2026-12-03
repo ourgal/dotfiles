@@ -1,0 +1,26 @@
+{{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
+{
+  "servers": {
+    "taplo": {
+      "command": "taplo",
+      "args": ["lsp", "stdio"],
+      "fileTypes": [".toml"],
+      "rootMarkers": [".git", "taplo.toml", "Cargo.toml"]
+    },
+    "biome": {
+      "command": "biome",
+      "args": ["lsp-proxy"],
+      "fileTypes": [".json", ".jsonc"],
+      "languageId": "json",
+      "rootMarkers": [".git", "biome.json", "package.json"]
+    },
+    "powershell": {
+      "command": "pwsh",
+      "args": ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "& '{{ $pses }}/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '{{ $pses }}' -LogPath (Join-Path $env:TEMP 'pses-omp.log') -SessionDetailsPath (Join-Path $env:TEMP 'pses-omp-session.json') -FeatureFlags @() -AdditionalModules @() -HostName omp -HostProfileId omp -HostVersion 1.0.0 -Stdio -LogLevel Normal"],
+      "fileTypes": [".ps1", ".psm1", ".psd1"],
+      "languageId": "powershell",
+      "rootMarkers": [".git"],
+      "settings": {"powershell": {"scriptAnalysis": {"enable": true}}}
+    }
+  }
+}

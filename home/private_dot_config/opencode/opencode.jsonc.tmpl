@@ -1,8 +1,24 @@
+{{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
 {
   "$schema": "https://opencode.ai/config.json",
   "plugin": [
     "opencode-models-discovery@2.1.0"
   ],
+  "lsp": {
+    "taplo": {
+      "command": ["taplo", "lsp", "stdio"],
+      "extensions": [".toml"]
+    },
+    "biome": {
+      "command": ["biome", "lsp-proxy"],
+      "extensions": [".json", ".jsonc"]
+    },
+    "powershell": {
+      "command": ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "& '{{ $pses }}/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '{{ $pses }}' -LogPath (Join-Path $env:TEMP 'pses-opencode.log') -SessionDetailsPath (Join-Path $env:TEMP 'pses-opencode-session.json') -FeatureFlags @() -AdditionalModules @() -HostName opencode -HostProfileId opencode -HostVersion 1.0.0 -Stdio -LogLevel Normal"],
+      "extensions": [".ps1", ".psm1", ".psd1"],
+      "initialization": {"powershell": {"scriptAnalysis": {"enable": true}}}
+    }
+  },
   "provider": {
     "qiniu": {
       "name": "qiniu",
