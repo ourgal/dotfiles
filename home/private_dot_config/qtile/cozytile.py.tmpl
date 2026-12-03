@@ -19,7 +19,14 @@ from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
 
 mod = "mod4"
-terminal = "alacritty"
+terminal = "{{ .my.modules.qtile.terminal }}"
+{{ if eq .my.modules.qtile.terminal "kitty" -}}
+# kitty single-instance mode: later launches open a new window in the first
+# process instead of starting another one, sharing the GPU sprite cache.
+terminal_spawn = [terminal, "--single-instance"]
+{{ else -}}
+terminal_spawn = [terminal]
+{{ end }}
 
 # █▄▀ █▀▀ █▄█ █▄▄ █ █▄░█ █▀▄ █▀
 # █░█ ██▄ ░█░ █▄█ █ █░▀█y █▄▀ ▄█
@@ -58,7 +65,7 @@ keys = [
         lazy.layout.toggle_split(),
         desc="Toggle between split and unsplit sides of stack",
     ),
-    Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
+    Key([mod], "Return", lazy.spawn(terminal_spawn), desc="Launch terminal"),
     Key([mod], "Tab", lazy.next_layout(), desc="Toggle between layouts"),
     Key([mod], "c", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
