@@ -1,0 +1,29 @@
+---
+# Phase 1 of the shared docker-compose stack body: the directories the compose
+# file bind-mounts must exist before the container starts.
+#
+# Callers pass stack_dir and (optionally) stack_extra_dirs — a list of
+# {path, owner, group, mode}. Owner/group default to root, mode to 0755, so a
+# bare {path: ...} entry means "root-owned 0755", which is what most of these
+# services want for a downloads or media directory.
+#
+# {{ role_name }} renders as the importing role, so task names stay specific to
+# each service in the play output.
+- name: Create the {{ role_name }} stack directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ stack_dir }}"
+    state: directory
+    mode: '0700'
+
+- name: Create the {{ role_name }} data directories
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default(omit) }}"
+    group: "{{ item.group | default(omit) }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop: "{{ stack_extra_dirs | default([]) }}"
+  loop_control:
+    label: "{{ item.path }}"

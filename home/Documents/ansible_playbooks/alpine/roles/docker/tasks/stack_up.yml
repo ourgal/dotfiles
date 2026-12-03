@@ -1,0 +1,20 @@
+---
+# Phase 2 of the shared docker-compose stack body.
+#
+# `src: docker-compose.yml.j2` resolves against the importing role's templates/
+# directory because import_tasks keeps that role as the task's owner — so every
+# service keeps its own compose template while sharing this task.
+- name: Deploy the {{ role_name }} compose file
+  become: true
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ stack_dir }}/docker-compose.yml"
+    mode: '0600'
+
+# No community.docker dependency on purpose: the CLI is idempotent here.
+- name: Start the {{ role_name }} stack
+  become: true
+  ansible.builtin.command:
+    cmd: docker compose up -d --remove-orphans
+    chdir: "{{ stack_dir }}"
+  changed_when: false
