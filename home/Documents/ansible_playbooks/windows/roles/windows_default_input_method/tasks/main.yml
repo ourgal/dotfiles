@@ -1,16 +1,49 @@
-- name: Set rime as default input method
+---
+- name: Set weasel as default input method
   tags:
     - input
     - regedit
-  ansible.windows.win_regedit:
-    path: HKCU:\Keyboard Layout\Preload
-    name: 1
-    data: 00000804
-- name: Set en as second input method
-  tags:
-    - input
-    - regedit
-  ansible.windows.win_regedit:
-    path: HKCU:\Keyboard Layout\Preload
-    name: 2
-    data: 00000409
+  ansible.windows.win_powershell:
+    script: |
+      $ErrorActionPreference = 'Stop'
+      $tip = '{{ windows_default_input_method_tip }}'
+      $installed = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{A3F4CDED-B1E9-41EE-9CA6-7B4D0DE6CB0A}'
+      if (-not (Test-Path $installed)) {
+          'not-installed'
+          exit 0
+      }
+      $changed = $false
+
+      $list = Get-WinUserLanguageList
+      $zh = $list | Where-Object { $_.LanguageTag -eq 'zh-Hans-CN' }
+      if (-not $zh) {
+          $zh = (New-WinUserLanguageList zh-Hans-CN)[0]
+          $list.Add($zh)
+          $changed = $true
+      }
+      if (($zh.InputMethodTips -join ',') -ne $tip) {
+          $zh.InputMethodTips.Clear()
+          $zh.InputMethodTips.Add($tip)
+          $changed = $true
+      }
+      if ($changed) {
+          Set-WinUserLanguageList -LanguageList $list -Force
+      }
+
+      if ((Get-WinDefaultInputMethodOverride).InputMethodTip -ne $tip) {
+          Set-WinDefaultInputMethodOverride -InputTip $tip
+          $changed = $true
+      }
+
+      # Must come last: Set-WinDefaultInputMethodOverride resets this value to 0.
+      $key = 'HKCU:\Software\Microsoft\CTF\TIP\{A3F4CDED-B1E9-41EE-9CA6-7B4D0DE6CB0A}\LanguageProfile\0x00000804\{3D02CAB6-2B8E-4781-BA20-1C9267529467}'
+      New-Item -Path $key -Force | Out-Null
+      $enable = Get-ItemProperty -Path $key -Name Enable -ErrorAction SilentlyContinue
+      if ($enable.Enable -ne 1) {
+          New-ItemProperty -Path $key -Name Enable -Value 1 -PropertyType DWord -Force | Out-Null
+          $changed = $true
+      }
+
+      if ($changed) { 'changed' } else { 'unchanged' }
+  register: windows_default_input_method_result
+  changed_when: "'changed' in windows_default_input_method_result.stdout"

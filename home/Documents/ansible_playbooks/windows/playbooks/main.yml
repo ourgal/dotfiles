@@ -136,6 +136,10 @@
       tags:
         - npm
     - role: windows_env
+    - role: windows_default_input_method
+      when: windows_default_input_method_enabled | bool
+      tags:
+        - input
 - name: Configure windows game user
   hosts: all
   remote_user: game
