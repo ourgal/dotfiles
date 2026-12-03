@@ -95,3 +95,10 @@ fetch.url = "https://github.com/evilmartians/lefthook/releases/download/v$ver/le
 src.github = "charmbracelet/crush"
 src.prefix = "v"
 fetch.url = "https://github.com/charmbracelet/crush/releases/download/v$ver/crush_$ver_Linux_x86_64.tar.gz"
+
+# clifm: the release tarball holds the binary in bin/ and the plugins/colors
+# tree in files/; the latter is unpacked under ~/.local/share/clifm.
+[clifm]
+src.github = "leo-arch/clifm"
+src.prefix = "v"
+fetch.url = "https://github.com/leo-arch/clifm/releases/download/v$ver/clifm-$ver-linux-x86_64.tar.gz"

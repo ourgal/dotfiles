@@ -35,12 +35,30 @@
   changed_when: false
   tags: "{{ nvfetcher_bins_tags }}"
 
+- name: Check the installed {{ binary.name }} data files
+  ansible.builtin.stat:
+    path: "{{ binary.data_dest }}/{{ item }}"
+  loop: "{{ binary.data_paths | default([]) }}"
+  register: nvfetcher_data_paths
+  changed_when: false
+  tags: "{{ nvfetcher_bins_tags }}"
+
+- name: Check the installed {{ binary.name }} copied files
+  ansible.builtin.stat:
+    path: "{{ item.dest }}"
+  loop: "{{ binary.copies | default([]) }}"
+  register: nvfetcher_copied_paths
+  changed_when: false
+  tags: "{{ nvfetcher_bins_tags }}"
+
 - name: Install {{ binary.name }} from its pinned release
   when: >-
     nvfetcher_installed.failed or
     (nvfetcher_installed.content | default('') | b64decode | trim) != nvfetcher_marker or
     (nvfetcher_bin_paths.results | rejectattr('stat.exists') | list | length > 0) or
-    (nvfetcher_libexec_paths.results | rejectattr('stat.exists') | list | length > 0)
+    (nvfetcher_libexec_paths.results | rejectattr('stat.exists') | list | length > 0) or
+    (nvfetcher_data_paths.results | rejectattr('stat.exists') | list | length > 0) or
+    (nvfetcher_copied_paths.results | rejectattr('stat.exists') | list | length > 0)
   tags: "{{ nvfetcher_bins_tags }}"
   block:
     - name: Download {{ binary.name }} and verify its checksum
@@ -60,6 +78,42 @@
         cmd: >-
           tar -xf "{{ nvfetcher_asset }}" -C "{{ nvfetcher_bins_bin_dir }}"
           --overwrite --transform='s:.*/::' --wildcards "{{ binary.include }}"
+      changed_when: true
+
+    - name: Ensure the {{ binary.name }} data directory exists
+      when: binary.data_dest | default('') | length > 0
+      ansible.builtin.file:
+        path: "{{ binary.data_dest }}"
+        state: directory
+        mode: '0755'
+
+    - name: Extract the {{ binary.name }} data tree
+      when: binary.data_include | default('') | length > 0
+      ansible.builtin.command:
+        cmd: >-
+          tar -xf "{{ nvfetcher_asset }}" -C "{{ binary.data_dest }}"
+          --overwrite --strip-components={{ binary.data_strip | default(1) }}
+          --wildcards "{{ binary.data_include }}"
+      changed_when: true
+
+    - name: Ensure the {{ binary.name }} copy destinations exist
+      when: binary.copies | default([]) | length > 0
+      ansible.builtin.file:
+        path: "{{ item.dest | dirname }}"
+        state: directory
+        mode: '0755'
+      loop: "{{ binary.copies | default([]) }}"
+      loop_control:
+        label: "{{ item.dest }}"
+
+    - name: Copy the {{ binary.name }} files out of the archive
+      when: binary.copies | default([]) | length > 0
+      ansible.builtin.shell: |
+        tar -xOf "{{ nvfetcher_asset }}" "{{ item.src }}" > "{{ item.dest }}"
+        chmod 0644 "{{ item.dest }}"
+      loop: "{{ binary.copies | default([]) }}"
+      loop_control:
+        label: "{{ item.src }}"
       changed_when: true
 
     - name: Install {{ binary.name }} from a raw binary

@@ -60,6 +60,16 @@
   when: nvfetcher_bins | selectattr('install', 'equalto', 'zip') | list | length > 0
   tags: "{{ nvfetcher_bins_tags }}"
 
+- name: Ensure the runtime libraries the pinned binaries need
+  ansible.builtin.package:
+    name: "{{ item.deps }}"
+    state: present
+  become: true
+  loop: "{{ nvfetcher_bins | selectattr('deps', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  tags: "{{ nvfetcher_bins_tags }}"
+
 - name: Install binaries from nvfetcher pins
   ansible.builtin.include_tasks: install_binary.yml
   loop: "{{ nvfetcher_bins }}"

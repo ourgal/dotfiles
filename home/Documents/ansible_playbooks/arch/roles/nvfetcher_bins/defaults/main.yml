@@ -45,12 +45,18 @@ nvfetcher_bins_retired_aur_packages:
   - kanata-bin
   - oh-my-pi-bin
   - crush-bin
+  - clifm-bin
+  - clifm
 
 # install: flat_tar (single binary at archive root) | raw (already a binary)
 #          dir (bundle extracted to libexec, then linked)
 #          zip (named members) | deb (payload stripped into the prefix)
 # paths: executables expected under bin_dir; libexec_paths: under libexec_dir.
 # A missing path triggers reinstall even when the pin has not changed.
+# data_include/data_dest/data_strip: an extra tree unpacked from the archive
+# (clifm ships its plugins and color schemes next to the binary).
+# data_paths: files inside data_dest whose absence triggers a reinstall.
+# copies: single members written out of the archive to an exact path.
 nvfetcher_bins:
   - name: aliae
     install: raw
@@ -115,3 +121,26 @@ nvfetcher_bins:
     # Crush tarballs wrap the binary in a versioned directory.
     include: "*/crush"
     paths: [crush]
+  - name: clifm
+    install: flat_tar
+    include: bin/clifm
+    paths: [clifm]
+    # The binary links against libreadline, libacl, libcap and libmagic.
+    deps: [acl, file, libcap, readline]
+    # The binary reads its plugins, color schemes and helpers from
+    # $XDG_DATA_HOME/clifm, so the files/ tree goes next to it.
+    data_include: "files/*"
+    data_dest: "{{ nvfetcher_bins_prefix }}/share/clifm"
+    data_strip: 1
+    data_paths: [plugins/plugins-helper, clifmrc, colors/default.clifm]
+    copies:
+      - src: completions.fish
+        dest: "{{ nvfetcher_bins_prefix }}/share/fish/vendor_completions.d/clifm.fish"
+      - src: completions.bash
+        dest: "{{ nvfetcher_bins_prefix }}/share/bash-completion/completions/clifm"
+      - src: clifm.1.gz
+        dest: "{{ nvfetcher_bins_prefix }}/share/man/man1/clifm.1.gz"
+      - src: clifm.desktop
+        dest: "{{ nvfetcher_bins_prefix }}/share/applications/clifm.desktop"
+      - src: clifm.svg
+        dest: "{{ nvfetcher_bins_prefix }}/share/icons/hicolor/scalable/apps/clifm.svg"

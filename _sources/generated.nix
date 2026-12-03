@@ -14,6 +14,14 @@
       sha256 = "sha256-A2m5/SUb2QDlhMrcRL/EpRnsqFsFNd0/y5i3Su7vt9A=";
     };
   };
+  clifm = {
+    pname = "clifm";
+    version = "1.29";
+    src = fetchurl {
+      url = "https://github.com/leo-arch/clifm/releases/download/v1.29/clifm-1.29-linux-x86_64.tar.gz";
+      sha256 = "sha256-LJ4ZL/lFAEzLGkSaIYAttB8cUgspECGigJHWcNX21JU=";
+    };
+  };
   crush = {
     pname = "crush";
     version = "0.104.0";
