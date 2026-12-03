@@ -7,6 +7,7 @@
 */ -}}
 {{- $command := joinPath .chezmoi.homeDir "AppData" "Local" "hermes" "agent-hooks" "notify.sh" | replace "\\" "/" -}}
 {{- $stdin := fromYaml .chezmoi.stdin -}}
+{{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
 {{- $enabled := append (default (list) (dig "plugins" "enabled" (list) $stdin)) "disk-cleanup" | uniq -}}
 {{- $managed := dict
       "hooks" (dict "on_session_end" (list (dict "command" $command "timeout" 10)))
@@ -20,5 +21,7 @@
               "description" "TOML — taplo"
               "command" (list "taplo" "lsp" "stdio")
               "extensions" (list ".toml")
-              "language_id" "toml"))) -}}
+              "language_id" "toml")
+              "powershell" (dict "command" (list $pses)
+              "initialization_options" (dict "powershell" (dict "scriptAnalysis" (dict "enable" true)))))) -}}
 {{ $managed | mergeOverwrite (fromYaml .chezmoi.stdin) | toYaml -}}

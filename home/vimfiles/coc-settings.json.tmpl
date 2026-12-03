@@ -1,3 +1,4 @@
+{{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
 {
   "luals.serverDir": {{ joinPath .chezmoi.homeDir "scoop" "apps" "lua-language-server" "current" | quote }},
   "languageserver": {
@@ -5,6 +6,13 @@
       "command": {{ joinPath .chezmoi.homeDir "scoop" "shims" "taplo.exe" | quote }},
       "args": ["lsp", "stdio"],
       "filetypes": ["toml"]
-    }
+    }{{ if and (eq .chezmoi.os "windows") (lookPath "pwsh") (stat (joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" "PowerShellEditorServices" "Start-EditorServices.ps1")) -}},
+    "powershell": {
+      "command": {{ joinPath .chezmoi.homeDir "scoop" "shims" "pwsh.exe" | quote }},
+      "args": ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", {{ printf "& '%s/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '%s' -LogPath (Join-Path $env:TEMP 'pses-coc.log') -SessionDetailsPath (Join-Path $env:TEMP 'pses-coc-session.json') -FeatureFlags @() -AdditionalModules @() -HostName coc -HostProfileId coc -HostVersion 1.0.0 -Stdio -LogLevel Normal" $pses $pses | quote }}],
+      "filetypes": ["ps1"],
+      "settings": {"powershell": {"scriptAnalysis": {"enable": true}}},
+      "initializationOptions": {"powershell": {"scriptAnalysis": {"enable": true}}}
+    }{{ end }}
   }
 }

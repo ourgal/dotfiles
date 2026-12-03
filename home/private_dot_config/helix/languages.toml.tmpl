@@ -204,3 +204,16 @@ indent-style = "space"
 command = "harper-ls"
 args = ["--stdio"]
 {{ end -}}
+{{ if and (eq .chezmoi.os "windows") (lookPath "pwsh") (stat (joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" "PowerShellEditorServices" "Start-EditorServices.ps1")) -}}
+{{ $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
+[[language]]
+name = "powershell"
+language-servers = ["powershell-editor-services"]
+
+[language-server.powershell-editor-services]
+command = "pwsh"
+args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", {{ printf "& '%s/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '%s' -LogPath (Join-Path $env:TEMP 'pses-helix.log') -SessionDetailsPath (Join-Path $env:TEMP 'pses-helix-session.json') -FeatureFlags @() -AdditionalModules @() -HostName helix -HostProfileId helix -HostVersion 1.0.0 -Stdio -LogLevel Normal" $pses $pses | quote }}]
+
+[language-server.powershell-editor-services.config.powershell.scriptAnalysis]
+enable = true
+{{ end -}}
