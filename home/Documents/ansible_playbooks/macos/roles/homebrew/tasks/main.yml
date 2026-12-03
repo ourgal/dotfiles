@@ -46,7 +46,7 @@
   ansible.builtin.import_role:
     name: geerlingguy.mac.homebrew
   vars:
-    homebrew_installed_packages: "{{ homebrew_packages.values() | list | flatten }}"
+    homebrew_installed_packages: "{{ homebrew_packages | flatten }}"
     homebrew_cask_apps: "{{ homebrew_casks.values() | list | flatten }}"
 
 # Existing Homebrew: no bootstrap, just keep the package lists in sync.
@@ -56,7 +56,7 @@
     - homebrew
     - install
   community.general.homebrew:
-    name: "{{ homebrew_packages.values() | list | flatten }}"
+    name: "{{ homebrew_packages | flatten }}"
     state: present
     path: "{{ homebrew_prefix }}/bin"
 
