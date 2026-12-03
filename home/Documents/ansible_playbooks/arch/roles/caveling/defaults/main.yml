@@ -31,12 +31,13 @@ caveling_model_files:
   - "{{ caveling_mmproj_file }}"
   - "{{ caveling_draft_file }}"
 
-# 18.4 GB model + sidecars leave ~4.8 GiB on the 24 GiB card for the KV cache.
-caveling_context_length: 131072
+# 18.4 GB model + sidecars leave ~4.8 GiB on the 24 GiB card for the KV cache;
+# q4_0 KV is what lets the 256K context fit in that budget.
+caveling_context_length: 262144
 caveling_gpu_layers: 999
 # Quantized KV requires flash attention.
-caveling_cache_type_k: q8_0
-caveling_cache_type_v: q8_0
+caveling_cache_type_k: q4_0
+caveling_cache_type_v: q4_0
 caveling_vision: true
 caveling_speculative_enabled: true
 caveling_spec_draft_n_max: 2
