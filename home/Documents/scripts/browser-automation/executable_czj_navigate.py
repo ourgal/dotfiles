@@ -11,7 +11,8 @@ final 电子缴款书（直接解缴） item is still clicked in the module UI.
 Usage:
     python czj_navigate.py [--cdp http://127.0.0.1:9222]
         [--payer-code CODE] [--payer-name NAME] [--payer-phone PHONE]
-        [--remark TEXT]
+        [--remark TEXT] [--check-one] [--revenue-item NAME] [--unit UNIT]
+        [--quantity QTY] [--standard RATE] [--amount AMOUNT]
 
 The browser is left open on the final page; this script only connects over CDP.
 """
@@ -33,6 +34,38 @@ except ImportError:
 HOME_URL = "https://dwzhcz.czj.ningbo.gov.cn/home/homepage"
 MODULE_URL = "https://dwzhcz.czj.ningbo.gov.cn/ptp-page/index?id=undefined&userId=10028098"
 DEFAULT_CDP = "http://127.0.0.1:9222"
+
+# The charge-item grid is a SpreadJS canvas. Reach its sheet through the
+# visible GovSpreadSheet Vue component and set cells by (row, column).
+GRID_JS = """
+(values) => {
+  let sheet = null;
+  function walk(v, d) {
+    if (!v || d > 8 || sheet) return;
+    if (v.$options && v.$options.name === 'GovSpreadSheet') {
+      try {
+        const rect = v.$el && v.$el.getBoundingClientRect && v.$el.getBoundingClientRect();
+        if (rect && rect.width > 0) sheet = v.getSheet();
+      } catch (e) {}
+    }
+    (v.$children || []).forEach(c => walk(c, d + 1));
+  }
+  walk(document.querySelector('#app').__vue__, 0);
+  if (!sheet) return null;
+  Object.keys(values).forEach(k => {
+    const [r, c] = k.split(',').map(Number);
+    sheet.setValue(r, c, values[k]);
+  });
+  return {
+    checked: sheet.getValue(0, 0),
+    item: sheet.getValue(0, 1),
+    unit: sheet.getValue(0, 2),
+    quantity: sheet.getValue(0, 3),
+    standard: sheet.getValue(0, 4),
+    amount: sheet.getValue(0, 5),
+  };
+}
+"""
 
 
 def report(label: str, url: str) -> None:
@@ -134,13 +167,15 @@ def start_add_and_set_personal(frame, args):
             raise RuntimeError("新增 did not open the form")
 
     payer_type = frame.locator("#payer_type:visible").first
-    payer_type.click(timeout=10000)
+    if not frame.locator(".ant-select-dropdown:visible").count():
+        # force avoids Playwright's stability wait on this repainting canvas page
+        payer_type.click(force=True, timeout=10000)
     option = (
         frame.locator(".ant-select-dropdown:visible .ant-select-dropdown-menu-item")
         .filter(has_text="个人")
         .first
     )
-    option.click(timeout=10000)
+    option.click(force=True, timeout=10000)
     report("缴款人类型", "个人")
 
     fields = (
@@ -157,6 +192,20 @@ def start_add_and_set_personal(frame, args):
         report("备注", args.remark)
 
 
+def fill_charge_items(frame, values):
+    """Set the first charge-item row in the SpreadJS grid via its sheet API."""
+    if not values:
+        return
+    result = frame.evaluate(GRID_JS, values)
+    if result is None:
+        raise RuntimeError("charge-item grid not found")
+    report(
+        "charge item",
+        f"checked={result['checked']} item={result['item']} unit={result['unit']} "
+        f"quantity={result['quantity']} standard={result['standard']} amount={result['amount']}",
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cdp", default=os.environ.get("CDP_URL", DEFAULT_CDP), help="CDP endpoint of the running Chromium")
@@ -164,6 +213,12 @@ def main() -> int:
     ap.add_argument("--payer-name", help="缴款人全称")
     ap.add_argument("--payer-phone", help="缴款人手机号")
     ap.add_argument("--remark", help="备注")
+    ap.add_argument("--check-one", action="store_true", help="check the first charge-item row checkbox")
+    ap.add_argument("--revenue-item", default="120205 公共租赁住房租金收入", help="收入项目")
+    ap.add_argument("--unit", help="计量单位")
+    ap.add_argument("--quantity", help="数量")
+    ap.add_argument("--standard", help="收缴标准")
+    ap.add_argument("--amount", help="金额")
     args = ap.parse_args()
 
     with sync_playwright() as p:
@@ -180,6 +235,21 @@ def main() -> int:
         if collection is None:
             return 1
         start_add_and_set_personal(collection, args)
+
+        grid_values = {}
+        if args.check_one:
+            grid_values["0,0"] = "true"
+        for key, value in (
+            ("0,1", args.revenue_item),
+            ("0,2", args.unit),
+            ("0,3", args.quantity),
+            ("0,4", args.standard),
+            ("0,5", args.amount),
+        ):
+            if value:
+                grid_values[key] = value
+        fill_charge_items(collection, grid_values)
+
         print("Done. Browser left open on the final page.", flush=True)
         return 0
 
