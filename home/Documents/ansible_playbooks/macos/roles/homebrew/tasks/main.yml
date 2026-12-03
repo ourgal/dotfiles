@@ -20,7 +20,7 @@
     - homebrew
     - install
   block:
-    - name: Check whether Homebrew is already installed
+    - name: Check whether the migrate-target Homebrew is already installed
       ansible.builtin.stat:
         path: "{{ homebrew_migrate_prefix }}/bin/brew"
       register: homebrew_migrate_installed

@@ -9,7 +9,7 @@
       block:
         - name: Enable testing mode
           ansible.windows.win_command: Bcdedit.exe -set TESTSIGNING ON
-        - name: Reboot
+        - name: Reboot into test-signing mode
           ansible.windows.win_reboot:
         - name: Download file
           ansible.windows.win_get_url:
@@ -33,14 +33,14 @@
         - C:\Scream
     - name: Disable testing mode
       ansible.windows.win_command: Bcdedit.exe -set TESTSIGNING OFF
-    - name: Reboot
+    - name: Reboot out of test-signing mode
       ansible.windows.win_reboot:
-    - name: Unicast options
+    - name: Set the unicast IPv4 address
       ansible.windows.win_regedit:
         path: HKLM:\SYSTEM\CurrentControlSet\Services\Scream\Options
         name: UnicastIPv4
         data: 192.168.123.100
-    - name: Unicast options
+    - name: Set the unicast port
       ansible.windows.win_regedit:
         path: HKLM:\SYSTEM\CurrentControlSet\Services\Scream\Options
         name: UnicastPort

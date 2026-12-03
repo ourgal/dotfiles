@@ -32,7 +32,7 @@
         dest: "/tmp/{{ neovim_appimage }}"
         checksum: "{{ neovim_checksum }}"
         mode: "0755"
-    - name: Install neovim appimage
+    - name: Install the neovim appimage file
       ansible.builtin.copy:
         src: "/tmp/{{ neovim_appimage }}"
         dest: "{{ neovim_appimage_path }}"

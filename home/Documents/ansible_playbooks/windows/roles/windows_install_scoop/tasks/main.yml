@@ -10,12 +10,12 @@
       ansible.windows.win_stat:
         path: "{{ ansible_facts.user_dir }}\\.config\\scoop\\config.json"
       register: windows_install_scoop_config_stat
-    - name: Get scoop config content
+    - name: Read the existing scoop config
       ansible.windows.slurp:
         src: "{{ ansible_facts.user_dir }}\\.config\\scoop\\config.json"
       register: windows_install_scoop_config_content
       when: windows_install_scoop_config_stat.stat.exists is true
-    - name: Set scoop config
+    - name: Merge the scoop config into the existing file
       vars:
         config:
           use_lessmsi: true
@@ -28,7 +28,7 @@
         dest: "{{ ansible_facts.user_dir }}\\.config\\scoop\\config.json"
         content: "{{ windows_install_scoop_config_content.content | b64decode | from_json | combine(config) | to_json }}"
       when: windows_install_scoop_config_stat.stat.exists is true
-    - name: Set scoop config
+    - name: Write the initial scoop config
       vars:
         config:
           use_lessmsi: true
@@ -41,7 +41,7 @@
         dest: "{{ ansible_facts.user_dir }}\\.config\\scoop\\config.json"
         content: "{{ config | to_json }}"
       when: windows_install_scoop_config_stat.stat.exists is false
-    - name: Get scoop config content
+    - name: Read the scoop config before adding the token
       ansible.windows.slurp:
         src: "{{ ansible_facts.user_dir }}\\.config\\scoop\\config.json"
       register: windows_install_scoop_config_content
@@ -54,11 +54,11 @@
         dest: "{{ ansible_facts.user_dir }}\\.config\\scoop\\config.json"
         content: "{{ windows_install_scoop_config_content.content | b64decode | from_json | combine(config) | to_json }}"
       when: windows_install_scoop_config_gh_token is true
-- name: Install scoop
+- name: Install scoop for the current user
   ansible.windows.win_shell: iwr -useb https://get.scoop.sh | iex
   when:
     - windows_install_scoop_is_admin is false
-- name: Install scoop
+- name: Install scoop for all users
   ansible.windows.win_shell: |
     irm -useb https://get.scoop.sh -outfile 'install.ps1'
     .\install.ps1 -RunAsAdmin

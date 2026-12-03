@@ -158,7 +158,7 @@
   tasks:
     - name: Exclude scoop folder
       ansible.windows.win_shell: "Add-MpPreference -ExclusionPath C:\\Users\\zxc\\scoop"
-- name: Configure windows admin
+- name: Configure windows admin services
   hosts: all
   remote_user: admin
   ignore_unreachable: true

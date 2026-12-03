@@ -6,7 +6,7 @@
       ansible.builtin.stat:
         path: "{{ [ansible_facts.user_dir, '.cache', 'xlocate.git'] | path_join }}"
       register: xlocate_git_stat
-    - name: Download xlocate data
+    - name: Fetch the xlocate index
       ansible.builtin.command:
         cmd: xlocate -S
       when: xlocate_git_stat.stat.exists is false
