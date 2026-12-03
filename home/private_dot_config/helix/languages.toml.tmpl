@@ -126,9 +126,6 @@ args = ["-"]
 {{ if lookPath "taplo" -}}
 {{ $lsp = append $lsp "taplo" -}}
 {{ end -}}
-{{ if lookPath "tombi" -}}
-{{ $lsp = append $lsp "tombi" -}}
-{{ end -}}
 [[language]]
 auto-format = true
 name = "toml"
