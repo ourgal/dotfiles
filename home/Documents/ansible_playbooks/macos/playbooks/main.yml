@@ -56,6 +56,11 @@
     # Status bar; config is chezmoi's ~/.config/sketchybar/sketchybarrc and
     # macOS needs a one-time Accessibility grant when it is re-enabled.
     - role: sketchybar
+    # Native macOS UI: autohide the menu bar and Dock. User-level defaults, so
+    # no become; restart handlers fire only when a setting actually changed.
+    - role: macos_ui
+      tags:
+        - macos_ui
     # KVM: one keyboard and mouse across this Mac, the Windows box and the
     # Linux ones. Installed from the upstream deskflow tap; macOS still needs a
     # manual Accessibility + Input Monitoring pass on the first launch.

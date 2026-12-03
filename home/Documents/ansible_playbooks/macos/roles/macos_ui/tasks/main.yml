@@ -1,0 +1,56 @@
+---
+# Native macOS UI preferences (menu bar + Dock autohide). User-level defaults,
+# so no become. Uses community.general.osx_defaults, which only reports changed
+# when the stored value actually differs, so the killall restarts below fire
+# only when a setting was written.
+- name: Autohide the native macOS menu bar
+  when: macos_ui_enabled | bool
+  tags:
+    - config
+    - macos_ui
+  community.general.osx_defaults:
+    domain: NSGlobalDomain
+    key: _HIHideMenuBar
+    type: bool
+    value: "{{ macos_ui_menubar_autohide }}"
+    state: present
+  notify: Restart SystemUIServer
+
+- name: Autohide the Dock
+  when: macos_ui_enabled | bool
+  tags:
+    - config
+    - macos_ui
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: autohide
+    type: bool
+    value: "{{ macos_ui_dock_autohide }}"
+    state: present
+  notify: Restart Dock
+
+- name: Make the Dock hide/show instant
+  when: macos_ui_enabled | bool
+  tags:
+    - config
+    - macos_ui
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: autohide-time-modifier
+    type: float
+    value: "{{ macos_ui_dock_autohide_time_modifier }}"
+    state: present
+  notify: Restart Dock
+
+- name: Make the Dock appear immediately on hover
+  when: macos_ui_enabled | bool
+  tags:
+    - config
+    - macos_ui
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: autohide-delay
+    type: float
+    value: "{{ macos_ui_dock_autohide_delay }}"
+    state: present
+  notify: Restart Dock

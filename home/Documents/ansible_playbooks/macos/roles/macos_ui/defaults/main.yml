@@ -1,0 +1,19 @@
+---
+# On: autohide the native macOS menu bar and Dock. The menu bar was made
+# reachable again once SketchyBar is off (it drew over the bar at layer 25,
+# so the native bar was unreachable); autohiding both gives the screen back to
+# the windows. Off: restore the always-visible menu bar and Dock.
+macos_ui_enabled: true
+
+# Menu bar: `NSGlobalDomain _HIHideMenuBar` is what System Settings writes for
+# "Automatically hide and show the menu bar" — it hides the bar and reveals it
+# when the pointer hits the top edge.
+macos_ui_menubar_autohide: true
+
+# Dock: `autohide` hides the Dock until the pointer hits the bottom edge.
+# `autohide-time-modifier` scales the hide/show animation (0 = instant, no
+# slide), and `autohide-delay` is the seconds before it appears on hover
+# (0 = immediate). Both are the snappy end of what System Settings offers.
+macos_ui_dock_autohide: true
+macos_ui_dock_autohide_time_modifier: 0
+macos_ui_dock_autohide_delay: 0

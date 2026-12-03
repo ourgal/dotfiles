@@ -1,0 +1,20 @@
+---
+# Restart the processes that own the UI so the defaults take effect. Both
+# handlers are notified only when a setting actually changed. `failed_when:
+# false` because killall exits 1 when no process matches (SystemUIServer may
+# not be running on recent macOS); the change is harmless either way.
+- name: Restart Dock
+  tags:
+    - config
+    - macos_ui
+  ansible.builtin.command: killall Dock
+  changed_when: true
+  failed_when: false
+
+- name: Restart SystemUIServer
+  tags:
+    - config
+    - macos_ui
+  ansible.builtin.command: killall SystemUIServer
+  changed_when: true
+  failed_when: false
