@@ -29,39 +29,11 @@
     fcitx5_all_apt_packages: "{{ fcitx5_apt_packages + (fcitx5_rime_apt_packages if (fcitx5_rime | bool) else []) + fcitx5_optional_apt_packages }}"
   tags: [fcitx5]
 
-# The apt/package_facts modules cannot run here: UOS's system Python is 3.7
-# (too old for Ansible), and the Miniforge Python Ansible uses has no
-# python-apt bindings. Drive the dpkg/apt CLIs directly instead.
-- name: Refresh the apt cache # noqa: command-instead-of-module
-  become: true
-  ansible.builtin.command:
-    cmd: apt-get update
-  changed_when: false
-  tags: [fcitx5, pkg]
-
 # The shell script only installs packages the repos actually provide; probe them
 # first so an apt source without, say, appstream does not abort the whole build.
-- name: Probe which build dependencies the repos provide
-  ansible.builtin.command:
-    cmd: "apt-cache show {{ item }}"
-  loop: "{{ fcitx5_all_apt_packages }}"
-  loop_control:
-    label: "{{ item }}"
-  register: fcitx5_apt_probe
-  changed_when: false
-  failed_when: false
-  check_mode: false
-  tags: [fcitx5, pkg]
-
-- name: Install the available build dependencies # noqa: command-instead-of-module
-  become: true
-  ansible.builtin.command:
-    cmd: "apt-get install -y --no-install-recommends {{ fcitx5_apt_probe.results | selectattr('rc', 'equalto', 0) | map(attribute='item') | join(' ') }}"
-  environment:
-    DEBIAN_FRONTEND: noninteractive
-  register: fcitx5_apt_install
-  changed_when: "'0 upgraded, 0 newly installed, 0 to remove' not in fcitx5_apt_install.stdout"
-  when: fcitx5_apt_probe.results | selectattr('rc', 'equalto', 0) | list | length > 0
+- ansible.builtin.import_tasks: "{{ role_path }}/../../shared/tasks/apt_probe_install.yml"
+  vars:
+    apt_probe_packages: "{{ fcitx5_all_apt_packages }}"
   tags: [fcitx5, pkg]
 
 - name: Collect installed packages

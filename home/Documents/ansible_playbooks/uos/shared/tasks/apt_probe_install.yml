@@ -1,0 +1,41 @@
+---
+# Install apt packages without letting one unavailable package abort the run.
+#
+# UOS ships Python 3.7, which is too old for the apt/package_facts modules, and
+# the Miniforge Python Ansible uses has no python-apt bindings — so this drives
+# the apt CLIs directly and probes each package with `apt-cache show` first.
+#
+# Caller passes apt_probe_packages (list of package names) and keeps its own
+# tags on the import statement. Register names are fixed rather than templated
+# because `register` must be a literal; both registers are consumed inside this
+# file, so callers never need to read them.
+- name: Refresh the apt cache  # noqa: command-instead-of-module
+  become: true
+  ansible.builtin.command:
+    cmd: apt-get update
+  changed_when: false
+
+- name: Probe which packages the repos provide
+  ansible.builtin.command:
+    cmd: "apt-cache show {{ item }}"
+  loop: "{{ apt_probe_packages }}"
+  loop_control:
+    label: "{{ item }}"
+  register: apt_probe_result
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install the available packages  # noqa: command-instead-of-module
+  become: true
+  ansible.builtin.command:
+    cmd: >-
+      apt-get install -y --no-install-recommends
+      {{ apt_probe_result.results | selectattr('rc', 'equalto', 0)
+         | map(attribute='item') | join(' ') }}
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  register: apt_install_result
+  changed_when: >-
+    '0 upgraded, 0 newly installed, 0 to remove' not in apt_install_result.stdout
+  when: apt_probe_result.results | selectattr('rc', 'equalto', 0) | list | length > 0
