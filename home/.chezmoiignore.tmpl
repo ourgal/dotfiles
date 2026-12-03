@@ -1475,4 +1475,15 @@ AppData/Roaming/maki/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ superfile
+{{ if eq .chezmoi.os "windows" -}}
+{{ if lookPath "spf" -}}
+!AppData/Local/superfile/
+!AppData/Local/superfile/config.toml
+!AppData/Local/superfile/hotkeys.toml
+!AppData/Local/superfile/theme/
+!AppData/Local/superfile/theme/kanagawa.toml
+{{ end -}}
+{{ end -}}
+# ]]]
 # vim: set foldmarker=[[[,]]]:
