@@ -1,0 +1,8 @@
+---
+# Undo pip_ini_setup.yml. Only removes the file if this role created it, so a
+# pip.ini the user already had is never touched.
+- name: Remove pip config
+  ansible.windows.win_file:
+    path: "{{ ansible_facts.env.APPDATA }}\\.pip\\pip.ini"
+    state: absent
+  when: pip_config_stat.stat.exists is false

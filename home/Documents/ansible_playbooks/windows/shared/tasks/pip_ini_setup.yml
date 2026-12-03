@@ -1,0 +1,27 @@
+---
+# Point pip at the CERNET mirror for the duration of a role, then put the machine
+# back how it was found.
+#
+# Split in two because the roles install different things in between: windows_pip
+# runs `pip install --user`, windows_pipx runs the scoop-installed pipx.bat.
+# `import_tasks` keeps one variable scope, so pip_config_stat registered here is
+# still visible to pip_ini_cleanup.yml.
+- name: Create .pip folder
+  ansible.windows.win_file:
+    dest: "{{ ansible_facts.env.APPDATA }}\\.pip"
+    state: directory
+
+- name: Check pip config file
+  ansible.windows.win_stat:
+    path: "{{ ansible_facts.env.APPDATA }}\\.pip\\pip.ini"
+  register: pip_config_stat
+
+- name: Set pip config
+  ansible.windows.win_copy:
+    dest: "{{ ansible_facts.env.APPDATA }}\\.pip\\pip.ini"
+    content: |
+      [global]
+      index-url = https://mirrors.cernet.edu.cn/pypi/web/simple/
+      [install]
+      trusted-host = mirrors.cernet.edu.cn
+  when: pip_config_stat.stat.exists is false
