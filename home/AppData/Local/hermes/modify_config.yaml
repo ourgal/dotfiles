@@ -10,5 +10,10 @@
 {{- $enabled := append (default (list) (dig "plugins" "enabled" (list) $stdin)) "disk-cleanup" | uniq -}}
 {{- $managed := dict
       "hooks" (dict "on_session_end" (list (dict "command" $command "timeout" 10)))
-      "plugins" (dict "enabled" $enabled) -}}
+      "plugins" (dict "enabled" $enabled)
+      "lsp" (dict "servers" (dict "biome" (dict
+              "description" "JSON — Biome (lint + format)"
+              "command" (list "biome" "lsp-proxy")
+              "extensions" (list ".json" ".jsonc")
+              "language_id" "json"))) -}}
 {{ $managed | mergeOverwrite (fromYaml .chezmoi.stdin) | toYaml -}}
