@@ -24,8 +24,10 @@ terminal = "{{ .my.modules.qtile.terminal }}"
 # kitty single-instance mode: later launches open a new window in the first
 # process instead of starting another one, sharing the GPU sprite cache.
 terminal_spawn = [terminal, "--single-instance"]
+terminal_spawn_cmd = "{{ .my.modules.qtile.terminal }} --single-instance"
 {{ else -}}
 terminal_spawn = [terminal]
+terminal_spawn_cmd = "{{ .my.modules.qtile.terminal }}"
 {{ end }}
 
 # █▄▀ █▀▀ █▄█ █▄▄ █ █▄░█ █▀▄ █▀
@@ -118,7 +120,11 @@ keys = [
 # █▄█ █▀▄ █▄█ █▄█ █▀▀ ▄█
 
 
-groups = [Group(f"{i + 1}", label="") for i in range(8)]
+groups = [
+    # Tag 1 gets a terminal, tag 2 a browser, both started at session login.
+    Group("1", label="", spawn=terminal_spawn_cmd),
+    Group("2", label="", spawn="chromium"),
+] + [Group(f"{i + 1}", label="") for i in range(2, 8)]
 
 for i in groups:
     keys.extend(
