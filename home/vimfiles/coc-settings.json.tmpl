@@ -1,3 +1,10 @@
 {
-  "luals.serverDir": {{ joinPath .chezmoi.homeDir "scoop" "apps" "lua-language-server" "current" | quote }}
+  "luals.serverDir": {{ joinPath .chezmoi.homeDir "scoop" "apps" "lua-language-server" "current" | quote }},
+  "languageserver": {
+    "taplo": {
+      "command": {{ joinPath .chezmoi.homeDir "scoop" "shims" "taplo.exe" | quote }},
+      "args": ["lsp", "stdio"],
+      "filetypes": ["toml"]
+    }
+  }
 }
