@@ -1,8 +1,12 @@
 # chezmoi:template:left-delimiter=[[ right-delimiter=]]
 ---
+# Six roles in this playbook need apt facts; the guard means the first one to
+# run gathers and the rest skip, so dpkg is queried once per play while each
+# role still works on its own.
 - name: Gather package facts
   ansible.builtin.package_facts:
     manager: apt
+  when: ansible_facts.packages is not defined
 
 - name: Install gopass
   become: true
