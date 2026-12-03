@@ -23,6 +23,9 @@ homebrew_packages:
   - chezmoi
   - fzf
   - herdr
+  # Lints the playbooks from `make lint`; the shared Makefile template only
+  # emits that target when ansible-lint is on PATH.
+  - ansible-lint
 
 homebrew_casks:
   browser:
