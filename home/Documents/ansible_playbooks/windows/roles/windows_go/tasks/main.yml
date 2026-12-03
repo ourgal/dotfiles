@@ -1,0 +1,9 @@
+---
+- name: Install go packages
+  tags:
+    - go
+    - install
+  ansible.windows.win_shell: "go install {{ item }}"
+  loop: "{{ windows_go_packages }}"
+  environment:
+    GOPROXY: https://goproxy.cn

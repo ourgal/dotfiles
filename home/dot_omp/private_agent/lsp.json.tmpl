@@ -14,7 +14,15 @@
       "languageId": "json",
       "rootMarkers": [".git", "biome.json", "package.json"]
     },
+    "gopls": {
+      "command": "gopls",
+      "args": ["serve"],
+      "fileTypes": [".go", ".mod", ".sum"],
+      "rootMarkers": [".git", "go.mod", "go.work"],
+      "languageId": "go"
+    },
     "powershell": {
+
       "command": "pwsh",
       "args": ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "& '{{ $pses }}/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '{{ $pses }}' -LogPath (Join-Path $env:TEMP 'pses-omp.log') -SessionDetailsPath (Join-Path $env:TEMP 'pses-omp-session.json') -FeatureFlags @() -AdditionalModules @() -HostName omp -HostProfileId omp -HostVersion 1.0.0 -Stdio -LogLevel Normal"],
       "fileTypes": [".ps1", ".psm1", ".psd1"],

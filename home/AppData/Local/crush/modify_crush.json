@@ -9,6 +9,8 @@
 {{- $lsp := dict
       "taplo" (dict "command" "taplo" "args" (list "lsp" "stdio") "filetypes" (list "toml"))
       "biome" (dict "command" "biome" "args" (list "lsp-proxy") "filetypes" (list "json" "jsonc"))
+      "gopls" (dict "command" "gopls" "filetypes" (list "go" "gomod" "gowork" "gotmpl"))
+
       "powershell" (dict
           "command" "pwsh"
           "args" (list "-NoLogo" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass" "-Command"

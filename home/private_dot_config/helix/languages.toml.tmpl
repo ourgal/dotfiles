@@ -158,6 +158,21 @@ args = ["-"]
 {{ if lookPath "vscode-json-language-server" -}}
 {{ $lsp = append $lsp "vscode-json-language-server" -}}
 {{ end -}}
+{{ $lsp := list -}}
+{{ if lookPath "simple-completion-language-server" -}}
+{{ $lsp = append $lsp "scls" -}}
+{{ end -}}
+{{ if lookPath "gopls" -}}
+{{ $lsp = append $lsp "gopls" -}}
+{{ end -}}
+[[language]]
+auto-format = true
+name = "go"
+language-servers = [{{- $lsp | quoteList | join ", " -}}]
+{{ if lookPath "gofmt" -}}
+[language.formatter]
+command = "gofmt"
+{{ end -}}
 [[language]]
 auto-format = true
 name = "json"
