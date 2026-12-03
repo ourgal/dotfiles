@@ -82,11 +82,24 @@ def dismiss_dialogs(page) -> None:
         break
 
 
+def find_tab(ctx, hint: str):
+    """Return the most recent tab whose URL contains hint, if any."""
+    for page in reversed(ctx.pages):
+        if hint in page.url:
+            return page
+    return None
+
+
 def click_and_wait_for_tab(
-    ctx, action, label: str, wait_ms: int = 15000, existing_hint: str | None = None, fallback_url: str | None = None
+    ctx, action, label: str, wait_ms: int = 8000, existing_hint: str | None = None, fallback_url: str | None = None
 ):
     """Run a click; return the new tab, a focused existing one, or a direct fallback."""
     before_urls = {p.url for p in ctx.pages}
+    if existing_hint:
+        reused = [p for p in ctx.pages if existing_hint in p.url]
+        if reused:
+            report(f"{label} (already open)", reused[-1].url)
+            return reused[-1]
     opened = []
     listener = lambda page: opened.append(page)
     ctx.on("page", listener)
@@ -122,7 +135,7 @@ def click_and_wait_for_tab(
             page.wait_for_load_state("domcontentloaded", timeout=60000)
         except PlaywrightError:
             pass
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(500)
         report(label, page.url)
         return page
     finally:
@@ -132,8 +145,11 @@ def click_and_wait_for_tab(
 def open_start_page(ctx, url: str):
     page = ctx.new_page()
     page.goto(url, wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(4000)
+    page.wait_for_timeout(1500)
     dismiss_dialogs(page)
+    if "/login" in page.url:
+        raise RuntimeError("Portal redirected to /login; log in to Chromium first")
+    page.wait_for_selector("text=智慧财政", timeout=10000)
     report("portal", page.url)
     return page
 
@@ -159,13 +175,13 @@ def click_budget_execution(ctx, finance):
     finance.wait_for_selector("span.wonName", timeout=30000)
     tile = finance.locator("span.wonName").filter(has_text="预算执行(外)").first.locator("xpath=..")
     tile.hover()
-    finance.wait_for_timeout(800)
+    finance.wait_for_timeout(300)
     enter = tile.locator(".enterMK").first
     return click_and_wait_for_tab(
         ctx,
         lambda: enter.click(timeout=10000),
         "预算执行(外)",
-        wait_ms=30000,
+        wait_ms=12000,
         existing_hint="/ptp-page/index",
         fallback_url=MODULE_URL,
     )
@@ -199,15 +215,19 @@ def click_collection_page(module):
             break
         if group.count() and group.is_visible():
             group.click(timeout=5000)
-            module.wait_for_timeout(1000)
+            module.wait_for_timeout(500)
 
     if not item.count():
         raise RuntimeError("电子缴款书（直接解缴） menu item is not visible")
 
     item.click(timeout=10000)
-    module.wait_for_timeout(3000)
-
-    opened = collection_frame(module)
+    opened = None
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        opened = collection_frame(module)
+        if opened is not None:
+            break
+        module.wait_for_timeout(200)
     if opened is not None:
         report("电子缴款书（直接解缴）", opened.url)
         return opened
@@ -229,15 +249,29 @@ def main() -> int:
             return 1
         ctx = browser.contexts[0]
 
-        portal = open_start_page(ctx, args.url)
-        finance = click_smart_finance(ctx, portal)
+        # Skip clicks entirely when a previous run already opened the page.
+        finance = find_tab(ctx, "/home/homepage")
         if finance is None:
-            print("智慧财政 did not open a new tab", file=sys.stderr)
-            return 1
-        module = click_budget_execution(ctx, finance)
+            try:
+                portal = open_start_page(ctx, args.url)
+            except RuntimeError as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            finance = click_smart_finance(ctx, portal)
+            if finance is None:
+                print("智慧财政 did not open a new tab", file=sys.stderr)
+                return 1
+        else:
+            report("智慧财政 (already open)", finance.url)
+
+        module = find_tab(ctx, "/ptp-page/index")
         if module is None:
-            print("预算执行(外) did not open a new tab", file=sys.stderr)
-            return 1
+            module = click_budget_execution(ctx, finance)
+            if module is None:
+                print("预算执行(外) did not open a new tab", file=sys.stderr)
+                return 1
+        else:
+            report("预算执行(外) (already open)", module.url)
         if click_collection_page(module) is None:
             return 1
         print("Done. Browser left open on the final page.", flush=True)
