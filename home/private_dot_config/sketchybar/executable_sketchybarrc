@@ -7,7 +7,15 @@
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 
 ##### Bar #####
-sketchybar --bar position=top height=30 blur_radius=20 color=0x40000000
+# topmost=on is required: without it sketchybar draws at layer -20, i.e. behind
+# every normal window, so a maximised terminal hides the bar completely.
+# y_offset=0 + margin=0 keep it flush at y=0, on top of the native menu bar.
+#
+# color needs a high alpha (0xe6 = 90%): the native macOS menu bar sits behind
+# this window, so a translucent color lets its Apple logo and app menus bleed
+# through the blur. 0x191724 is rose-pine's background.
+sketchybar --bar position=top height=30 topmost=on y_offset=0 margin=0 \
+           blur_radius=20 color=0xe6191724
 
 ##### Defaults (applied to every following item) #####
 default=(

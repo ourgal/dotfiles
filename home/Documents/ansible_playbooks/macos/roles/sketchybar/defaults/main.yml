@@ -1,6 +1,7 @@
 ---
-# Off: the bar is disabled on the only mac host; the role's retire path stops
-# the login service. Flipping this back to true reinstalls and starts it.
+# On: the bar is enabled on the mac host. `topmost=on` in sketchybarrc keeps it
+# above normal windows; the one-time Accessibility grant is still needed after
+# a fresh install or a `brew upgrade sketchybar` (the Cellar path changes).
 sketchybar_enabled: false
 # SketchyBar is not in homebrew-core or homebrew-cask: it is a formula in the
 # author's own tap (FelixKratz/formulae -> FelixKratz/homebrew-formulae), so the

@@ -1,0 +1,75 @@
+#!/bin/sh
+
+# ~/.local/bin/sketchybar-menubar — managed by chezmoi.
+#
+# SketchyBar draws over the native macOS menu bar at layer 25 (topmost=on), so
+# while it is running the system bar cannot be reached by hovering the top edge
+# and the Apple/app menus are inaccessible.
+#
+# This script provides the escape hatch: it hides SketchyBar, asks HyprMac to
+# focus the native menu bar, then restores SketchyBar after a timeout.
+#
+# Usage:
+#   sketchybar-menubar             reveal native bar, restore after 12s
+#   sketchybar-menubar 20          same, but restore after 20s
+#   sketchybar-menubar toggle      toggle SketchyBar visibility and exit
+#   sketchybar-menubar show|hide   show/hide SketchyBar and exit
+#
+# Reveal path detail:
+#   * `hidden=on` stops SketchyBar drawing but keeps its window-server surface,
+#     so the native bar underneath becomes visible.
+#   * `open hyprmac://focusMenuBar` puts keyboard focus on the native menu bar
+#     so the menus can be driven with arrow keys. Using the URL scheme (not a
+#     synthetic Hypr+` keystroke) means binding this script to Hypr+` does not
+#     recurse.
+#   * The restore runs detached so a keybind is not blocked for the timeout.
+
+SKETCHYBAR=/opt/homebrew/bin/sketchybar
+
+usage() {
+  echo "usage: $(basename "$0") [reveal|toggle|show|hide] [seconds]" >&2
+  exit 2
+}
+
+[ -x "$SKETCHYBAR" ] || { echo "sketchybar not found at $SKETCHYBAR" >&2; exit 1; }
+
+action="${1:-reveal}"
+duration="${2:-12}"
+
+bar_hidden() {
+  "$SKETCHYBAR" --query bar 2>/dev/null | grep -q '"hidden": "on"'
+}
+
+case "$action" in
+  show)
+    "$SKETCHYBAR" --bar hidden=off
+    ;;
+  hide)
+    "$SKETCHYBAR" --bar hidden=on
+    ;;
+  toggle)
+    "$SKETCHYBAR" --bar hidden=toggle
+    ;;
+  reveal)
+    # Already hidden (by the user or a previous reveal): the native bar is
+    # reachable on its own, so do not fight over it.
+    if bar_hidden; then
+      exit 0
+    fi
+    "$SKETCHYBAR" --bar hidden=on
+    open "hyprmac://focusMenuBar" 2>/dev/null || true
+    # Restore detached: (subshell &) survives this script exiting.
+    ( sleep "$duration"; "$SKETCHYBAR" --bar hidden=off ) >/dev/null 2>&1 &
+    ;;
+  ''|*[!0-9]*)
+    usage
+    ;;
+  *)
+    # Bare number: treat as reveal with a custom timeout.
+    duration="$action"
+    if bar_hidden; then exit 0; fi
+    "$SKETCHYBAR" --bar hidden=on
+    open "hyprmac://focusMenuBar" 2>/dev/null || true
+    ( sleep "$duration"; "$SKETCHYBAR" --bar hidden=off ) >/dev/null 2>&1 &
+    ;;
+esac

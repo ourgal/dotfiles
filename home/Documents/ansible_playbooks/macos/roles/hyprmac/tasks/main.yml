@@ -37,7 +37,7 @@
   register: hyprmac_config_raw
   failed_when: false
 
-- name: Point the Hypr key at the Command key, bind Hyper+Return at kitty and pin window rules
+- name: Point the Hypr key at the Command key, bind Hyper+Return at kitty, Hyper+` at the menu bar reveal and pin window rules
   tags:
     - config
     - hyprmac
@@ -49,16 +49,20 @@
   ansible.builtin.copy:
     dest: "{{ hyprmac_config }}"
     mode: "0644"
-    # Anything already on the Hypr+Return chord is dropped (the shipped default
-    # opens Terminal.app, and duplicate chords are unsupported), then the kitty
-    # bind is appended. windowRules keeps existing rules and replaces any rule
-    # for the same bundleID before appending the new one, so both merges are
-    # byte-identical on a re-run. The `int` filters keep keyCode a JSON number:
-    # a templated var would be a string the app's UInt16 decoder rejects.
+    # Anything already on the Hypr+Return or Hypr+` chord is dropped (the shipped
+    # defaults open Terminal.app and call focusMenuBar, and duplicate chords are
+    # unsupported), then the kitty and menu-bar reveal binds are appended.
+    # focusMenuBar has to be dropped, not kept: it focuses the native menu bar
+    # that SketchyBar covers, so it looks like a dead key. windowRules keeps
+    # existing rules and replaces any rule for the same bundleID before
+    # appending the new one, so both merges are byte-identical on a re-run. The
+    # `int` filters keep keyCode a JSON number: a templated var would be a
+    # string the app's UInt16 decoder rejects.
     content: |
       {%- set kept = [] -%}
       {%- for bind in hyprmac_saved.keybinds | default([]) -%}
-      {%-   if bind.keyCode | int != hyprmac_terminal_key_code | int or bind.modifiers | int != 1 -%}
+      {%-   if (bind.keyCode | int != hyprmac_terminal_key_code | int or bind.modifiers | int != 1)
+             and (bind.keyCode | int != hyprmac_menubar_key_code | int or bind.modifiers | int != 1) -%}
       {%-     set _ = kept.append(bind) -%}
       {%-   endif -%}
       {%- endfor -%}
@@ -71,7 +75,11 @@
            'keybinds': kept + [{
              'keyCode': hyprmac_terminal_key_code | int,
              'modifiers': 1,
-             'action': {'launchApp': {'bundleID': hyprmac_terminal_bundle_id}}}],
+             'action': {'launchApp': {'bundleID': hyprmac_terminal_bundle_id}}},
+             {
+             'keyCode': hyprmac_menubar_key_code | int,
+             'modifiers': 1,
+             'action': {'runCommand': {'command': hyprmac_menubar_command}}}],
            'windowRules': ns.rules})
          | to_json }}
 

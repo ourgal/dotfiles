@@ -16,6 +16,14 @@ hyprmac_config: "{{ ansible_facts.user_dir }}/Library/Application Support/HyprMa
 hyprmac_terminal_key_code: 36
 hyprmac_terminal_bundle_id: net.kovidgoyal.kitty
 
+# Hyper+` (kVK_ANSI_Grave = 50) reveals the native menu bar. The app's own
+# default on this chord is focusMenuBar, which is useless while SketchyBar draws
+# over the bar at layer 25 — it focuses a menu bar nobody can see. The script
+# hides SketchyBar, focuses the native bar, then restores SketchyBar, so this
+# chord replaces focusMenuBar rather than sitting next to it.
+hyprmac_menubar_key_code: 50
+hyprmac_menubar_command: "{{ ansible_facts.user_dir }}/.local/bin/sketchybar-menubar"
+
 # The .app's own "Launch at login" toggle is SMAppService state that only its
 # UI can write, so a user LaunchAgent starts it instead. `open` therefore can
 # duplicate an in-app login item if that toggle is also on; harmless.
