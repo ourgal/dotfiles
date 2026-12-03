@@ -14,6 +14,13 @@ aur_packages:
   # Cozytile wallpaper colours and rofi clipboard launcher.
   - pywal-git
   - roficlip
+  # TUI file managers that only ship source; nvfetcher_bins already
+  # provides walk from its release binary.
+  - joshuto
+  - hunter
+  - browsr
+  - sfm
+  - fff
 # Helper the module drives; must already be installed (paru role).
 aur_helper: paru
 # Track what this role installs; names dropped from aur_packages get removed.

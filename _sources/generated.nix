@@ -166,4 +166,12 @@
       sha256 = "sha256-e/Z5vzXFWF9PSiGqP56aJwxRQ/GcbAwVyFHkyxSeckw=";
     };
   };
+  walk = {
+    pname = "walk";
+    version = "1.14.0";
+    src = fetchurl {
+      url = "https://github.com/antonmedv/walk/releases/download/v1.14.0/walk_linux_amd64";
+      sha256 = "sha256-ANJVXQzD1c7nH4lyT1cVDj68TtHDj6naeAI+dnRNvTs=";
+    };
+  };
 }

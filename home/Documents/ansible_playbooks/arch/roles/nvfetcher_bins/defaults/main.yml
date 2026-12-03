@@ -47,6 +47,7 @@ nvfetcher_bins_retired_aur_packages:
   - crush-bin
   - clifm-bin
   - clifm
+  - walk
 
 # install: flat_tar (single binary at archive root) | raw (already a binary)
 #          dir (bundle extracted to libexec, then linked)
@@ -144,3 +145,6 @@ nvfetcher_bins:
         dest: "{{ nvfetcher_bins_prefix }}/share/applications/clifm.desktop"
       - src: clifm.svg
         dest: "{{ nvfetcher_bins_prefix }}/share/icons/hicolor/scalable/apps/clifm.svg"
+  - name: walk
+    install: raw
+    paths: [walk]
