@@ -15,5 +15,10 @@
               "description" "JSON — Biome (lint + format)"
               "command" (list "biome" "lsp-proxy")
               "extensions" (list ".json" ".jsonc")
-              "language_id" "json"))) -}}
+              "language_id" "json")
+              "toml" (dict
+              "description" "TOML — taplo"
+              "command" (list "taplo" "lsp" "stdio")
+              "extensions" (list ".toml")
+              "language_id" "toml"))) -}}
 {{ $managed | mergeOverwrite (fromYaml .chezmoi.stdin) | toYaml -}}
