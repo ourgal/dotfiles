@@ -1,8 +1,17 @@
 ---
 wallpaper_enabled: true
-# The `walpapers` spelling in the request 404s; this is the public repo.
-wallpaper_repo: https://gitee.com/fairever/wallpapers
-wallpaper_dir: "{{ ansible_facts.user_dir }}/.local/share/wallpapers"
+# Wallpapers come from the wallhaven API (SFW, no key needed) instead of a 1G+ git
+# clone; a small pool of images is cached under ~/.cache/wallpapers.
+wallpaper_api_url: "https://wallhaven.cc/api/v1/search?categories=100&purity=100&atleast=1920x1080&sort=random"
+# Number of images kept in the local cache; the pool is refreshed once a day.
+wallpaper_pool_size: 5
+# Skip wallpapers larger than this (bytes) so the cache stays small.
+wallpaper_max_file_size: 4000000
+wallpaper_dir: "{{ ansible_facts.user_dir }}/.cache/wallpapers"
+wallpaper_bin_dir: "{{ ansible_facts.user_dir }}/.local/bin"
+wallpaper_fetch_script: "{{ wallpaper_bin_dir }}/wallpaper-fetch"
+# The retired 1G+ wallpaper clone; removed to reclaim the space.
+wallpaper_old_clone_dir: "{{ ansible_facts.user_dir }}/.local/share/wallpapers"
 wallpaper_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
 wallpaper_user: "{{ ansible_facts.user_id }}"
 wallpaper_display: ":0"

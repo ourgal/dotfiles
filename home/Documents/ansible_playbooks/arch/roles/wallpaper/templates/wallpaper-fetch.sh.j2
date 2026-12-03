@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Wallpapers come from the wallhaven API (SFW, no key needed) instead of a 1G+
+# git clone: a small pool of images is cached and rotated locally.
+set -euo pipefail
+
+cache_dir="{{ wallpaper_dir }}"
+api_url="{{ wallpaper_api_url }}"
+pool_size="{{ wallpaper_pool_size }}"
+max_size="{{ wallpaper_max_file_size }}"
+
+mkdir -p "$cache_dir"
+
+# Refresh the pool daily, or when it is short.
+if [ "$(find "$cache_dir" -type f | wc -l)" -lt "$pool_size" ] ||
+  [ -n "$(find "$cache_dir" -type f -mmin +1440 -print -quit)" ]; then
+  find "$cache_dir" -type f -delete
+  # A random page gives a fresh slice of the 280k SFW wallpapers each refresh.
+  page=$((RANDOM % 200 + 1))
+  # "size<TAB>path"; small files keep the cache small.
+  entries="$(curl -fsSL --max-time 30 "$api_url&page=$page" |
+    python3 -c 'import json,sys
+for w in json.load(sys.stdin)["data"]:
+    print(w["file_size"], w["path"], sep="\t")' | tr -d '\r')"
+  paths="$(printf '%s\n' "$entries" | awk -F'\t' -v max="$max_size" '$1 <= max' |
+    shuf -n "$pool_size" | cut -f2)"
+  if [ -z "$paths" ]; then
+    paths="$(printf '%s\n' "$entries" | sort -n -k1,1 | head -n "$pool_size" | cut -f2)"
+  fi
+  i=0
+  for path in $paths; do
+    i=$((i + 1))
+    # Keep the original suffix: imlib2 picks its loader by file extension.
+    curl -fsSL --max-time 120 -o "$cache_dir/wall-$i.${path##*.}" "$path"
+  done
+fi
+
+/usr/bin/feh --randomize --recursive --bg-fill "$cache_dir"

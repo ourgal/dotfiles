@@ -1,3 +1,6 @@
 # transmission writes settings.json with LF endings; keep the template LF so the
 # rendered target matches byte-for-byte and chezmoi apply stays diff-free.
 home/AppData/Local/transmission-daemon/settings.json.tmpl text eol=lf
+
+# The wallpaper fetch script is bash; CRLF would break it on the Linux target.
+home/Documents/ansible_playbooks/arch/roles/wallpaper/templates/wallpaper-fetch.sh.j2 text eol=lf

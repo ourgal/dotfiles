@@ -1,14 +1,52 @@
 ---
-- name: Clone the wallpaper repository  # noqa: latest[git]
+- name: Remove the retired wallpaper clone
   become: true
   become_user: "{{ wallpaper_user }}"
   tags:
     - config
     - wallpaper
-  ansible.builtin.git:
-    repo: "{{ wallpaper_repo }}"
-    dest: "{{ wallpaper_dir }}"
-    update: true
+  ansible.builtin.file:
+    path: "{{ wallpaper_old_clone_dir }}"
+    state: absent
+
+- name: Create the wallpaper cache directory
+  become: true
+  become_user: "{{ wallpaper_user }}"
+  tags:
+    - config
+    - wallpaper
+  ansible.builtin.file:
+    path: "{{ wallpaper_dir }}"
+    state: directory
+    owner: "{{ wallpaper_user }}"
+    group: "{{ wallpaper_user }}"
+    mode: "0755"
+
+- name: Ensure the user bin directory exists
+  become: true
+  become_user: "{{ wallpaper_user }}"
+  tags:
+    - config
+    - wallpaper
+  ansible.builtin.file:
+    path: "{{ wallpaper_bin_dir }}"
+    state: directory
+    owner: "{{ wallpaper_user }}"
+    group: "{{ wallpaper_user }}"
+    mode: "0755"
+
+- name: Install the wallpaper fetch script
+  become: true
+  become_user: "{{ wallpaper_user }}"
+  tags:
+    - config
+    - wallpaper
+  ansible.builtin.template:
+    src: wallpaper-fetch.sh.j2
+    dest: "{{ wallpaper_fetch_script }}"
+    owner: "{{ wallpaper_user }}"
+    group: "{{ wallpaper_user }}"
+    mode: "0755"
 
 - name: Create the user systemd unit directory
   become: true
