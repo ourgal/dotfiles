@@ -144,4 +144,8 @@ addr = "macmini"
 {{ if ne .chezmoi.hostname "nuc" -}}
 [hosts.nuc]
 addr = "nuc"
+# nuc's ssh default shell is cmd.exe, which mangles the POSIX probe tuios
+# sends to find its binary ($( ) command substitution breaks). Run the
+# binary directly so the link never needs the probe.
+command = "C:/Users/zxc/scoop/shims/tuios.exe"
 {{ end -}}
