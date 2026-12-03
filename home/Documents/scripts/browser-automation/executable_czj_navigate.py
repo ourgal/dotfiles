@@ -10,6 +10,8 @@ final 电子缴款书（直接解缴） item is still clicked in the module UI.
 
 Usage:
     python czj_navigate.py [--cdp http://127.0.0.1:9222]
+        [--payer-code CODE] [--payer-name NAME] [--payer-phone PHONE]
+        [--remark TEXT]
 
 The browser is left open on the final page; this script only connects over CDP.
 """
@@ -107,7 +109,7 @@ def click_collection_page(module):
     return None
 
 
-def start_add_and_set_personal(frame):
+def start_add_and_set_personal(frame, args):
     """Click 新 增 and set 缴款人类型 to 个人."""
     # A hidden copy of the form stays in the DOM after 关 闭; match visible only.
     def form_open():
@@ -141,10 +143,27 @@ def start_add_and_set_personal(frame):
     option.click(timeout=10000)
     report("缴款人类型", "个人")
 
+    fields = (
+        ("缴款人代码", "#payersfz_no", args.payer_code),
+        ("缴款人全称", "#table_payer", args.payer_name),
+        ("缴款人手机号", "#payerphone", args.payer_phone),
+    )
+    for label, selector, value in fields:
+        if value:
+            frame.locator(f"{selector}:visible").first.fill(value, timeout=10000)
+            report(label, value)
+    if args.remark:
+        frame.locator("textarea.ant-input:visible").first.fill(args.remark, timeout=10000)
+        report("备注", args.remark)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cdp", default=os.environ.get("CDP_URL", DEFAULT_CDP), help="CDP endpoint of the running Chromium")
+    ap.add_argument("--payer-code", help="缴款人代码")
+    ap.add_argument("--payer-name", help="缴款人全称")
+    ap.add_argument("--payer-phone", help="缴款人手机号")
+    ap.add_argument("--remark", help="备注")
     args = ap.parse_args()
 
     with sync_playwright() as p:
@@ -160,7 +179,7 @@ def main() -> int:
         collection = click_collection_page(module)
         if collection is None:
             return 1
-        start_add_and_set_personal(collection)
+        start_add_and_set_personal(collection, args)
         print("Done. Browser left open on the final page.", flush=True)
         return 0
 

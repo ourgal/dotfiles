@@ -38,7 +38,7 @@ help:
 	@echo "  make test                    syntax + import smoke test"
 	@echo "  make launch-chromium         launch Chromium with remote debugging"
 	@echo "  make run-chromium ARGS='...' attach to a running Chromium over CDP"
-	@echo "  make run-czj ARGS='...'     navigate to 电子缴款书（直接解缴）"
+	@echo "  make run-czj ARGS='...'     navigate and fill the 电子缴款书 form"
 	@echo ""
 	@echo "VENV      = $(VENV)"
 	@echo "CHROMIUM  = $(CHROMIUM)"
