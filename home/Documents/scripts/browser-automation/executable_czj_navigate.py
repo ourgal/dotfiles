@@ -107,6 +107,41 @@ def click_collection_page(module):
     return None
 
 
+def start_add_and_set_personal(frame):
+    """Click 新 增 and set 缴款人类型 to 个人."""
+    # A hidden copy of the form stays in the DOM after 关 闭; match visible only.
+    def form_open():
+        return frame.locator("#payer_type:visible").count() > 0
+
+    if not form_open():
+        # A freshly loaded iframe can render 新 增 before its handlers are bound.
+        for _ in range(3):
+            add = frame.get_by_text("新 增", exact=True).first
+            try:
+                add.wait_for(state="visible", timeout=3000)
+                frame.wait_for_timeout(400)
+                add.click(timeout=5000)
+            except PlaywrightError:
+                pass
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline and not form_open():
+                frame.wait_for_timeout(250)
+            if form_open():
+                break
+        if not form_open():
+            raise RuntimeError("新增 did not open the form")
+
+    payer_type = frame.locator("#payer_type:visible").first
+    payer_type.click(timeout=10000)
+    option = (
+        frame.locator(".ant-select-dropdown:visible .ant-select-dropdown-menu-item")
+        .filter(has_text="个人")
+        .first
+    )
+    option.click(timeout=10000)
+    report("缴款人类型", "个人")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cdp", default=os.environ.get("CDP_URL", DEFAULT_CDP), help="CDP endpoint of the running Chromium")
@@ -122,8 +157,10 @@ def main() -> int:
 
         finance = open_or_reuse_tab(ctx, "/home/homepage", HOME_URL, "智慧财政")
         module = open_or_reuse_tab(ctx, "/ptp-page/index", MODULE_URL, "预算执行(外)")
-        if click_collection_page(module) is None:
+        collection = click_collection_page(module)
+        if collection is None:
             return 1
+        start_add_and_set_personal(collection)
         print("Done. Browser left open on the final page.", flush=True)
         return 0
 
