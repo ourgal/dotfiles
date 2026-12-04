@@ -40,6 +40,8 @@ miniforge_packages_list:
   - bottom
   - duf
   - xsv
+  # conda-forge ships the official sops CLI as go-sops; the binary is `sops`.
+  - go-sops
 miniforge_packages_verify_bins:
   - git
   - lazygit
@@ -72,3 +74,4 @@ miniforge_packages_verify_bins:
   - btm
   - duf
   - xsv
+  - sops
