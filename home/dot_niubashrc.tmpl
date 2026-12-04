@@ -6,6 +6,13 @@ eval "$(aliae init bash --print)"
 {{ end -}}
 # ]]]
 
+# [[[ navi
+{{ $navi := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "navi" "opt" (list "shell" "niubash" "navi" "enable") "os" "windows") | trim | atoi -}}
+{{ if $navi -}}
+eval "$(navi widget bash)"
+{{ end -}}
+# ]]]
+
 {{ if lookPath "zoxide" -}}
 eval "$(zoxide init bash)"
 {{ end -}}
