@@ -1,3 +1,11 @@
+# [[[ aliae
+{{ $aliae := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "aliae" "opt" (list "shell" "niubash" "aliae" "enable") "os" "windows") | trim | atoi -}}
+{{ if $aliae -}}
+# Runtime init so env/alias changes in ~/.aliae.yaml need no re-apply.
+eval "$(aliae init bash --print)"
+{{ end -}}
+# ]]]
+
 {{ if lookPath "zoxide" -}}
 eval "$(zoxide init bash)"
 {{ end -}}
