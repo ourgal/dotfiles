@@ -109,9 +109,10 @@ src.github = "antonmedv/walk"
 src.prefix = "v"
 fetch.url = "https://github.com/antonmedv/walk/releases/download/v$ver/walk_linux_amd64"
 
-# joshuto: the release tarball holds the binary under a versioned directory.
+# joshuto: all releases are marked prerelease, so /releases/latest 404s.
 [joshuto]
 src.github = "kamiyaa/joshuto"
+src.prerelease = true
 src.prefix = "v"
 fetch.url = "https://github.com/kamiyaa/joshuto/releases/download/v$ver/joshuto-v$ver-x86_64-unknown-linux-musl.tar.gz"
 
