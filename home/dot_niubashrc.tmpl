@@ -15,5 +15,21 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
+# fzf bash integration: Ctrl+R history search, Ctrl+T files, Alt+C cd.
+{{ if lookPath "fzf" -}}
+# Skip fzf's Alt+C macro: niubash drops it for a non-active keymap and warns.
+FZF_ALT_C_COMMAND=
+eval "$(fzf --bash)"
+# Rebind Alt+C through niubash's widget API: the accepted cd refreshes the
+# prompt, while a bind -x cd leaves it showing the old directory.
+fzf-cd-widget() {
+  local cmd
+  cmd=$(__fzf_cd__) || return
+  NIU_WIDGET_RESULT="$cmd"
+  NIU_WIDGET_ACCEPT=1
+}
+NIU_BINDKEYS='\M-c:fzf-cd-widget'
+{{ end -}}
+
 # tuios reads OSC 7 to list the focused pane's cwd in the sidebar files section.
 PROMPT_COMMAND='printf "\033]7;file://%s%s\033\\" "$HOSTNAME" "$PWD"'${PROMPT_COMMAND:+;$PROMPT_COMMAND}
