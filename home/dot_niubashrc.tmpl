@@ -6,6 +6,13 @@ eval "$(aliae init bash --print)"
 {{ end -}}
 # ]]]
 
+# [[[ carapace
+{{ $carapace := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "carapace" "opt" (list "shell" "niubash" "carapace" "enable") "os" "windows") | trim | atoi -}}
+{{ if $carapace -}}
+eval "$(carapace _carapace bash)"
+{{ end -}}
+# ]]]
+
 # [[[ navi
 {{ $navi := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "navi" "opt" (list "shell" "niubash" "navi" "enable") "os" "windows") | trim | atoi -}}
 {{ if $navi -}}
