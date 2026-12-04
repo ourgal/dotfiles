@@ -10,6 +10,17 @@ eval "$(aliae init bash --print)"
 {{ $carapace := includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "carapace" "opt" (list "shell" "niubash" "carapace" "enable") "os" "windows") | trim | atoi -}}
 {{ if $carapace -}}
 eval "$(carapace _carapace bash)"
+# carapace registers command names, not shell aliases; borrow the target's
+# completer for aliases and keep filename fallback for unknown commands.
+_carapace_alias() {
+  local def target
+  def=$(alias "${COMP_WORDS[0]}" 2>/dev/null) || return 1
+  target=$(printf '%s\n' "$def" | sed -E "s/^alias [^=]+='?([^ ']+).*/\1/")
+  [ -n "$target" ] || return 1
+  COMP_WORDS[0]="$target"
+  _carapace_completer
+}
+complete -D -o default -F _carapace_alias
 {{ end -}}
 # ]]]
 
