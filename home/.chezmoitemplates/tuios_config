@@ -135,7 +135,7 @@ sound_mode = "both"
 sound = true
 
 [appearance]
-preferred_shell = {{ if eq .chezmoi.os "windows" }}{{ lookPath "pwsh" | quote }}{{ else }}{{ lookPath "fish" | quote }}{{ end }}
+preferred_shell = {{ if eq .chezmoi.os "windows" }}{{ lookPath "niu" | quote }}{{ else }}{{ lookPath "fish" | quote }}{{ end }}
 
 {{ if ne .chezmoi.hostname "macmini" -}}
 [hosts.macmini]

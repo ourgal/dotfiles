@@ -14,3 +14,6 @@ alias cat='bat --paging=never'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
+
+# tuios reads OSC 7 to list the focused pane's cwd in the sidebar files section.
+PROMPT_COMMAND='printf "\033]7;file://%s%s\033\\" "$HOSTNAME" "$PWD"'${PROMPT_COMMAND:+;$PROMPT_COMMAND}
