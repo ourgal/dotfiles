@@ -382,6 +382,10 @@ let l:filePath = expand('%')
     endif
 endfunction
 "}}}
+"{{{ csv config
+let g:csv_autocmd_arrange = 1
+let g:csv_autocmd_arrange_size = 1024 * 1024 " skip files larger than 1 MB
+"}}}
 "{{{ vim workspace config
 let g:workspace_autocreate = 1
 let g:workspace_session_disable_on_args = 1
