@@ -22,3 +22,88 @@
     masked: true
     state: stopped
   when: ansible_facts.hostname != "surface"
+
+# The panel layout is hardcoded here rather than captured, so the playbook is
+# the single source of truth for it. These tasks come AFTER the service above on
+# purpose: autorandr.service is a oneshot that reapplies the saved profile, so
+# running it last would overwrite the values set below.
+- name: Read the current eDP-1 geometry on surface
+  become: true
+  become_user: "{{ autorandr_user }}"
+  tags:
+    - config
+    - autorandr
+  ansible.builtin.command:
+    cmd: xrandr --query
+  environment:
+    DISPLAY: "{{ autorandr_display }}"
+    XAUTHORITY: "{{ autorandr_xauth }}"
+  register: autorandr_before
+  changed_when: false
+  failed_when: false
+  when: ansible_facts.hostname == "surface"
+
+- name: Set the eDP-1 layout on surface
+  become: true
+  become_user: "{{ autorandr_user }}"
+  tags:
+    - config
+    - autorandr
+  ansible.builtin.command:
+    cmd: >-
+      xrandr --fb {{ autorandr_fb }}
+      --output {{ autorandr_output }}
+      --mode {{ autorandr_mode }}
+      --rate {{ autorandr_rate }}
+      --pos 0x0
+      --primary
+      --transform {{ autorandr_transform }}
+  environment:
+    DISPLAY: "{{ autorandr_display }}"
+    XAUTHORITY: "{{ autorandr_xauth }}"
+  register: autorandr_xrandr
+  # xrandr is silent on success and exits 0 even when nothing changed, so the
+  # geometry read back below is the only honest change signal.
+  changed_when: false
+  when:
+    - ansible_facts.hostname == "surface"
+    - autorandr_before.rc == 0
+
+- name: Read the resulting eDP-1 geometry on surface
+  become: true
+  become_user: "{{ autorandr_user }}"
+  tags:
+    - config
+    - autorandr
+  ansible.builtin.command:
+    cmd: xrandr --query
+  environment:
+    DISPLAY: "{{ autorandr_display }}"
+    XAUTHORITY: "{{ autorandr_xauth }}"
+  register: autorandr_after
+  changed_when: false
+  failed_when: false
+  when:
+    - ansible_facts.hostname == "surface"
+    - autorandr_before.rc == 0
+
+- name: Fail when the hardcoded layout did not take effect
+  ansible.builtin.fail:
+    msg: >-
+      xrandr did not apply the layout: expected {{ autorandr_output }} at
+      {{ autorandr_fb }}, live geometry still reads
+      {{ (autorandr_after.stdout_lines | default([])
+          | select('search', autorandr_output) | list | first) | default('<nothing>') }}
+  when:
+    - ansible_facts.hostname == "surface"
+    - autorandr_before.rc == 0
+    - autorandr_fb not in (autorandr_after.stdout | default(''))
+
+- name: Report the applied layout
+  ansible.builtin.debug:
+    msg: "{{ autorandr_output }} {{ autorandr_fb }} @ {{ autorandr_scale }} scale"
+  changed_when: >-
+    (autorandr_before.stdout | default('')) != (autorandr_after.stdout | default(''))
+  when:
+    - ansible_facts.hostname == "surface"
+    - autorandr_before.rc == 0

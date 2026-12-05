@@ -3,3 +3,24 @@ autorandr_enabled: true
 # The package installs a udev rule that starts autorandr.service on every DRM
 # hotplug. Only the Surface (dual-display) wants that behavior, so the service
 # is masked everywhere else.
+autorandr_user: "{{ ansible_facts.user_id }}"
+autorandr_display: ":0"
+# ly writes the Xauthority cookie here; pass it explicitly instead of relying
+# on the user manager having inherited it from the graphical login.
+autorandr_xauth: "/run/user/{{ ansible_facts.user_uid }}/lyxauth"
+
+# The Surface panel layout, hardcoded here so a fresh install reproduces it
+# without depending on a saved autorandr profile: native 2736x1824 at 0.5
+# scale gives a 1368x912 logical desktop.
+autorandr_output: eDP-1
+autorandr_mode: 2736x1824
+autorandr_rate: "60.01"
+autorandr_scale: 0.5
+# Logical size = mode x scale; kept as its own var because xrandr --fb needs the
+# pixel geometry, not the scale factor.
+autorandr_fb: 1368x912
+# xrandr takes the 3x3 transform as nine comma-separated values; only the two
+# diagonal entries carry the scale.
+autorandr_transform: >-
+  {{ '%f,0.000000,0.000000,0.000000,%f,0.000000,0.000000,0.000000,1.000000'
+     | format(autorandr_scale, autorandr_scale) }}
