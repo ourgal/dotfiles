@@ -47,6 +47,13 @@ env:
   - name: CODEBUDDY_CODE_GIT_BASH_PATH
     value: {{ joinPath .chezmoi.homeDir "scoop" "apps" "git" "current" "bin" "bash.exe" | quote }}
     if: eq .OS "windows"
+  # tuios shells out to a bare "ssh": git-bash's 10.x cannot reach the Windows
+  # ssh-agent, and System32's 8.1p1 stalls for the whole ConnectTimeout.
+  # persist writes the registry value so daemons spawned outside a shell see it.
+  - name: TUIOS_SSH
+    value: 'C:\Program Files\OpenSSH-Win64\ssh.exe'
+    if: and (eq .OS "windows") (pathAccessible "C:/Program Files/OpenSSH-Win64/ssh.exe")
+    persist: true
   - name: DISABLE_AUTOUPDATER
     value: "1"
   - name: CARAPACE_BRIDGES
