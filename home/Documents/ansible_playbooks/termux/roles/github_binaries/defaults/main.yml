@@ -8,6 +8,10 @@ github_binaries_tags: [pkg, github_binaries]
 # the android-only chezmoi run_onchange scripts used to perform. The URL doubles
 # as the installed-version marker, so bumping a version reinstalls the binary.
 github_binaries:
+  - name: aliae
+    # Static linux-arm64 Go binary; aliae ships no Android-specific asset.
+    url: "https://v6.gh-proxy.org/https://github.com/JanDeDobbeleer/aliae/releases/download/v1.6.0/aliae-linux-arm64"
+    install: raw
   - name: crush
     url: "https://v6.gh-proxy.org/https://github.com/charmbracelet/crush/releases/download/v0.102.0/crush_0.102.0_Android_arm64.tar.gz"
     include: "*/crush"

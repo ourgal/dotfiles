@@ -20,12 +20,21 @@
         mode: '0600'
 
     - name: Extract {{ binary.name }} into ~/.local/bin
+      when: binary.install | default('tar') != 'raw'
       ansible.builtin.command:
         cmd: >-
           tar -xf "{{ github_binaries_cache_dir }}/{{ binary.url.split('/') | last }}"
           -C "{{ github_binaries_bin_dir }}" --overwrite
           --transform='s:.*/::' --wildcards "{{ binary.include }}"
       changed_when: true
+
+    - name: Install {{ binary.name }} as a raw binary
+      when: binary.install | default('tar') == 'raw'
+      ansible.builtin.copy:
+        src: "{{ github_binaries_cache_dir }}/{{ binary.url.split('/') | last }}"
+        dest: "{{ github_binaries_bin_dir }}/{{ binary.binary | default(binary.name) }}"
+        mode: '0755'
+        remote_src: true
 
     - name: Create the {{ binary.name }} data directory
       ansible.builtin.file:
