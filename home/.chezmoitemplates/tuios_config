@@ -160,6 +160,14 @@ preferred_shell = {{ if eq .chezmoi.os "windows" }}{{ lookPath "niu" | quote }}{
 [hosts.macmini]
 addr = "macmini"
 {{ end -}}
+{{ if ne .chezmoi.hostname "localhost" -}}
+[hosts.note20]
+addr = "note20"
+# Termux has no writable /tmp and ssh gives it no XDG_RUNTIME_DIR, so the
+# link's tuios cannot create its socket directory there. Run it with a
+# private runtime dir under $HOME; the remote shell expands $HOME.
+command = "env XDG_RUNTIME_DIR=$HOME/.cache/tuios-runtime $HOME/.local/bin/tuios"
+{{ end -}}
 {{ if ne .chezmoi.hostname "surface" -}}
 [hosts.surface]
 addr = "surface"
