@@ -112,10 +112,10 @@
   };
   lefthook = {
     pname = "lefthook";
-    version = "2.2.4";
+    version = "2.3.1";
     src = fetchurl {
-      url = "https://github.com/evilmartians/lefthook/releases/download/v2.2.4/lefthook_2.2.4_Linux_x86_64";
-      sha256 = "sha256-d/0aa4Q9un5sYJ1TyeOLYVAQRb8KUkSJWpW2Xc6yVe4=";
+      url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_x86_64";
+      sha256 = "sha256-HlM1NaXGYkS+NU2FPHvqYeLedBxx9yuSmzsb7d0zUO8=";
     };
   };
   maki = {
@@ -128,10 +128,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.4.3";
+    version = "19.4.4";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.3/omp-linux-x64";
-      sha256 = "sha256-6nE6CH5WJ8xK7PukOF5qR8j0KN+FzxumGo7BA+L3OI0=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-x64";
+      sha256 = "sha256-TdCplgbevbDMO/N0WD72hyFs+XeDfQbG08yZjOVQ+fY=";
     };
   };
   pi-coding-agent = {
