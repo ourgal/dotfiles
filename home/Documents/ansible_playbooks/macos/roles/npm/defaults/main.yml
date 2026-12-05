@@ -8,5 +8,6 @@ npm_executable: "{{ npm_homebrew_prefix }}/bin/npm"
 npm_registry: https://registry.npmmirror.com
 # CodeBuddy needs Node >= 18.20, dsh >= 24.9; Homebrew ships current Node.
 npm_packages:
+  - "oh-my-hermes"
   - "@tencent-ai/codebuddy-code"
   - "@deepseek-ai/dsh"
