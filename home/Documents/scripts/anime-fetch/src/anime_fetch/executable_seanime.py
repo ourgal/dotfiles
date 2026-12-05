@@ -83,6 +83,15 @@ class Seanime:
             raise SeanimeError(f"could not set Planning for {media_id}: {exc}") from None
         return "PLANNING"
 
+    def update_progress(self, media_id: int, episode_number: int, total_episodes: int) -> None:
+        """Mark an episode watched by advancing AniList progress through Seanime."""
+        body = {"mediaId": media_id, "episodeNumber": episode_number,
+                "totalEpisodes": total_episodes}
+        try:
+            self._post("/library/anime-entry/update-progress", body, retries=0, timeout=60)
+        except HttpError as exc:
+            raise SeanimeError(f"could not update progress for {media_id}: {exc}") from None
+
     # ------------------------------------------------------------------- torrents
     def search_torrents(
         self,

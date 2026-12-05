@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import argparse
 
-from . import batch, pick, single
+from . import batch, pick, single, watch
 from .config import (
     DEFAULT_LIB,
     EXIT_AMBIGUOUS,
@@ -92,6 +92,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--all", action="store_true",
                         help="process every Releasing series on the AniList Watching list; "
                              "download aired episodes that are neither watched nor on disk")
+    parser.add_argument("--watch", action="store_true",
+                        help="list downloaded episodes with fzf, play the selection with mpv, "
+                             "and mark it watched in Seanime once --watch-threshold is reached")
+    parser.add_argument("--watch-threshold", type=int, default=80, metavar="PCT",
+                        help="playback percent that counts as watched (default 80)")
     parser.add_argument("--provider", action="append", metavar="NAME",
                         help=f"torrent provider (repeatable or comma separated); default {DEFAULT_PROVIDER}")
     parser.add_argument("--lib", default=DEFAULT_LIB, help=f"library root (default {DEFAULT_LIB})")
@@ -121,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     providers = list(dict.fromkeys(providers))
     clients = [Seanime(args.base, provider) for provider in providers]
 
+    if args.watch:
+        return watch.run(args, clients[0])
     if args.all:
         return batch.run_all(args, clients, confirm_fn=confirm)
     return single.run(args, clients, seanime_cls=Seanime, confirm_fn=confirm)
