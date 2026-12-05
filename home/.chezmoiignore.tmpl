@@ -112,6 +112,7 @@ AppData/Local/hermes/agent-hooks/*
 
 !.config/
 .config/*
+!.config/tuios/
 
 !scoop/
 scoop/*
@@ -156,6 +157,7 @@ scoop/persist/*
 # Unignore .config itself so the per-app !.config/<app>/ whitelists below work.
 !.config/
 .config/*
+!.config/tuios/
 
 !.local/
 .local/*
@@ -1275,6 +1277,9 @@ AppData/Local/tuios/*
 !.config/tuios/
 .config/tuios/*
 !.config/tuios/config.toml
+!.config/tuios/dock/
+.config/tuios/dock/*
+!.config/tuios/dock/battery.sh
 {{ end -}}
 {{ end -}}
 # ]]]

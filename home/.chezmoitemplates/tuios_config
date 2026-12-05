@@ -113,7 +113,26 @@
 # and then "custom/branch" in one of the lists above. A component that
 # fails is hidden rather than left showing a stale value;
 # `tuios list-dock-components` says which and why.
+#
+# The battery percent, as an upstream-style custom component:
+#
+#   [dock.custom.battery]
+#   command = "~/.config/tuios/dock/battery.sh"
+#   refresh = "60s"
+#   max-width = 8
+#
+# The script exits silently where there is no battery, so the cell
+# hides there; where there is one it prints "77" (with "+" while
+# charging) and the bar shows the percent.
 # ============================================================================
+
+[dock]
+right = ["notifications", "copy-help", "cpu", "ram", "clock", "session-controls", "custom/battery"]
+
+[dock.custom.battery]
+command = "~/.config/tuios/dock/battery.sh"
+refresh = "60s"
+max-width = 8
 
 [startup]
 tiled = true
