@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://aliae.dev/schema.json
 alias:
   - name: reboot
-    value: Restart-Computer
-    if: eq .Shell "pwsh"
+    value: shutdown.exe -r -t 0
+    if: eq .OS "windows"
   - name: poweroff
-    value: Stop-Computer
-    if: eq .Shell "pwsh"
+    value: shutdown.exe -s -t 0
+    if: eq .OS "windows"
   - name: lg
     value: lazygit
   - name: m
