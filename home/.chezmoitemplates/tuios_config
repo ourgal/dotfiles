@@ -141,6 +141,10 @@ preferred_shell = {{ if eq .chezmoi.os "windows" }}{{ lookPath "niu" | quote }}{
 [hosts.macmini]
 addr = "macmini"
 {{ end -}}
+{{ if ne .chezmoi.hostname "surface" -}}
+[hosts.surface]
+addr = "surface"
+{{ end -}}
 {{ if ne .chezmoi.hostname "nuc" -}}
 [hosts.nuc]
 addr = "nuc"
