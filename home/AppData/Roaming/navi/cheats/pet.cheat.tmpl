@@ -17,6 +17,9 @@ uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "anime-fetc
 # Batch-download unwatched episodes of all Watching anime into Seanime (--all)
 uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "anime-fetch" }}" anime-fetch --all
 
+# Play a downloaded episode from the Seanime library with mpv (marks watched past --watch-threshold)
+uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "anime-fetch" }}" anime-fetch --watch
+
 % youtube, rss
 
 # Convert YouTube URL to uploads RSS feed (blank URL = clipboard)
