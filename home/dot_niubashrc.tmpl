@@ -105,3 +105,7 @@ PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}_niu_osc7_herdr"
 {{ output "starship" "init" "bash" }}
 {{ end -}}
 # ]]]
+
+# [[[ herdr notify
+{{ includeTemplate "herdr/notify.bash" . }}
+# ]]]
