@@ -65,4 +65,19 @@ NIU_BINDKEYS='\M-c:fzf-cd-widget'
 {{ end -}}
 
 # tuios reads OSC 7 to list the focused pane's cwd in the sidebar files section.
-PROMPT_COMMAND='printf "\033]7;file://%s%s\033\\" "$HOSTNAME" "$PWD"'${PROMPT_COMMAND:+;$PROMPT_COMMAND}
+# Only emit inside a tuios pane (TUIOS_ENV=1); outside, skip to avoid a stray escape.
+_niu_osc7_tuios() {
+  [ "${TUIOS_ENV:-}" = 1 ] || return
+  printf '\033]7;file://%s%s\033\\' "$HOSTNAME" "$PWD"
+}
+PROMPT_COMMAND='_niu_osc7_tuios'${PROMPT_COMMAND:+;$PROMPT_COMMAND}
+
+# Herdr reads OSC 7 too, but rejects a host and expects /c:/... on Windows.
+# Only emit inside a herdr pane (HERDR_ENV set).
+_niu_osc7_herdr() {
+  [ -n "${HERDR_ENV:-}" ] || return
+  local cwd=$PWD
+  [[ $OSTYPE == msys* && $cwd == /[a-z]/* ]] && cwd="${cwd:0:2}:${cwd:2}"
+  printf '\033]7;file://%s\033\\' "$cwd"
+}
+PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}_niu_osc7_herdr"
