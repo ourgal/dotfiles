@@ -64,6 +64,22 @@ fzf-cd-widget() {
 NIU_BINDKEYS='\M-c:fzf-cd-widget'
 {{ end -}}
 
+{{ if lookPath "wt" -}}
+# worktrunk: wt() wrapper cds into the new worktree after switch/create.
+# wt locates Git Bash via `git --exec-path`; niubash's own git has no bash.exe
+# under its install root, so every wt call is routed through a helper that
+# puts a real Git-for-Windows first (otherwise wt reports "Git for Windows
+# is required but not found").
+_wt_git_cmd="$HOME/scoop/apps/git/current/cmd"
+_wt_raw() { PATH="$_wt_git_cmd;$PATH" command wt "$@"; }
+eval "$("_wt_raw" config shell init bash)"
+# Rebind the cd-aware body that eval just defined, then wrap it with the fix.
+_wt_body="$(declare -f wt)"
+_wt_body="${_wt_body/#wt ()/_wt_cd ()}"
+eval "$_wt_body"
+wt() { PATH="$_wt_git_cmd;$PATH" _wt_cd "$@"; }
+{{ end -}}
+
 # tuios reads OSC 7 to list the focused pane's cwd in the sidebar files section.
 # Only emit inside a tuios pane (TUIOS_ENV=1); outside, skip to avoid a stray escape.
 _niu_osc7_tuios() {
