@@ -7,9 +7,6 @@
 !.hermes/plugins/
 !.hermes/plugins/**
 !.hermes/shell-hooks-allowlist.json
-!.hermes/agent-hooks/
-.hermes/agent-hooks/*
-!.hermes/agent-hooks/notify.sh
 {{ end }}
 
 # Shared agent skills (canonical source: .chezmoitemplates/commit-skill.md).
@@ -102,12 +99,9 @@ AppData/Local/hermes/*
 {{ if lookPath "hermes" -}}
 !AppData/Local/hermes/plugins/
 !AppData/Local/hermes/plugins/**
-# Hermes task-end hook: config + consent + script (Windows home is AppData\Local\hermes).
+# Hermes config and shell-hook consent (Windows home is AppData\Local\hermes).
 !AppData/Local/hermes/config.yaml
 !AppData/Local/hermes/shell-hooks-allowlist.json
-!AppData/Local/hermes/agent-hooks/
-AppData/Local/hermes/agent-hooks/*
-!AppData/Local/hermes/agent-hooks/notify.sh
 {{ end -}}
 
 !.config/

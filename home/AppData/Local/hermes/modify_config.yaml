@@ -5,12 +5,11 @@
   Everything else - model, providers, security, gateway, toolsets - is written by
   Hermes itself and is preserved as-is. Managed keys win over what is already there.
 */ -}}
-{{- $command := joinPath .chezmoi.homeDir "AppData" "Local" "hermes" "agent-hooks" "notify.sh" | replace "\\" "/" -}}
 {{- $stdin := fromYaml .chezmoi.stdin -}}
+{{- $stdin = unset $stdin "hooks" -}}
 {{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
 {{- $enabled := append (default (list) (dig "plugins" "enabled" (list) $stdin)) "disk-cleanup" | uniq -}}
 {{- $managed := dict
-      "hooks" (dict "on_session_end" (list (dict "command" $command "timeout" 10)))
       "plugins" (dict "enabled" $enabled)
       "lsp" (dict "servers" (dict "biome" (dict
               "description" "JSON — Biome (lint + format)"
@@ -24,4 +23,4 @@
               "language_id" "toml")
               "powershell" (dict "command" (list $pses)
               "initialization_options" (dict "powershell" (dict "scriptAnalysis" (dict "enable" true)))))) -}}
-{{ $managed | mergeOverwrite (fromYaml .chezmoi.stdin) | toYaml -}}
+{{ $managed | mergeOverwrite $stdin | toYaml -}}

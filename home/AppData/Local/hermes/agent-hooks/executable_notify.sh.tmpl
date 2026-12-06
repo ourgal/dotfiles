@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# Hermes shell hook: on_session_end (Windows). Payload arrives on stdin.
-# Delegate to the shared task-end notifier so all agents use one implementation.
-cat >/dev/null 2>&1 || true
-# tuios and herdr send their own agent notification; don't double-notify inside a pane.
-[ "${TUIOS_ENV:-}" = 1 ] || [ "${HERDR_ENV:-}" = 1 ] || "{{ joinPath .chezmoi.homeDir ".local" "bin" "notify-agent-done" | replace "\\" "/" }}" "Hermes" "Task finished" >/dev/null 2>&1 || true
-printf '{}\n'

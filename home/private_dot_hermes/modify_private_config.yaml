@@ -5,13 +5,10 @@
   providers, telemetry, toolset lists — is written by hermes itself and is
   preserved as-is. Managed keys win over whatever is already in the file.
 */ -}}
-{{- $hooks := dict -}}
-{{- if ne .chezmoi.os "windows" -}}
-{{- $hooks = dict "on_session_end" (list (dict "command" (joinPath .chezmoi.homeDir ".hermes" "agent-hooks" "notify.sh") "timeout" 10)) -}}
-{{- end -}}
-{{- $enabled := append (default (list) (dig "plugins" "enabled" (list) (fromYaml .chezmoi.stdin))) "disk-cleanup" | uniq -}}
+{{- $stdin := fromYaml .chezmoi.stdin -}}
+{{- $stdin = unset $stdin "hooks" -}}
+{{- $enabled := append (default (list) (dig "plugins" "enabled" (list) $stdin)) "disk-cleanup" | uniq -}}
 {{- $managed := dict
-      "hooks" $hooks
       "plugins" (dict "enabled" $enabled)
       "security" (dict
         "fake_ip_ranges" (list "28.0.0.0/8" "fc00::/16" "198.18.0.1/16" "fdfe:dcba:9876::1/64"))
@@ -23,4 +20,4 @@
               "status_online" "🟢 Online"
               "status_offline" "🔴 Offline"))))
 -}}
-{{ $managed | mergeOverwrite (fromYaml .chezmoi.stdin) | toYaml -}}
+{{ $managed | mergeOverwrite $stdin | toYaml -}}
