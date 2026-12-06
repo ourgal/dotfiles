@@ -692,6 +692,18 @@ Library/Deskflow/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ worktrunk
+{{ if lookPath "wt" -}}
+{{ if eq .chezmoi.os "windows" -}}
+!AppData/Roaming/worktrunk/
+!AppData/Roaming/worktrunk/**
+{{ end -}}
+{{ if eq .chezmoi.os "linux" "android" "darwin" -}}
+!.config/worktrunk/
+!.config/worktrunk/**
+{{ end -}}
+{{ end -}}
+# ]]]
 # [[[ rime
 {{ if stat "C:/Program Files/Rime" -}}
 {{ if eq .chezmoi.os "windows" -}}
