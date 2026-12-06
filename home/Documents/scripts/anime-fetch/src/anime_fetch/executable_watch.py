@@ -226,7 +226,11 @@ def run(args: argparse.Namespace, client: Seanime) -> int:
         if selected.media_id is None or selected.episode is None:
             print("Watched : no Seanime entry/episode for this file; progress not updated")
             return False
-        total = selected.total if isinstance(selected.total, int) and selected.total > 0 else selected.episode
+        # AniList reports episodes=null for ongoing series; passing the episode
+        # as the total would make the endpoint treat it as the last episode and
+        # mark the whole series Completed. -1 is Seanime's "unknown total"
+        # sentinel (see its playback manager), so it advances without completing.
+        total = selected.total if isinstance(selected.total, int) and selected.total > 0 else -1
         try:
             client.update_progress(int(selected.media_id), selected.episode, total)
         except (SeanimeError, HttpError) as exc:

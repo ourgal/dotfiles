@@ -206,6 +206,27 @@ def test_run_marks_watched_episode(monkeypatch, tmp_path: Path) -> None:
     assert client.updated == [(7, 1, 12)]
 
 
+def test_run_unknown_total_does_not_complete(monkeypatch, tmp_path: Path) -> None:
+    """Ongoing series (AniList episodes=null) must not be marked Completed."""
+    client = FakeClient()
+    item = watch.Item("Show - E01", tmp_path / "show.mkv", 7, 1, None)
+    args = argparse.Namespace(watch=True, watch_threshold=80, lib=str(tmp_path))
+    monkeypatch.setattr(watch.shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(watch, "entries_by_folder", lambda client: {})
+    monkeypatch.setattr(watch, "discover", lambda root, by_folder: [item])
+    monkeypatch.setattr(watch.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(watch, "choose", lambda items, fzf: item)
+    monkeypatch.setattr(
+        watch, "play_and_track",
+        lambda item, threshold, mark, mpv: mark(item),
+    )
+
+    code = watch.run(args, client)
+
+    assert code == cli.EXIT_OK
+    assert client.updated == [(7, 1, -1)]
+
+
 def test_run_rejects_bad_threshold(monkeypatch, tmp_path: Path) -> None:
     args = argparse.Namespace(watch=True, watch_threshold=0, lib=str(tmp_path))
     monkeypatch.setattr(watch.shutil, "which", lambda name: f"/usr/bin/{name}")
