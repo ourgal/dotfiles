@@ -34,6 +34,7 @@ SetTitleMatchMode(2)
 {{ $rclone := joinPath .chezmoi.homeDir "scoop" "apps" "rclone" "current" "rclone.exe" -}}
 {{ $thide := joinPath .chezmoi.homeDir "scoop" "apps" "thide" "current" "thide.exe" -}}
 {{ $tacky_borders := joinPath .chezmoi.homeDir "scoop" "apps" "tacky-borders" "current" "tacky-borders.exe" -}}
+{{ $herdr := joinPath .chezmoi.homeDir "scoop" "apps" "herdr" "current" "herdr.exe" -}}
 {{ $theme := index .my.themes .my.modules.windows.theme -}}
 {{ $wm := $theme.wm -}}
 {{ $startup := $theme.startup -}}
@@ -81,6 +82,9 @@ Run "{{ $alist }} start", , "Hide"
 {{ end -}}
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" $mpd "opt" (list "windows" "startup" "mpd" "enable") "os" "windows") | trim | atoi -}}
 Run "{{ $mpd }} {{ joinPath (env "appdata") "mpd" "mpd.conf"}}", {{ .chezmoi.homeDir | quote }}, "Hide"
+{{ end -}}
+{{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" $herdr "opt" (list "windows" "startup" "herdr" "enable") "os" "windows") | trim | atoi -}}
+Run "{{ $herdr }} server", , "Hide"
 {{ end -}}
 {{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" $gpg_connect_agent "opt" (list "windows" "startup" "gpg_agent" "enable") "os" "windows") | trim | atoi -}}
 Run "{{ $gpg_connect_agent }} /bye", , "Hide"
