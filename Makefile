@@ -15,5 +15,11 @@ ssh-keys:
 hermes-tui:
 	hermes --tui --continue chezmoi
 
+# Consolidate Mnemosyne memory (compresses old working memories into episodic
+# summaries). Uses the CLI directly since mnemosyne_sleep is a Hermes tool,
+# not a shell command. Run periodically (e.g. weekly) to keep recall sharp.
+mnemosyne-sleep:
+	mnemosyne sleep
+
 geminicommit:
 	gmc -ap
