@@ -2,8 +2,10 @@
 {{ if lookPath "hermes" }}
 # Enable the Hercules (hermes) folder so ~/.hermes/config.yaml is managed by chezmoi.
 !.hermes/
+{{ if ne .chezmoi.os "windows" }}
 !.hermes/skills/
 !.hermes/skills/**
+{{ end }}
 !.hermes/plugins/
 !.hermes/plugins/**
 !.hermes/shell-hooks-allowlist.json
@@ -96,6 +98,9 @@ AppData/Local/*
 AppData/Local/hermes/*
 !AppData/Local/hermes/skills/
 !AppData/Local/hermes/skills/**
+# Hermes on Windows reads %LOCALAPPDATA%\hermes\skills, not ~/.hermes/skills.
+.hermes/skills/
+.hermes/skills/**
 {{ if lookPath "hermes" -}}
 !AppData/Local/hermes/plugins/
 !AppData/Local/hermes/plugins/**
