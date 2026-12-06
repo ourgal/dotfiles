@@ -48,6 +48,11 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
+# scroff: turn off the display (same behavior as the clink alias).
+scroff() {
+  powershell.exe -NoProfile -Command "(Add-Type '[DllImport(\"user32.dll\")]public static extern int PostMessage(int h,int m,int w,int l);' -Name a -Pas)::PostMessage(-1,0x0112,0xF170,2)"
+}
+
 # fzf bash integration: Ctrl+R history search, Ctrl+T files, Alt+C cd.
 {{ if lookPath "fzf" -}}
 # Skip fzf's Alt+C macro: niubash drops it for a non-active keymap and warns.
