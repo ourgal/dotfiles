@@ -1156,6 +1156,13 @@ AppData/Local/crush/*
 !.config/herdr/
 .config/herdr/*
 !.config/herdr/config.toml
+!.local/state/
+.local/state/*
+!.local/state/herdr/
+.local/state/herdr/*
+!.local/state/herdr/client/
+.local/state/herdr/client/*
+!.local/state/herdr/client/endpoints.json
 {{ end -}}
 {{ if eq .chezmoi.os "windows" -}}
 !AppData/Roaming/herdr/
