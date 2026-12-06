@@ -8,7 +8,7 @@ if [[ -n ${HERDR_ENV:-} ]] && command -v herdr >/dev/null 2>&1; then
     _herdr_notify_preexec() {
       local cmd=${1##*/}
       case $cmd in
-        herdr|vim|nvim|helix|less|more|man|top|htop|btop|ssh|screen|tmux|lazygit|gitui)
+        herdr|vim|nvim|helix|less|more|man|top|htop|btop|ssh|screen|tmux|lazygit|gitui|omh|omp|hermes|maki|crush|codex|opencode|pi|claude|gemini|cursor|droid|amp|grok|cline|kiro|qoder|copilot|letta|kilo|goose|aider|qwen|kimi)
           _herdr_notify_start=-1
           return
           ;;
