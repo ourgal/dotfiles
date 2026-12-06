@@ -41,6 +41,9 @@ class Seanime:
     def _post(self, path: str, payload: Any, *, retries: int = 1, timeout: float = 90.0) -> Any:
         return request_json("POST", self._url(path), payload, retries=retries, timeout=timeout)
 
+    def _patch(self, path: str, payload: Any, *, retries: int = 1, timeout: float = 90.0) -> Any:
+        return request_json("PATCH", self._url(path), payload, retries=retries, timeout=timeout)
+
     # ------------------------------------------------------------------- AniList
     def search_anime(self, query: str, per_page: int = 10) -> list[dict[str, Any]]:
         """Search AniList through Seanime (uses the server's token + cache)."""
@@ -91,6 +94,29 @@ class Seanime:
             self._post("/library/anime-entry/update-progress", body, retries=0, timeout=60)
         except HttpError as exc:
             raise SeanimeError(f"could not update progress for {media_id}: {exc}") from None
+
+    def update_continuity(
+        self, media_id: int, episode_number: int,
+        current_time: float, duration: float, filepath: str,
+    ) -> None:
+        """Save the last playback position without marking the episode watched.
+
+        This writes Seanime's watch-continuity history (the "continue watching"
+        resume point) but does not advance AniList progress, so the episode stays
+        unwatched. Used by ``--watch`` when playback stops below the threshold.
+        """
+        body = {"options": {
+            "currentTime": current_time,
+            "duration": duration,
+            "mediaId": media_id,
+            "episodeNumber": episode_number,
+            "filepath": filepath,
+            "kind": "external_player",
+        }}
+        try:
+            self._patch("/continuity/item", body, retries=0, timeout=60)
+        except HttpError as exc:
+            raise SeanimeError(f"could not save playback position for {media_id}: {exc}") from None
 
     # ------------------------------------------------------------------- torrents
     def search_torrents(

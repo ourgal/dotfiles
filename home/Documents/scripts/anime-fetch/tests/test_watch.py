@@ -123,6 +123,34 @@ def test_update_progress_wraps_http_error() -> None:
         client.update_progress(7, 1, 12)
 
 
+def test_update_continuity_sends_position_payload() -> None:
+    client = seanime.Seanime()
+    calls: list = []
+    client._patch = lambda path, payload, **kw: calls.append((path, payload))  # type: ignore[method-assign]
+
+    client.update_continuity(7, 3, 720.0, 1440.0, "C:/videos/show.mkv")
+
+    assert calls == [
+        ("/continuity/item",
+         {"options": {
+             "currentTime": 720.0, "duration": 1440.0, "mediaId": 7,
+             "episodeNumber": 3, "filepath": "C:/videos/show.mkv",
+             "kind": "external_player",
+         }})
+    ]
+
+
+def test_update_continuity_wraps_http_error() -> None:
+    client = seanime.Seanime()
+
+    def boom(*_args, **_kwargs):
+        raise HttpError(400, "bad", "http://x")
+
+    client._patch = boom  # type: ignore[method-assign]
+    with pytest.raises(seanime.SeanimeError, match="could not save playback position"):
+        client.update_continuity(7, 1, 10.0, 1440.0, "C:/videos/show.mkv")
+
+
 class FakeProc:
     def __init__(self, polls: int) -> None:
         self.remaining = polls
@@ -140,14 +168,20 @@ class FakeProc:
 
 
 class FakeConn:
-    def __init__(self, readings: list[float | None]) -> None:
-        self.readings = iter(readings)
+    """Returns mpv property values from ``readings`` (property -> values)."""
+
+    def __init__(self, readings: dict[str, list[float | None]]) -> None:
+        self._iters = {k: iter(v) for k, v in readings.items()}
+        self._pending = None
 
     def write(self, data: bytes) -> None:
-        pass
+        msg = json.loads(data)
+        self._pending = msg["command"][1]
 
     def readline(self) -> bytes:
-        value = next(self.readings, None)
+        if self._pending is None:
+            return b""
+        value = next(self._iters.get(self._pending, iter([])), None)
         if value is None:
             return b""
         return (json.dumps({"request_id": 1, "error": "success", "data": value}) + "\n").encode()
@@ -158,21 +192,84 @@ class FakeConn:
 
 @pytest.mark.parametrize(
     ("readings", "expected"),
-    [([10.0, 79.0, 85.0, 99.0], True), ([10.0, 20.0, 30.0, 40.0], False)],
+    [
+        ({"percent-pos": [10.0, 79.0, 85.0, 99.0],
+          "time-pos": [120.0, 950.0, 1020.0, 1200.0],
+          "duration": [1440.0, 1440.0, 1440.0, 1440.0]}, True),
+        ({"percent-pos": [10.0, 20.0, 30.0, 40.0],
+          "time-pos": [120.0, 240.0, 360.0, 480.0],
+          "duration": [1440.0, 1440.0, 1440.0, 1440.0]}, False),
+    ],
 )
 def test_play_and_track_marks_once_at_threshold(monkeypatch, tmp_path: Path,
                                                  readings, expected) -> None:
     item = watch.Item("Show - E01", tmp_path / "show.mkv", 7, 1, 12)
     marked: list = []
+    reported: list = []
     monkeypatch.setattr(watch, "_ipc_address", lambda name: "fake-ipc")
     monkeypatch.setattr(watch, "_connect", lambda address: FakeConn(readings))
     monkeypatch.setattr(watch.time, "sleep", lambda _seconds: None)
     monkeypatch.setattr(watch.subprocess, "Popen", lambda *a, **k: FakeProc(4))
 
-    result = watch.play_and_track(item, 80, lambda chosen: marked.append(chosen) or True, mpv="mpv")
+    result = watch.play_and_track(
+        item, 80, lambda chosen: marked.append(chosen) or True,
+        mpv="mpv", report=lambda it, t, d: reported.append((it, t, d)) or True,
+    )
 
     assert result is expected
     assert len(marked) == (1 if expected else 0)
+    if not expected:
+        assert reported and reported[-1][1] > 0
+    else:
+        assert not reported
+
+
+def test_play_and_track_reports_partial_position(monkeypatch, tmp_path: Path) -> None:
+    item = watch.Item("Show - E01", tmp_path / "show.mkv", 7, 1, 12)
+    marked: list = []
+    reported: list = []
+    monkeypatch.setattr(watch, "_ipc_address", lambda name: "fake-ipc")
+    monkeypatch.setattr(
+        watch, "_connect", lambda address: FakeConn({
+            "percent-pos": [10.0, 50.0, 60.0],
+            "time-pos": [120.0, 600.0, 720.0],
+            "duration": [1440.0, 1440.0, 1440.0],
+        }),
+    )
+    monkeypatch.setattr(watch.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(watch.subprocess, "Popen", lambda *a, **k: FakeProc(2))
+
+    result = watch.play_and_track(
+        item, 80, lambda chosen: marked.append(chosen) or True,
+        mpv="mpv", report=lambda it, t, d: reported.append((it, t, d)) or True,
+    )
+
+    assert result is False
+    assert marked == []
+    assert reported == [(item, 600.0, 1440.0)]
+
+
+def test_play_and_track_skips_report_without_position(monkeypatch, tmp_path: Path) -> None:
+    item = watch.Item("Show - E01", tmp_path / "show.mkv", 7, 1, 12)
+    reported: list = []
+    monkeypatch.setattr(watch, "_ipc_address", lambda name: "fake-ipc")
+    monkeypatch.setattr(
+        watch, "_connect", lambda address: FakeConn({
+            "percent-pos": [0.0, 0.0],
+            "time-pos": [0.0, 0.0],
+            "duration": [1440.0, 1440.0],
+        }),
+    )
+    monkeypatch.setattr(watch.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(watch.subprocess, "Popen", lambda *a, **k: FakeProc(1))
+
+    result = watch.play_and_track(
+        item, 80, lambda chosen: True,
+        mpv="mpv", report=lambda it, t, d: reported.append((it, t, d)) or True,
+    )
+
+    assert result is False
+    assert reported == []
 
 
 class FakeClient:
@@ -197,7 +294,7 @@ def test_run_marks_watched_episode(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(watch, "choose", lambda items, fzf: item)
     monkeypatch.setattr(
         watch, "play_and_track",
-        lambda item, threshold, mark, mpv: mark(item),
+        lambda item, threshold, mark, mpv, report=None: mark(item),
     )
 
     code = watch.run(args, client)
@@ -218,7 +315,7 @@ def test_run_unknown_total_does_not_complete(monkeypatch, tmp_path: Path) -> Non
     monkeypatch.setattr(watch, "choose", lambda items, fzf: item)
     monkeypatch.setattr(
         watch, "play_and_track",
-        lambda item, threshold, mark, mpv: mark(item),
+        lambda item, threshold, mark, mpv, report=None: mark(item),
     )
 
     code = watch.run(args, client)

@@ -150,9 +150,14 @@ def _property(conn, name: str, request_id: int = 1) -> Any:
 
 
 def play_and_track(
-    item: Item, threshold: int, mark: Callable[[Item], bool], *, mpv: str
+    item: Item, threshold: int, mark: Callable[[Item], bool],
+    *, mpv: str, report: Callable[[Item, float, float], bool] | None = None,
 ) -> bool:
-    """Play ``item``; call ``mark`` once when playback passes ``threshold``."""
+    """Play ``item``; call ``mark`` once when playback passes ``threshold``.
+
+    If playback stops before the threshold, ``report(item, seconds, duration)``
+    is called with the last position so the partial progress is not lost.
+    """
     name = "animefetch" + uuid.uuid4().hex
     address = _ipc_address(name)
     proc = subprocess.Popen(
@@ -160,11 +165,19 @@ def play_and_track(
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     attempted = False
+    last_time = 0.0
+    last_duration = 0.0
     try:
         conn = _connect(address)
         try:
             while proc.poll() is None:
                 percent = _property(conn, "percent-pos")
+                pos = _property(conn, "time-pos")
+                dur = _property(conn, "duration")
+                if isinstance(pos, (int, float)) and pos > last_time:
+                    last_time = float(pos)
+                if isinstance(dur, (int, float)) and dur > last_duration:
+                    last_duration = float(dur)
                 if isinstance(percent, (int, float)) and percent >= threshold and not attempted:
                     attempted = True
                     print(f"Watched : {percent:.0f}% reached")
@@ -184,6 +197,8 @@ def play_and_track(
                 os.unlink(address)
             except OSError:
                 pass
+    if not attempted and report is not None and last_time > 0 and last_duration > 0:
+        report(item, last_time, last_duration)
     return attempted
 
 
@@ -239,6 +254,20 @@ def run(args: argparse.Namespace, client: Seanime) -> int:
         print(f"Watched : {selected.label} -> Seanime progress {selected.episode}")
         return True
 
+    def report_position(selected: Item, current_time: float, duration: float) -> bool:
+        if selected.media_id is None or selected.episode is None:
+            return False
+        try:
+            client.update_continuity(
+                int(selected.media_id), selected.episode,
+                current_time, duration, selected.path.as_posix(),
+            )
+        except (SeanimeError, HttpError) as exc:
+            print(f"warning: could not save playback position: {exc}", file=sys.stderr)
+            return False
+        print(f"Position: {selected.label} -> saved {current_time:.0f}s / {duration:.0f}s in Seanime")
+        return True
+
     print(f"Playing : {item.path}")
-    play_and_track(item, threshold, mark, mpv=mpv)
+    play_and_track(item, threshold, mark, mpv=mpv, report=report_position)
     return EXIT_OK
