@@ -12,13 +12,13 @@ adb forward tcp:8022 tcp:8022
 % anime, seanime
 
 # Download anime into Seanime (blank title = clipboard)
-uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "my_repos" "seanime-cli" }}" anime-fetch "<title>"
+uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "my_repos" "seanime-cli" }}" seanime-cli "<title>"
 
 # Batch-download unwatched episodes of all Watching anime into Seanime (--all)
-uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "my_repos" "seanime-cli" }}" anime-fetch --all
+uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "my_repos" "seanime-cli" }}" seanime-cli --all
 
 # Play an unwatched downloaded episode from the Seanime library with mpv (marks watched past --watch-threshold)
-uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "my_repos" "seanime-cli" }}" anime-fetch --watch
+uv run --project "{{ joinPath .chezmoi.homeDir "Documents" "my_repos" "seanime-cli" }}" seanime-cli --watch
 
 % youtube, rss
 
