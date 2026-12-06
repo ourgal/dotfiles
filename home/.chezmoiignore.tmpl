@@ -477,8 +477,10 @@ Videos/*
 # ]]]
 # [[[ starship
 {{ if lookPath "starship" -}}
+{{ if not .my.starship.jetpack -}}
 {{ if eq .chezmoi.os "windows" "linux" "android" "darwin" -}}
 !.config/starship.toml
+{{ end -}}
 {{ end -}}
 {{ end -}}
 # ]]]

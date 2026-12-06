@@ -4,6 +4,10 @@ go_proxy = "https://goproxy.io"
 
 secrets_filename = "secrets.toml.age"
 
+[my.starship]
+# Keep a local ~/.config/starship.toml instead of the repo's template.
+jetpack = false
+
 # Mnemosyne (shared agent memory) is wired into agents only on these hosts.
 # Everywhere else the built-in Auto Memory of each agent is used instead.
 [my.mnemosyne]
