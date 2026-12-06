@@ -5,8 +5,8 @@ go_proxy = "https://goproxy.io"
 secrets_filename = "secrets.toml.age"
 
 [my.starship]
-# Keep a local ~/.config/starship.toml instead of the repo's template.
-jetpack = false
+# Preset name (filename without .toml) from .chezmoitemplates/starship/presets/; empty keeps the repo's custom config.
+preset = "tokyo-night"
 
 # Mnemosyne (shared agent memory) is wired into agents only on these hosts.
 # Everywhere else the built-in Auto Memory of each agent is used instead.
