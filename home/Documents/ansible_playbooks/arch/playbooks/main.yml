@@ -19,7 +19,7 @@
     # The services role is left out on purpose: its units (NetworkManager,
     # bluetooth, ...) are system services it only switches on, not its daemon.
     arch_off_user_units:
-      - { gate: cozytile_session_enabled, default: false, units: [cozytile-session.service] }
+      - { gate: cozytile_session_enabled, default: true, units: [cozytile-session.service] }
       - { gate: dunst_enabled, default: true, units: [dunst.service] }
       - { gate: fcitx5_enabled, default: true, units: [fcitx5.service] }
       - { gate: herdr_enabled, default: true, units: [herdr-server.service] }
@@ -121,7 +121,7 @@
     - role: wallpaper
       when: wallpaper_enabled | default(true) | bool
     - role: cozytile_session
-      when: cozytile_session_enabled | default(false) | bool
+      when: cozytile_session_enabled | default(true) | bool
     - role: fingerprint
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent
