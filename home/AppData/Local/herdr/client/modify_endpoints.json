@@ -1,6 +1,30 @@
 {{- /*{ chezmoi:modify-template */ -}}
 {{ $hostname := .chezmoi.hostname -}}
 {{ $defaults := list
+  (dict
+    "id" "dcb0c6d07b52bc22080ace44728fe550"
+    "label" "macmini"
+    "target" "macmini"
+    "session" "default"
+    "enabled" true)
+  (dict
+    "id" "6345bad9c9c649c8b1fffe457c2e290b"
+    "label" "nuc"
+    "target" "nuc"
+    "session" "default"
+    "enabled" true)
+  (dict
+    "id" "128ddee51db141ff40509b85267698f9"
+    "label" "surface"
+    "target" "surface"
+    "session" "default"
+    "enabled" true)
+  (dict
+    "id" "b342069bd69047d47f4c12147748a105"
+    "label" "note20"
+    "target" "note20"
+    "session" "default"
+    "enabled" true)
 -}}
 {{ $catalog := dict "version" 1 "ssh" (list) -}}
 {{ if .chezmoi.stdin -}}
