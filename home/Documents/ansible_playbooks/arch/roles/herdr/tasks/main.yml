@@ -1,0 +1,42 @@
+---
+- name: Create the herdr user systemd unit directory
+  become: true
+  become_user: "{{ herdr_user }}"
+  tags:
+    - config
+    - herdr
+  ansible.builtin.file:
+    path: "{{ herdr_unit_dir }}"
+    state: directory
+    owner: "{{ herdr_user }}"
+    group: "{{ herdr_user }}"
+    mode: "0755"
+
+- name: Install the herdr server user service
+  become: true
+  become_user: "{{ herdr_user }}"
+  tags:
+    - config
+    - herdr
+  ansible.builtin.template:
+    src: herdr-server.service.j2
+    dest: "{{ herdr_unit_dir }}/{{ herdr_service }}.service"
+    owner: "{{ herdr_user }}"
+    group: "{{ herdr_user }}"
+    mode: "0644"
+
+- name: Enable and start the herdr server user service
+  become: true
+  become_user: "{{ herdr_user }}"
+  tags:
+    - service
+    - herdr
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ herdr_service }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"

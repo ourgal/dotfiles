@@ -1,0 +1,11 @@
+---
+herdr_enabled: true
+herdr_user: "{{ ansible_facts.user_id }}"
+herdr_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+herdr_service: herdr-server
+# nvfetcher_bins installs herdr into the user prefix (~/.local/bin).
+herdr_binary: "{{ ansible_facts.user_dir }}/.local/bin/herdr"
+# ly launches the Xorg session and imports DISPLAY/XAUTHORITY into the user
+# manager; the unit re-reads them from there at start time.
+herdr_display: ":0"
+herdr_xauth: "/run/user/%U/lyxauth"

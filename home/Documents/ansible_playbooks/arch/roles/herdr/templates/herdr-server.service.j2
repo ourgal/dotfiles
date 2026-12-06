@@ -1,0 +1,25 @@
+[Unit]
+Description=herdr server (headless workspace manager for AI agents)
+# ly launches the Xorg session and imports DISPLAY/XAUTHORITY into the user
+# manager, which happens after the default.target jobs have already started.
+# Hold the server back until then so it and every pane it spawns inherit a
+# usable GUI environment.
+After=graphical-session.target
+# Give up instead of retrying forever when the binary is missing at boot.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/test -x {{ herdr_binary }}
+# Fallback for headless hosts where no graphical login ever happens.
+Environment=DISPLAY={{ herdr_display }}
+Environment=XAUTHORITY={{ herdr_xauth }}
+# ly imports DISPLAY/XAUTHORITY into the user manager at login, which happens
+# after the default.target jobs have already started. Wait up to 30s for it.
+ExecStart=/bin/sh -c 'i=0; until systemctl --user show-environment | grep -q "^DISPLAY="; do i=$((i + 1)); [ "$i" -ge 30 ] && break; sleep 1; done; set -a; eval "$(systemctl --user show-environment | grep -E "^(DISPLAY|XAUTHORITY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|SSH_AUTH_SOCK)=")"; set +a; i=0; until xrandr --query >/dev/null 2>&1; do i=$((i + 1)); [ "$i" -ge 30 ] && break; sleep 1; done; while {{ herdr_binary }} status server 2>/dev/null | grep -q "^status: running"; do sleep 2; done; exec {{ herdr_binary }} server'
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
