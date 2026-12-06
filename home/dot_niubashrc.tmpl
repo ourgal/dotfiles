@@ -97,3 +97,11 @@ _niu_osc7_herdr() {
   printf '\033]7;file://%s\033\\' "$cwd"
 }
 PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}_niu_osc7_herdr"
+
+# [[[ starship
+# Last: starship replaces PROMPT_COMMAND and keeps the old chain in
+# STARSHIP_PROMPT_COMMAND, so the OSC 7 hooks above must already be in it.
+{{ if includeTemplate "opt" (dict "chezmoi" .chezmoi "my" .my "cmd" "starship" "opt" (list "shell" "niubash" "starship" "enable") "os" "windows") | trim | atoi -}}
+{{ output "starship" "init" "bash" }}
+{{ end -}}
+# ]]]
