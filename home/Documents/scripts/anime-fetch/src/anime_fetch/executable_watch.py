@@ -1,10 +1,10 @@
 """Play a downloaded episode with mpv and sync Seanime's watched progress.
 
-`--watch` lists the video files under the library root, lets fzf pick one,
-plays it with mpv, and once playback passes --watch-threshold advances that
-episode's AniList progress through Seanime's library update-progress endpoint.
-Files Seanime has not indexed are still playable; only the progress write is
-skipped for them.
+`--watch` lists the video files under the library root that AniList has not
+marked watched, lets fzf pick one, plays it with mpv, and once playback passes
+--watch-threshold advances that episode's AniList progress through Seanime's
+library update-progress endpoint. Files Seanime has not indexed are still
+playable; only the progress write is skipped for them.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from .batch import entry_progress
 from .config import EXIT_ERROR, EXIT_OK, EXIT_SKIP
 from .net import HttpError
 from .pick import VIDEO_EXTS, episode_of
@@ -62,12 +63,13 @@ def entries_by_folder(client: Seanime) -> dict[Path, dict[str, Any]]:
                 "media_id": entry.get("mediaId") or media.get("id"),
                 "title": name,
                 "total": media.get("episodes"),
+                "progress": entry_progress(entry),
             }
     return by_folder
 
 
 def discover(root: Path, by_folder: dict[Path, dict[str, Any]]) -> list[Item]:
-    """Every video under ``root``, labelled with its Seanime title when known."""
+    """Every unwatched video under ``root``, labelled with its Seanime title when known."""
     items: list[Item] = []
     if not root.is_dir():
         return items
@@ -82,6 +84,8 @@ def discover(root: Path, by_folder: dict[Path, dict[str, Any]]) -> list[Item]:
                     info = by_folder[parent]
                     break
             number = episode_of(name)
+            if number is not None and number <= int(info.get("progress") or 0):
+                continue
             title = info.get("title") or path.parent.name
             label = f"{title} - E{number:02d}" if number else f"{title} - {name}"
             items.append(Item(label, path, info.get("media_id"), number, info.get("total")))

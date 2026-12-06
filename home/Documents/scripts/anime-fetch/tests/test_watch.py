@@ -53,6 +53,19 @@ def test_discover_missing_root_is_empty(tmp_path: Path) -> None:
     assert watch.discover(tmp_path / "missing", {}) == []
 
 
+def test_discover_filters_watched_episodes(tmp_path: Path) -> None:
+    folder = tmp_path / "Show"
+    folder.mkdir()
+    for number in (1, 2, 3):
+        (folder / f"[G] Show - {number:02d}.mkv").write_bytes(b"x")
+    by_folder = {folder.resolve(): {"media_id": 7, "title": "Show", "total": 12,
+                                    "progress": 2}}
+
+    items = watch.discover(tmp_path, by_folder)
+
+    assert [item.episode for item in items] == [3]
+
+
 def test_choose_parses_fzf_selection(monkeypatch, tmp_path: Path) -> None:
     item = watch.Item("Show - E01", tmp_path / "show.mkv", 7, 1, 12)
     seen: dict = {}

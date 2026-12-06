@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="process every Releasing series on the AniList Watching list; "
                              "download aired episodes that are neither watched nor on disk")
     parser.add_argument("--watch", action="store_true",
-                        help="list downloaded episodes with fzf, play the selection with mpv, "
+                        help="list unwatched downloaded episodes with fzf, play the selection with mpv, "
                              "and mark it watched in Seanime once --watch-threshold is reached")
     parser.add_argument("--watch-threshold", type=int, default=80, metavar="PCT",
                         help="playback percent that counts as watched (default 80)")
