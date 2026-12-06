@@ -188,12 +188,15 @@ widget_defaults = dict(
 extension_defaults = [widget_defaults.copy()]
 
 
+# libqtile 0.22.1 dropped the deprecated "cmd_" prefix, so Qtile.cmd_spawn no
+# longer exists (Qtile.spawn does). The upstream Cozytile config still calls
+# cmd_spawn, which made every click on this widget raise AttributeError.
 def search():
-    qtile.cmd_spawn("sh -c ~/.config/rofi/scripts/launcher")
+    qtile.spawn("sh -c ~/.config/rofi/scripts/launcher")
 
 
 def power():
-    qtile.cmd_spawn("sh -c ~/.config/rofi/scripts/power")
+    qtile.spawn("sh -c ~/.config/rofi/scripts/power")
 
 
 # █▄▄ ▄▀█ █▀█

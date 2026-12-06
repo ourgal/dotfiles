@@ -122,6 +122,11 @@
       when: wallpaper_enabled | default(true) | bool
     - role: cozytile_session
       when: cozytile_session_enabled | default(true) | bool
+    # Verifies the deployed qtile config still uses the current libqtile
+    # command API, so a stale upstream Cozytile config cannot leave the bar
+    # widgets silently dead again.
+    - role: qtile
+      when: qtile_enabled | default(true) | bool
     - role: fingerprint
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent

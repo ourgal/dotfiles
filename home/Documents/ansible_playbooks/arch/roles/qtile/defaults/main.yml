@@ -1,0 +1,15 @@
+---
+qtile_enabled: true
+qtile_user: "{{ ansible_facts.user_id }}"
+qtile_binary: /usr/bin/qtile
+qtile_config_dir: "{{ ansible_facts.user_dir }}/.config/qtile"
+# The Cozytile bar's clickable widgets call into libqtile's command API.
+# libqtile dropped the deprecated "cmd_" prefix, so a config that still calls
+# qtile.cmd_spawn() raises AttributeError on every click and the widget looks
+# dead. The fixed source lives in the chezmoi template
+# (~/.config/qtile/cozytile.py.tmpl); this role makes sure the machine runs
+# that source and fails loudly if the removed API shows up again.
+qtile_config_pattern: 'qtile\.cmd_'
+qtile_display: ":0"
+# ly writes the Xauthority cookie here; the other user units use the same path.
+qtile_xauth: "/run/user/%U/lyxauth"

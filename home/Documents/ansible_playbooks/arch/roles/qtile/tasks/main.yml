@@ -1,0 +1,64 @@
+---
+- name: Check that the qtile config directory exists
+  become: true
+  become_user: "{{ qtile_user }}"
+  tags:
+    - config
+    - qtile
+  ansible.builtin.stat:
+    path: "{{ qtile_config_dir }}"
+  register: qtile_config_dir_stat
+
+- name: Fail when the qtile config directory is missing
+  ansible.builtin.assert:
+    that:
+      - qtile_config_dir_stat.stat.exists
+    fail_msg: >-
+      {{ qtile_config_dir }} is missing. Run `chezmoi apply` before this
+      playbook so the qtile config is deployed.
+  tags:
+    - config
+    - qtile
+
+- name: Search the deployed qtile config for the removed cmd_ command API
+  become: true
+  become_user: "{{ qtile_user }}"
+  tags:
+    - config
+    - qtile
+  ansible.builtin.command:
+    cmd: grep -rnE "{{ qtile_config_pattern }}" "{{ qtile_config_dir }}"
+  register: qtile_removed_api_hits
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Fail when the qtile config calls the removed cmd_ command API
+  ansible.builtin.assert:
+    that:
+      - qtile_removed_api_hits.rc != 0
+    fail_msg: >-
+      {{ qtile_config_dir }} still calls the libqtile "cmd_" command API, which
+      libqtile removed in 0.22.1. Such calls raise AttributeError on every
+      click, so the bar widgets look dead. Fix the source in
+      home/private_dot_config/qtile/cozytile.py.tmpl (qtile.cmd_spawn ->
+      qtile.spawn) and run `chezmoi apply`. Hits:
+      {{ qtile_removed_api_hits.stdout_lines }}
+  tags:
+    - config
+    - qtile
+
+- name: Validate the deployed qtile config
+  become: true
+  become_user: "{{ qtile_user }}"
+  tags:
+    - config
+    - qtile
+  ansible.builtin.command:
+    cmd: "{{ qtile_binary }} check"
+  register: qtile_config_check
+  changed_when: false
+  check_mode: false
+  environment:
+    DISPLAY: "{{ qtile_display }}"
+    XAUTHORITY: "{{ qtile_xauth }}"
