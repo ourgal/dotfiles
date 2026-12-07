@@ -272,7 +272,9 @@ height = "80%"
 # herdr shows the last line of its output, e.g. "⚡46%".
 tab_bar_right = [
   { type = "datetime", format = "%m-%d %H:%M" },
+  {{- if eq .chezmoi.hostname "surface" }}
   { type = "command", command = "~/.config/herdr/battery-status.sh", interval_seconds = 15, timeout_seconds = 2 },
+  {{- end }}
 ]
 # tab_bar_right_separator = " "
 
