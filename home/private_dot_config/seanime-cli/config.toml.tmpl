@@ -1,0 +1,6 @@
+# Managed by chezmoi. [settings] is seanime-cli's source of truth and is
+# applied to the Seanime server on every run. Non-secret settings only;
+# the Nakama passwords intentionally stay on the server.
+base = "http://localhost:43211"
+
+{{ includeTemplate "seanime_settings" . }}

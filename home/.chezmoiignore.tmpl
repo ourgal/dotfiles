@@ -283,6 +283,13 @@ Videos/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ seanime-cli
+{{ if or (eq .chezmoi.os "linux") (eq .chezmoi.os "android") (eq .chezmoi.os "darwin") -}}
+!.config/seanime-cli/
+.config/seanime-cli/*
+!.config/seanime-cli/config.toml
+{{ end -}}
+# ]]]
 # [[[ gnupg
 {{ if lookPath "gpg" -}}
 {{ if eq .chezmoi.os "windows" -}}
