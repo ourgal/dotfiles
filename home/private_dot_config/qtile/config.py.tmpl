@@ -1,4 +1,9 @@
 {{ if .my.modules.qtile.cozytile -}}
+import importlib
+
+import cozytile
+
+importlib.reload(cozytile)
 from cozytile import *
 {{ else -}}
 import os

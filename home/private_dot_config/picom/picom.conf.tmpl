@@ -21,14 +21,6 @@ shadow-opacity = 0.5;
 shadow-color = "#1F1D2E";
 
 #################################
-#           Fading              #
-#################################
-fading = true;
-fade-in-step = 0.03;
-fade-out-step = 0.03;
-fade-delta = 5;
-
-#################################
 #         Corner Radius         #
 #################################
 corner-radius = 10;
@@ -77,30 +69,6 @@ rules: (
     shadow = false;
     fade = false;
     blur-background = false;
-  },
-
-  # --- ANIMATIONS ---
-  {
-    match = "window_type = 'normal'";
-    animations = (
-      {
-        triggers = ["open", "show"];
-        preset = "appear";
-        duration = 0.25;
-        scale = 0.9;
-      },
-      {
-        triggers = ["close", "hide"];
-        preset = "disappear";
-        duration = 0.2;
-        scale = 0.9;
-      },
-      {
-        triggers = ["geometry"];
-        preset = "geometry-change";
-        duration = 0.25;
-      }
-    );
   }
 );
 {{ else -}}
