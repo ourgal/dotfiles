@@ -1,0 +1,16 @@
+---
+nerd_fonts_enabled: true
+
+# Both archives come from one release tag so bumping nerd_fonts_version updates
+# the symbols-only and IosevkaTerm sets together. The old chezmoi scripts used
+# v3.5.0 for the symbols and v3.5.1 for IosevkaTerm.
+nerd_fonts_version: "3.5.1"
+
+# Install system-wide so every user and service can resolve the fonts.
+nerd_fonts_dir: /usr/share/fonts/nerd-fonts
+nerd_fonts_version_file: /usr/local/share/nerd-fonts/version
+
+nerd_fonts_base_url: "https://v6.gh-proxy.org/https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ nerd_fonts_version }}"  # noqa: yaml[line-length]
+nerd_fonts_archives:
+  - NerdFontsSymbolsOnly.tar.xz
+  - IosevkaTerm.tar.xz

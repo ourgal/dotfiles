@@ -1,0 +1,5 @@
+---
+- name: Update Nerd Fonts font cache
+  ansible.builtin.command: fc-cache -f {{ nerd_fonts_dir }}
+  become: true
+  changed_when: false

@@ -1,0 +1,63 @@
+---
+# Track the installed release with a marker file so bumping nerd_fonts_version
+# re-downloads the archives even though the ttf filenames stay the same.
+- name: Check the installed Nerd Fonts version
+  ansible.builtin.slurp:
+    src: "{{ nerd_fonts_version_file }}"
+  register: nerd_fonts_installed_version
+  changed_when: false
+  failed_when: false
+  tags:
+    - pkg
+    - nerd-fonts
+
+- name: Install Nerd Fonts to the system
+  when: >-
+    nerd_fonts_installed_version.failed or
+    (nerd_fonts_installed_version.content | default('') | b64decode | trim) != nerd_fonts_version
+  become: true
+  tags:
+    - pkg
+    - nerd-fonts
+  block:
+    - name: Create the Nerd Fonts directory
+      ansible.builtin.file:
+        path: "{{ nerd_fonts_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Download Nerd Fonts archives
+      ansible.builtin.get_url:
+        url: "{{ nerd_fonts_base_url }}/{{ item }}"
+        dest: "/var/tmp/{{ item }}"
+        mode: '0644'
+      loop: "{{ nerd_fonts_archives }}"
+      retries: 3
+      delay: 5
+
+    - name: Extract Nerd Fonts into the system font directory
+      ansible.builtin.unarchive:
+        src: "/var/tmp/{{ item }}"
+        dest: "{{ nerd_fonts_dir }}"
+        remote_src: true
+        include:
+          - '*.ttf'
+        mode: '0644'
+      loop: "{{ nerd_fonts_archives }}"
+
+    - name: Create the Nerd Fonts data directory
+      ansible.builtin.file:
+        path: "{{ nerd_fonts_version_file | dirname }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Record the installed Nerd Fonts version
+      ansible.builtin.copy:
+        content: "{{ nerd_fonts_version }}\n"
+        dest: "{{ nerd_fonts_version_file }}"
+        mode: '0644'
+      notify: Update Nerd Fonts font cache

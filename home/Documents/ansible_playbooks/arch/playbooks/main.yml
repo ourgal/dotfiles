@@ -145,3 +145,5 @@
       when: pipx_enabled | default(true) | bool
     - role: maple_fonts
       when: maple_fonts_enabled | default(true) | bool
+    - role: nerd_fonts
+      when: nerd_fonts_enabled | default(true) | bool
