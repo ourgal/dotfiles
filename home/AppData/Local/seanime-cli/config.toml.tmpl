@@ -1,0 +1,125 @@
+# Managed by chezmoi. [settings] is seanime-cli's source of truth and is
+# applied to the Seanime server on every run. Non-secret settings only;
+# the Nakama passwords intentionally stay on the server.
+base = "http://localhost:43211"
+
+[settings.library]
+libraryPath = "{{ joinPath .chezmoi.homeDir "Videos" "Seanime" | replace "\\" "/" }}"
+autoUpdateProgress = true
+disableUpdateCheck = false
+torrentProvider = "animetosho-new"
+autoSelectTorrentProvider = ""
+autoScan = true
+enableOnlinestream = false
+includeOnlineStreamingInLibrary = false
+disableAnimeCardTrailers = false
+enableManga = true
+dohProvider = ""
+openTorrentClientOnStart = false
+openWebURLOnStart = false
+refreshLibraryOnStart = false
+autoPlayNextEpisode = true
+enableWatchContinuity = true
+libraryPaths = []
+autoSyncOfflineLocalData = false
+scannerMatchingThreshold = 0
+scannerMatchingAlgorithm = ""
+autoSyncToLocalAccount = false
+autoSaveCurrentMediaOffline = false
+useFallbackMetadataProvider = false
+scannerUseLegacyMatching = false
+scannerConfig = ""
+updateChannel = "github"
+enableExtensionSecureMode = false
+defaultPlaybackSource = ""
+showTorrentAvailability = false
+
+[settings.mediaPlayer]
+defaultPlayer = "mpv"
+host = "127.0.0.1"
+vlcUsername = ""
+vlcPassword = ""
+vlcPort = 8080
+vlcPath = "{{ joinPath .chezmoi.homeDir "scoop" "apps" "vlc" "current" "vlc.exe" | replace "\\" "/" }}"
+mpcPort = 13579
+mpcPath = "C:/Program Files/MPC-HC/mpc-hc64.exe"
+mpvSocket = ""
+mpvPath = "{{ joinPath .chezmoi.homeDir "scoop" "apps" "mpv" "current" "mpv.exe" | replace "\\" "/" }}"
+mpvArgs = ""
+iinaSocket = "/tmp/iina_socket"
+iinaPath = ""
+iinaArgs = ""
+vcTranslate = false
+vcTranslateTargetLanguage = ""
+vcTranslateProvider = ""
+vcTranslateApiKey = ""
+vcTranslateBaseUrl = ""
+vcTranslateModel = ""
+mpvPrismLogging = false
+mpvPrismEnabled = false
+screenshotDir = ""
+
+[settings.torrent]
+defaultTorrentClient = "qbittorrent"
+qbittorrentPath = "{{ joinPath .chezmoi.homeDir "scoop" "apps" "qbittorrent" "current" "qbittorrent.exe" | replace "\\" "/" }}"
+qbittorrentHost = "127.0.0.1"
+qbittorrentPort = 8081
+qbittorrentUsername = ""
+qbittorrentPassword = ""
+qbittorrentTags = ""
+qbittorrentCategory = ""
+transmissionPath = "{{ joinPath .chezmoi.homeDir "scoop" "apps" "transmission" "current" "transmission-qt.exe" | replace "\\" "/" }}"
+transmissionHost = "127.0.0.1"
+transmissionPort = 9091
+transmissionUsername = ""
+transmissionPassword = ""
+seanimePort = 50007
+seanimeMaxConnections = 50
+seanimeDownloadLimit = 0
+seanimeUploadLimit = 0
+seanimeMaxActiveDownloads = 3
+showActiveTorrentCount = false
+hideTorrentList = false
+
+[settings.manga]
+defaultMangaProvider = ""
+mangaAutoUpdateProgress = false
+mangaLocalSourceDirectory = ""
+
+[settings.anilist]
+hideAudienceScore = false
+enableAdultContent = true
+blurAdultContent = false
+disableCacheLayer = false
+
+[settings.autoDownloader]
+provider = ""
+interval = 20
+enabled = false
+downloadAutomatically = true
+enableEnhancedQueries = true
+enableSeasonCheck = false
+useDebrid = false
+
+[settings.discord]
+enableRichPresence = false
+enableAnimeRichPresence = true
+enableMangaRichPresence = true
+richPresenceHideSeanimeRepositoryButton = false
+richPresenceShowAniListMediaButton = false
+richPresenceShowAniListProfileButton = false
+richPresenceUseMediaTitleStatus = false
+
+[settings.notifications]
+disableNotifications = false
+disableAutoDownloaderNotifications = false
+disableAutoScannerNotifications = false
+
+[settings.nakama]
+enabled = true
+username = "nuc"
+isHost = true
+remoteServerURL = "http://192.168.0.108:43211"
+includeNakamaAnimeLibrary = true
+hostShareLocalAnimeLibrary = true
+hostEnablePortForwarding = false

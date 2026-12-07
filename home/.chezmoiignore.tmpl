@@ -109,6 +109,12 @@ AppData/Local/hermes/*
 !AppData/Local/hermes/shell-hooks-allowlist.json
 {{ end -}}
 
+{{ if eq .chezmoi.os "windows" -}}
+!AppData/Local/seanime-cli/
+AppData/Local/seanime-cli/*
+!AppData/Local/seanime-cli/config.toml
+{{ end -}}
+
 !.config/
 .config/*
 !.config/tuios/
