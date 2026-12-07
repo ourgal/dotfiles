@@ -268,7 +268,12 @@ height = "80%"
 # Ordered status entries at the right edge of the desktop tab bar.
 # Supported types: zoom, hostname, datetime, text, and command.
 # Hostname, datetime, and command entries resolve on the Herdr server.
-tab_bar_right = [{ type = "datetime", format = "%m-%d %H:%M" }]
+# The battery entry runs ~/.config/herdr/battery-status.sh (Linux sysfs);
+# herdr shows the last line of its output, e.g. "⚡46%".
+tab_bar_right = [
+  { type = "datetime", format = "%m-%d %H:%M" },
+  { type = "command", command = "~/.config/herdr/battery-status.sh", interval_seconds = 15, timeout_seconds = 2 },
+]
 # tab_bar_right_separator = " "
 
 # Title Herdr writes to the terminal it runs in, which is what window managers
