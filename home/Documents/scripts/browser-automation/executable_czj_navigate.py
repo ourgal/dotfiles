@@ -242,6 +242,7 @@ SEARCH_API = (
     "https://dwzhcz.czj.ningbo.gov.cn/df/nt/electronizationPayNotice/"
     "doSearchRedETCBill.do"
 )
+DETAIL_API = "https://dwzhcz.czj.ningbo.gov.cn/df/nt/collect/doSearchDetail.do"
 
 
 def _fetch_year(ctx, year):
@@ -263,6 +264,19 @@ def _fetch_year(ctx, year):
     return result.get("data") or []
 
 
+def _fetch_amount(ctx, year, chr_id):
+    """Sum the charge-item amounts from the bill's detail endpoint."""
+    resp = ctx.request.get(
+        DETAIL_API,
+        params={"svFiscalYear": year, "chr_id": chr_id},
+        timeout=30000,
+    )
+    result = resp.json().get("result")
+    if not isinstance(result, list):
+        raise RuntimeError(f"detail for {chr_id}: {result}")
+    return sum(float(item.get("chargemoney") or 0) for item in result)
+
+
 def search_name(ctx, name) -> bool:
     """Find a payer name across business years using the portal's JSON API.
 
@@ -278,6 +292,7 @@ def search_name(ctx, name) -> bool:
         if matches:
             for row in matches:
                 summary = {key: row.get(key) for key in ("payer", "paydate", "payersfzno")}
+                summary["amount"] = f"{_fetch_amount(ctx, year, row['chr_id']):.2f}"
                 report("found", json.dumps(summary, ensure_ascii=False))
             return True
     report("not found", f"{name} in years {current_year}-{current_year - 5}")
