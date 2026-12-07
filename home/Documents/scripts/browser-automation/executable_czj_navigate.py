@@ -192,18 +192,43 @@ def start_add_and_set_personal(frame, args):
         report("备注", args.remark)
 
 
+def _checked(value) -> bool:
+    """SpreadJS checkbox cells read back as True, 'true', 1 or '1'."""
+    return str(value).strip().lower() in ("true", "1")
+
+
 def fill_charge_items(frame, values):
-    """Set the first charge-item row in the SpreadJS grid via its sheet API."""
+    """Set the first charge-item row in the SpreadJS grid via its sheet API.
+
+    The 新增 form renders its SpreadJS grid asynchronously and re-renders after
+    缴款人类型 is changed, so the grid can still be loading — or reload — while
+    we write. Poll until the grid is usable and the checkbox actually took,
+    instead of writing once into a half-loaded form where the value is dropped.
+    """
     if not values:
         return
-    result = frame.evaluate(GRID_JS, values)
+
+    deadline = time.monotonic() + 10
+    result = None
+    while time.monotonic() < deadline:
+        try:
+            result = frame.evaluate(GRID_JS, values)
+        except PlaywrightError:
+            result = None  # execution context destroyed by a late re-render; retry
+        if result is not None and ("0,0" not in values or _checked(result["checked"])):
+            break
+        frame.wait_for_timeout(200)
+
     if result is None:
-        raise RuntimeError("charge-item grid not found")
+        raise RuntimeError("charge-item grid did not load in time")
+
     report(
         "charge item",
         f"checked={result['checked']} item={result['item']} unit={result['unit']} "
         f"quantity={result['quantity']} standard={result['standard']} amount={result['amount']}",
     )
+    if "0,0" in values and not _checked(result["checked"]):
+        raise RuntimeError("charge-item checkbox did not stay checked after the form loaded")
 
 
 def main() -> int:
