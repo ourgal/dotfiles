@@ -53,6 +53,13 @@ scroff() {
   powershell.exe -NoProfile -Command "(Add-Type '[DllImport(\"user32.dll\")]public static extern int PostMessage(int h,int m,int w,int l);' -Name a -Pas)::PostMessage(-1,0x0112,0xF170,2)"
 }
 
+# KeePassXC is a GUI app: background it and detach so the prompt returns.
+# niubash mangles backgrounded pipelines, so run them in a nested niu.
+unlock-keepassxc() {
+  niu --norc -c 'gopass show -o keepassxc/main | keepassxc --pw-stdin "$HOME/syncthing/keepassxc/main.kdbx"' >/dev/null 2>&1 &
+  disown
+}
+
 # fzf bash integration: Ctrl+R history search, Ctrl+T files, Alt+C cd.
 {{ if lookPath "fzf" -}}
 # Skip fzf's Alt+C macro: niubash drops it for a non-active keymap and warns.
