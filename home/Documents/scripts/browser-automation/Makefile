@@ -6,6 +6,7 @@
 #   make launch-chromium              launch Chromium with remote debugging
 #   make run-chromium ARGS="--list"   attach to a running Chromium over CDP
 #   make run-czj ARGS="--cdp ..."     navigate the Ningbo finance portal to 电子缴款书（直接解缴）
+#   make run-czj ARGS="--search-name NAME"  find a payer name in the 已开票 list
 #
 # Chromium is NOT downloaded here: this tool attaches to an already-running
 # browser. All generated files live outside the chezmoi source tree: VENV, TMPDIR.
@@ -39,6 +40,7 @@ help:
 	@echo "  make launch-chromium         launch Chromium with remote debugging"
 	@echo "  make run-chromium ARGS='...' attach to a running Chromium over CDP"
 	@echo "  make run-czj ARGS='...'     navigate and fill the 电子缴款书 form"
+	@echo "  make run-czj ARGS='--search-name NAME'  search the 已开票 list by payer name"
 	@echo ""
 	@echo "VENV      = $(VENV)"
 	@echo "CHROMIUM  = $(CHROMIUM)"
