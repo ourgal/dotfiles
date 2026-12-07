@@ -33,6 +33,18 @@ terminal_spawn_cmd = "{{ .my.modules.qtile.terminal }}"
 # █▄▀ █▀▀ █▄█ █▄▄ █ █▄░█ █▀▄ █▀
 # █░█ ██▄ ░█░ █▄█ █ █░▀█y █▄▀ ▄█
 
+# Pin the bar visible with mod+b until it is pressed again. The autohide poll
+# skips hiding while pinned.
+_bar_pinned = False
+
+
+def _toggle_bar():
+    global _bar_pinned
+    _bar_pinned = not _bar_pinned
+    top = qtile.current_screen.top
+    if isinstance(top, bar.Bar):
+        top.show(_bar_pinned)
+
 
 keys = [
     #  D E F A U L T
@@ -41,6 +53,7 @@ keys = [
     Key([mod], "j", lazy.layout.down(), desc="Move focus down"),
     Key([mod], "k", lazy.layout.up(), desc="Move focus up"),
     Key([mod], "space", lazy.layout.next(), desc="Move window focus to other window"),
+    Key([mod], "b", lazy.function(_toggle_bar), desc="Toggle bar visibility"),
     Key(
         [mod, "control"],
         "h",
@@ -390,6 +403,44 @@ screens = [
         ),
     ),
 ]
+
+
+# Auto-hide the top bar: it reappears when the pointer comes within a few
+# pixels of the top edge and hides once the pointer moves away. libqtile has
+# no mouse-motion hook, so poll the pointer on a short timer instead. Set
+# BAR_AUTOHIDE to False to keep the bar always visible.
+BAR_AUTOHIDE = True
+BAR_AUTOHIDE_EDGE = 8  # px below the top edge that reveals the bar
+BAR_AUTOHIDE_POLL = 0.2  # seconds between pointer checks
+
+
+def _bar_autohide_screen(x, y):
+    for screen in qtile.screens:
+        if (
+            screen.x <= x < screen.x + screen.width
+            and screen.y <= y < screen.y + screen.height
+        ):
+            return screen
+    return qtile.current_screen
+
+
+def _bar_autohide_tick():
+    if not BAR_AUTOHIDE:
+        return
+    x, y = qtile.core.get_mouse_position()
+    screen = qtile.current_screen if _bar_pinned else _bar_autohide_screen(x, y)
+    top = screen.top
+    if isinstance(top, bar.Bar):
+        if _bar_pinned or y <= top.y + top.height + BAR_AUTOHIDE_EDGE:
+            top.show(True)
+        else:
+            top.show(False)
+    qtile.call_later(BAR_AUTOHIDE_POLL, _bar_autohide_tick)
+
+
+@hook.subscribe.startup_once
+def _start_bar_autohide():
+    qtile.call_later(0.5, _bar_autohide_tick)
 
 
 # Drag floating layouts.
