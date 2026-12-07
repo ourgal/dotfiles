@@ -133,9 +133,9 @@ disableAutoScannerNotifications = false
 
 [settings.nakama]
 enabled = true
-username = "nuc"
-isHost = true
-remoteServerURL = "http://192.168.0.108:43211"
+username = "{{ .chezmoi.hostname }}"
+{{ if eq .chezmoi.hostname "nuc" }}isHost = true{{ else }}isHost = false{{ end }}
+remoteServerURL = "http://192.168.123.123:43211"
 includeNakamaAnimeLibrary = true
 hostShareLocalAnimeLibrary = true
 hostEnablePortForwarding = false
