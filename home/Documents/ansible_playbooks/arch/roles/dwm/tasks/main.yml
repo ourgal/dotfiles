@@ -1,0 +1,124 @@
+---
+- name: Install dwm X11 runtime dependencies
+  become: true
+  tags:
+    - pkg
+    - dwm
+  community.general.pacman:
+    name: "{{ dwm_runtime_packages }}"
+    state: present
+
+- name: Install dwm build dependencies
+  become: true
+  tags:
+    - pkg
+    - dwm
+  community.general.pacman:
+    name: "{{ dwm_build_packages }}"
+    state: present
+
+# Suckless does not publish binaries; pin the upstream git tag so a rebuild is
+# an explicit change to dwm_source_version rather than silent checkout drift.
+- name: Clone the suckless dwm source
+  become: true
+  tags:
+    - pkg
+    - dwm
+  ansible.builtin.git:
+    repo: "{{ dwm_source_repo }}"
+    dest: "{{ dwm_source_dir }}"
+    version: "{{ dwm_source_version }}"
+  retries: 3
+  delay: 5
+  register: dwm_source
+
+# config.h is untracked upstream (only config.def.h ships), so writing it into
+# the checkout is safe across git pulls. Its mtime drives dwm's own
+# `${OBJ}: config.h config.mk` Make rule, so a change recompiles the binary.
+- name: Install the dwm config.h
+  become: true
+  tags:
+    - config
+    - dwm
+  ansible.builtin.template:
+    src: config.h.j2
+    dest: "{{ dwm_source_dir }}/config.h"
+    owner: root
+    group: root
+    mode: "0644"
+  register: dwm_config
+
+- name: Check the dwm build state
+  become: true
+  tags:
+    - pkg
+    - dwm
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ dwm_source_dir }}/dwm"
+    - "{{ dwm_binary }}"
+  register: dwm_build_state
+
+- name: Build and install dwm
+  when: >-
+    dwm_source.changed
+    or dwm_config.changed
+    or not dwm_build_state.results[0].stat.exists
+    or not dwm_build_state.results[1].stat.exists
+  become: true
+  tags:
+    - pkg
+    - dwm
+  block:
+    - name: Clean the previous dwm build
+      # dwm's clean target removes objects and the binary but not config.h.
+      ansible.builtin.command:
+        cmd: make clean
+        chdir: "{{ dwm_source_dir }}"
+      changed_when: true
+
+    - name: Compile dwm
+      ansible.builtin.command:
+        cmd: make
+        chdir: "{{ dwm_source_dir }}"
+      changed_when: true
+
+    - name: Install dwm
+      ansible.builtin.command:
+        cmd: make install
+        chdir: "{{ dwm_source_dir }}"
+      changed_when: true
+
+- name: Require the installed dwm binary
+  become: true
+  tags:
+    - pkg
+    - dwm
+  ansible.builtin.stat:
+    path: "{{ dwm_binary }}"
+  register: dwm_installed
+
+- name: Fail when dwm was not installed
+  ansible.builtin.assert:
+    that: dwm_installed.stat.exists
+    fail_msg: >-
+      {{ dwm_binary }} is missing after `make install`; check the dwm build
+      output and that config.mk still installs under /usr/local.
+  tags:
+    - pkg
+    - dwm
+
+# ly offers every desktop file under /usr/share/xsessions in its session menu,
+# so this is all that is needed for dwm to be selectable at login.
+- name: Install the dwm X session entry for ly
+  become: true
+  tags:
+    - config
+    - dwm
+  ansible.builtin.template:
+    src: dwm.desktop.j2
+    dest: "{{ dwm_session_dir }}/{{ dwm_session_name }}.desktop"
+    owner: root
+    group: root
+    mode: "0644"

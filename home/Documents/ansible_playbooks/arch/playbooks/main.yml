@@ -127,6 +127,10 @@
     # widgets silently dead again.
     - role: qtile
       when: qtile_enabled | default(true) | bool
+    # Suckless dwm is built from a pinned git tag and exposed to ly as an X
+    # session; it is an additional session choice, not a systemd unit.
+    - role: dwm
+      when: dwm_enabled | default(true) | bool
     - role: fingerprint
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent

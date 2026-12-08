@@ -1,0 +1,22 @@
+---
+dwm_enabled: true
+# Upstream suckless dwm. Pinned to a release tag so config.h is rebuilt
+# explicitly on upgrade instead of drifting with a rolling checkout.
+dwm_source_repo: https://git.suckless.org/dwm
+dwm_source_version: 6.8
+dwm_source_dir: /opt/dwm
+# Vanilla dwm's config.mk installs to /usr/local by default.
+dwm_binary: /usr/local/bin/dwm
+# ly reads /usr/share/xsessions/*.desktop for its session menu.
+dwm_session_dir: /usr/share/xsessions
+dwm_session_name: dwm
+dwm_session_exec: "{{ dwm_binary }}"
+# Xft headers come from libxft (which pulls in freetype2); Xinerama is needed
+# for multi-monitor support. base-devel supplies make/gcc for the build.
+dwm_runtime_packages:
+  - libx11
+  - libxft
+  - libxinerama
+dwm_build_packages:
+  - base-devel
+  - git
