@@ -6,6 +6,18 @@ if [[ -n ${HERDR_ENV:-} ]] && command -v herdr >/dev/null 2>&1; then
     _herdr_notify_start=-1
     _herdr_notify_at_prompt=1
 
+{{ if eq .chezmoi.os "windows" }}
+    # herdr 0.9.5 cannot play sounds or show system toasts on Windows; reuse
+    # the native notifier the agent hooks already use.
+    _herdr_notify_send() {
+      notify-agent-done "$1" "$2" >/dev/null 2>&1
+    }
+{{ else }}
+    _herdr_notify_send() {
+      herdr notification show "$1" --body "$2" --sound "$3" >/dev/null 2>&1
+    }
+{{ end }}
+
     _herdr_notify_debug() {
       if (( _herdr_notify_at_prompt )); then
         _herdr_notify_start=$SECONDS
@@ -30,11 +42,9 @@ if [[ -n ${HERDR_ENV:-} ]] && command -v herdr >/dev/null 2>&1; then
           cmd=${cmd##*/}
           if [[ -n $cmd ]] && ! _herdr_notify_skip "$cmd"; then
             if (( status == 0 )); then
-              herdr notification show "Command finished" \
-                --body "${elapsed}s (exit 0)" --sound done >/dev/null 2>&1
+              _herdr_notify_send "Command finished" "${elapsed}s (exit 0)" done
             else
-              herdr notification show "Command failed" \
-                --body "${elapsed}s (exit $status)" --sound request >/dev/null 2>&1
+              _herdr_notify_send "Command failed" "${elapsed}s (exit $status)" request
             fi
           fi
         fi
