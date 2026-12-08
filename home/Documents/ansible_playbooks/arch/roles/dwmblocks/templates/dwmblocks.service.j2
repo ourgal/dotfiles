@@ -1,0 +1,14 @@
+[Unit]
+Description=dwmblocks status bar for dwm
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=DISPLAY={{ dwmblocks_display }}
+Environment=XAUTHORITY={{ dwmblocks_xauth }}
+ExecStart={{ dwmblocks_binary }}
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

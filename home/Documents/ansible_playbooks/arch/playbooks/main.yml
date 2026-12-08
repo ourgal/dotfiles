@@ -20,6 +20,7 @@
     # bluetooth, ...) are system services it only switches on, not its daemon.
     arch_off_user_units:
       - { gate: cozytile_session_enabled, default: true, units: [cozytile-session.service] }
+      - { gate: dwmblocks_enabled, default: true, units: [dwmblocks.service] }
       - { gate: dunst_enabled, default: true, units: [dunst.service] }
       - { gate: fcitx5_enabled, default: true, units: [fcitx5.service] }
       - { gate: herdr_enabled, default: true, units: [herdr-server.service] }
@@ -131,6 +132,10 @@
     # exposed to ly as an X session; it is an additional session, not a unit.
     - role: dwm
       when: dwm_enabled | default(true) | bool
+    # Clickable bar for dwm; its user unit is started at login and listed in
+    # arch_off_user_units so disabling the role also stops the unit.
+    - role: dwmblocks
+      when: dwmblocks_enabled | default(true) | bool
     - role: fingerprint
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent

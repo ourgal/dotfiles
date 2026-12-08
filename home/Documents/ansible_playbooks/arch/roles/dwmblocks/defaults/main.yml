@@ -1,0 +1,21 @@
+---
+dwmblocks_enabled: true
+# No dwmblocks package exists in the official repos or the AUR (only unrelated
+# forks), so build Luke Smith's status bar from source. Pinned to a commit.
+dwmblocks_source_repo: https://github.com/LukeSmithxyz/dwmblocks.git
+dwmblocks_source_version: 1c9744ac7ded4fff8171169bc0b9736f3acd4cfe
+dwmblocks_source_dir: /opt/dwmblocks
+# Its Makefile installs to /usr/local/bin by default.
+dwmblocks_binary: /usr/local/bin/dwmblocks
+dwmblocks_user: "{{ ansible_facts.user_id }}"
+dwmblocks_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+dwmblocks_unit: dwmblocks
+dwmblocks_display: ":0"
+# ly drops the Xauthority cookie here; the other user units use the same path.
+dwmblocks_xauth: "/run/user/%U/lyxauth"
+# dwmblocks links only against X11; the Makefile uses the system cc.
+dwmblocks_runtime_packages:
+  - libx11
+dwmblocks_build_packages:
+  - base-devel
+  - git

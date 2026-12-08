@@ -1,0 +1,148 @@
+---
+- name: Install dwmblocks runtime dependencies
+  become: true
+  tags:
+    - pkg
+    - dwmblocks
+  community.general.pacman:
+    name: "{{ dwmblocks_runtime_packages }}"
+    state: present
+
+- name: Install dwmblocks build dependencies
+  become: true
+  tags:
+    - pkg
+    - dwmblocks
+  community.general.pacman:
+    name: "{{ dwmblocks_build_packages }}"
+    state: present
+
+- name: Clone the dwmblocks source
+  become: true
+  tags:
+    - pkg
+    - dwmblocks
+  ansible.builtin.git:
+    repo: "{{ dwmblocks_source_repo }}"
+    dest: "{{ dwmblocks_source_dir }}"
+    version: "{{ dwmblocks_source_version }}"
+    # config.h is tracked upstream; the managed template replaces it.
+    force: true
+  retries: 3
+  delay: 5
+  register: dwmblocks_source
+
+- name: Install the dwmblocks config.h
+  become: true
+  tags:
+    - config
+    - dwmblocks
+  ansible.builtin.template:
+    src: config.h.j2
+    dest: "{{ dwmblocks_source_dir }}/config.h"
+    owner: root
+    group: root
+    mode: "0644"
+  register: dwmblocks_config
+
+- name: Check the dwmblocks build state
+  become: true
+  tags:
+    - pkg
+    - dwmblocks
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ dwmblocks_source_dir }}/dwmblocks"
+    - "{{ dwmblocks_binary }}"
+  register: dwmblocks_build_state
+
+- name: Build and install dwmblocks
+  when: >-
+    dwmblocks_source.changed
+    or dwmblocks_config.changed
+    or not dwmblocks_build_state.results[0].stat.exists
+    or not dwmblocks_build_state.results[1].stat.exists
+  become: true
+  tags:
+    - pkg
+    - dwmblocks
+  block:
+    - name: Clean the previous dwmblocks build
+      ansible.builtin.command:
+        cmd: make clean
+        chdir: "{{ dwmblocks_source_dir }}"
+      changed_when: true
+
+    - name: Compile dwmblocks
+      ansible.builtin.command:
+        cmd: make
+        chdir: "{{ dwmblocks_source_dir }}"
+      changed_when: true
+
+    - name: Install dwmblocks
+      ansible.builtin.command:
+        cmd: make install
+        chdir: "{{ dwmblocks_source_dir }}"
+      changed_when: true
+
+- name: Require the installed dwmblocks binary
+  become: true
+  tags:
+    - pkg
+    - dwmblocks
+  ansible.builtin.stat:
+    path: "{{ dwmblocks_binary }}"
+  register: dwmblocks_installed
+
+- name: Fail when dwmblocks was not installed
+  ansible.builtin.assert:
+    that: dwmblocks_installed.stat.exists
+    fail_msg: >-
+      {{ dwmblocks_binary }} is missing after `make install`; check the build
+      output and the Makefile's PREFIX.
+  tags:
+    - pkg
+    - dwmblocks
+
+- name: Create the dwmblocks user unit directory
+  become: true
+  become_user: "{{ dwmblocks_user }}"
+  tags:
+    - config
+    - dwmblocks
+  ansible.builtin.file:
+    path: "{{ dwmblocks_unit_dir }}"
+    state: directory
+    owner: "{{ dwmblocks_user }}"
+    group: "{{ dwmblocks_user }}"
+    mode: "0755"
+
+- name: Install the dwmblocks user unit
+  become: true
+  become_user: "{{ dwmblocks_user }}"
+  tags:
+    - config
+    - dwmblocks
+  ansible.builtin.template:
+    src: dwmblocks.service.j2
+    dest: "{{ dwmblocks_unit_dir }}/{{ dwmblocks_unit }}.service"
+    owner: "{{ dwmblocks_user }}"
+    group: "{{ dwmblocks_user }}"
+    mode: "0644"
+
+- name: Enable and start dwmblocks
+  become: true
+  become_user: "{{ dwmblocks_user }}"
+  tags:
+    - service
+    - dwmblocks
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ dwmblocks_unit }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"

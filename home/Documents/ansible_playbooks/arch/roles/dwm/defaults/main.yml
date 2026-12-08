@@ -6,11 +6,12 @@ dwm_enabled: true
 # explicit rather than a silent rolling checkout.
 dwm_source_repo: https://github.com/LukeSmithxyz/dwm.git
 dwm_source_version: ee3354d54a51a14449a9ba93fe978c8a3a66db45
-# Local adaptations use kitty, firefox and rofi (all installed); kitty's
-# "--name=" and "--" replace st's "-n"/"-e" flags. Remaining upstream binds
-# still assume dwmblocks, dmenuunicode, sysact, dmenurecord, passmenu, nmtui,
-# neomutt, newsboat, abook, profanity, ncmpcpp, mpc, bc and Xresources colours.
-# Missing tools do not break the build, only those binds.
+# config.h is verbatim upstream, so its keybindings match the origin repo.
+# The tools those binds spawn are installed here: st, dmenu, neomutt, newsboat,
+# abook, profanity, ncmpcpp, mpc, bc, dwmblocks and pywal. librewolf is not
+# installed, so the browser binds (BROWSER constant) still have no target.
+# dmenuunicode, sysact, dmenurecord and passmenu are personal scripts, not
+# packages, so those binds remain inert.
 dwm_source_dir: /opt/dwm
 # This fork's config.mk also installs to /usr/local by default.
 dwm_binary: /usr/local/bin/dwm
