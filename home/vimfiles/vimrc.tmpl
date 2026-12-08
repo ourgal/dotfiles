@@ -393,6 +393,13 @@ let g:workspace_undodir = expand('~') . '/.local/share/vim/undo/'
 "}}}
 "{{{ which key config
 nnoremap <silent> <leader> <cmd>WhichKey '<Space>'<CR>
+
+" window navigation
+nnoremap <silent> <leader>wh <C-W>h
+nnoremap <silent> <leader>wj <C-W>j
+nnoremap <silent> <leader>wk <C-W>k
+nnoremap <silent> <leader>wl <C-W>l
+
 let g:which_key_map = {}
 let g:which_key_map['f'] = {
       \ 'name': 'files',
