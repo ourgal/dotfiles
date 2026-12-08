@@ -1,22 +1,31 @@
 ---
 dwm_enabled: true
-# Upstream suckless dwm. Pinned to a release tag so config.h is rebuilt
-# explicitly on upgrade instead of drifting with a rolling checkout.
-dwm_source_repo: https://git.suckless.org/dwm
-dwm_source_version: 6.8
+# Luke Smith's popular dwm build (gaps, extra layouts, scratchpad, xresources
+# colours, clickable dwmblocks status bar). The copied config.h targets this
+# fork, so the build source has to match it. Pinned to a commit so upgrades are
+# explicit rather than a silent rolling checkout.
+dwm_source_repo: https://github.com/LukeSmithxyz/dwm.git
+dwm_source_version: ee3354d54a51a14449a9ba93fe978c8a3a66db45
+# Local adaptations use kitty, firefox and rofi (all installed); kitty's
+# "--name=" and "--" replace st's "-n"/"-e" flags. Remaining upstream binds
+# still assume dwmblocks, dmenuunicode, sysact, dmenurecord, passmenu, nmtui,
+# neomutt, newsboat, abook, profanity, ncmpcpp, mpc, bc and Xresources colours.
+# Missing tools do not break the build, only those binds.
 dwm_source_dir: /opt/dwm
-# Vanilla dwm's config.mk installs to /usr/local by default.
+# This fork's config.mk also installs to /usr/local by default.
 dwm_binary: /usr/local/bin/dwm
 # ly reads /usr/share/xsessions/*.desktop for its session menu.
 dwm_session_dir: /usr/share/xsessions
 dwm_session_name: dwm
 dwm_session_exec: "{{ dwm_binary }}"
 # Xft headers come from libxft (which pulls in freetype2); Xinerama is needed
-# for multi-monitor support. base-devel supplies make/gcc for the build.
+# for multi-monitor support and libxcb supplies -lxcb/-lxcb-res used by this
+# fork. base-devel supplies make/gcc for the build.
 dwm_runtime_packages:
   - libx11
   - libxft
   - libxinerama
+  - libxcb
 dwm_build_packages:
   - base-devel
   - git

@@ -127,8 +127,8 @@
     # widgets silently dead again.
     - role: qtile
       when: qtile_enabled | default(true) | bool
-    # Suckless dwm is built from a pinned git tag and exposed to ly as an X
-    # session; it is an additional session choice, not a systemd unit.
+    # The copied popular dwm config is built from a pinned fork commit and
+    # exposed to ly as an X session; it is an additional session, not a unit.
     - role: dwm
       when: dwm_enabled | default(true) | bool
     - role: fingerprint

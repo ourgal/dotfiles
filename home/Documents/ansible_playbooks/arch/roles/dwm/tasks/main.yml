@@ -17,9 +17,9 @@
     name: "{{ dwm_build_packages }}"
     state: present
 
-# Suckless does not publish binaries; pin the upstream git tag so a rebuild is
-# an explicit change to dwm_source_version rather than silent checkout drift.
-- name: Clone the suckless dwm source
+# The forked build does not publish binaries; pin the commit so config.h is
+# rebuilt explicitly on upgrade instead of drifting with a rolling checkout.
+- name: Clone the dwm source
   become: true
   tags:
     - pkg
@@ -28,13 +28,16 @@
     repo: "{{ dwm_source_repo }}"
     dest: "{{ dwm_source_dir }}"
     version: "{{ dwm_source_version }}"
+    # The copied config.h replaces a tracked file in this fork. Without force,
+    # a later checkout would refuse to overwrite the local modification.
+    force: true
   retries: 3
   delay: 5
   register: dwm_source
 
-# config.h is untracked upstream (only config.def.h ships), so writing it into
-# the checkout is safe across git pulls. Its mtime drives dwm's own
-# `${OBJ}: config.h config.mk` Make rule, so a change recompiles the binary.
+# The copied config.h replaces a tracked file in this fork, so the git task
+# above force-checks-out the pinned commit. The Makefile's
+# `${OBJ}: config.h config.mk` rule recompiles when this template changes.
 - name: Install the dwm config.h
   become: true
   tags:
