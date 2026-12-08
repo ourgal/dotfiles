@@ -80,10 +80,10 @@
   };
   handy = {
     pname = "handy";
-    version = "0.10.2";
+    version = "0.10.3";
     src = fetchurl {
-      url = "https://github.com/cjpais/Handy/releases/download/v0.10.2/Handy_0.10.2_amd64.deb";
-      sha256 = "sha256-sAaLa4lxp4QqA2LXre/aekkaIIYFBn7jvxcRdYIApbQ=";
+      url = "https://github.com/cjpais/Handy/releases/download/v0.10.3/Handy_0.10.3_amd64.deb";
+      sha256 = "sha256-E+UN46TdQ7kXQmWdMy83l782UWlESCa8fA5/wZLDVQ4=";
     };
   };
   herdr = {
@@ -112,10 +112,10 @@
   };
   lefthook = {
     pname = "lefthook";
-    version = "2.3.1";
+    version = "2.3.2";
     src = fetchurl {
-      url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_x86_64";
-      sha256 = "sha256-HlM1NaXGYkS+NU2FPHvqYeLedBxx9yuSmzsb7d0zUO8=";
+      url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.2/lefthook_2.3.2_Linux_x86_64";
+      sha256 = "sha256-Hj+o6C9wiKOoCBHTLCrqs4Z7AQwPwYTvKc6olzosqrQ=";
     };
   };
   maki = {
@@ -128,10 +128,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.4.8";
+    version = "19.4.9";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.8/omp-linux-x64";
-      sha256 = "sha256-sef27xYP+Nsnleo0CGpPFHkJuqfcV3UoRe3TpSdrhjE=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.9/omp-linux-x64";
+      sha256 = "sha256-x1Yg5HM/tdScstBpDFB1jCWUvOZObDBgS3rcPpy1wVY=";
     };
   };
   pi-coding-agent = {
