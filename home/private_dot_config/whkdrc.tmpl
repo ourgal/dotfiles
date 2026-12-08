@@ -17,22 +17,15 @@
 # Reload GlazeWM configuration
 win + shift + r        : glazewm command wm-reload-config
 win + shift + w        : glazewm command wm-redraw
+win + w                : glazewm command close
 
-# Focus windows
-win + h                : glazewm command focus --direction left
-win + l                : glazewm command focus --direction right
-win + k                : glazewm command focus --direction up
-win + j                : glazewm command focus --direction down
+# Focus windows (omarchy: Super + Arrow)
 win + left             : glazewm command focus --direction left
 win + right            : glazewm command focus --direction right
 win + up               : glazewm command focus --direction up
 win + down             : glazewm command focus --direction down
 
-# Move windows
-win + shift + h        : glazewm command move --direction left
-win + shift + l        : glazewm command move --direction right
-win + shift + k        : glazewm command move --direction up
-win + shift + j        : glazewm command move --direction down
+# Move windows (omarchy: Super + Shift + Arrow)
 win + shift + left     : glazewm command move --direction left
 win + shift + right    : glazewm command move --direction right
 win + shift + up       : glazewm command move --direction up
@@ -49,12 +42,11 @@ win + r                : glazewm command wm-enable-binding-mode --name resize
 win + v                : glazewm command toggle-tiling-direction
 # win + space is intentionally left unbound: Windows needs it to switch input languages.
 # (whkd swallowing it globally is what breaks Win+Space language switching.)
-# Cycle focus via win + h/l/k/j or the arrow keys above instead.
+# Use the arrow keys above to cycle focus instead.
 win + shift + space    : glazewm command toggle-floating --centered
 win + t                : glazewm command toggle-tiling
 win + f                : glazewm command toggle-fullscreen
 win + m                : glazewm command toggle-minimized
-win + shift + c        : glazewm command close
 win + shift + e        : glazewm command wm-exit
 
 # Screenshot and terminal
@@ -115,8 +107,9 @@ win + shift + e        : if ($wshell.AppActivate('Explorer') -eq $False) { start
 # Browser (from .my.browser.default in .chezmoidata)
 win + b                : Start-Process "{{ $browser }}"
 
-win + shift + q         : komorebic close
+win + w                 : komorebic close
 win + m                 : komorebic minimize
+win + f                 : komorebic toggle-maximize
 
 # Focus windows
 win + left              : komorebic focus left
@@ -169,6 +162,7 @@ win + 5                 : komorebic focus-workspace 4
 win + 6                 : komorebic focus-workspace 5
 win + 7                 : komorebic focus-workspace 6
 win + 8                 : komorebic focus-workspace 7
+win + 9                 : komorebic focus-workspace 8
 
 # Move windows across workspaces
 win + shift + 1         : komorebic move-to-workspace 0
@@ -179,4 +173,5 @@ win + shift + 5         : komorebic move-to-workspace 4
 win + shift + 6         : komorebic move-to-workspace 5
 win + shift + 7         : komorebic move-to-workspace 6
 win + shift + 8         : komorebic move-to-workspace 7
+win + shift + 9         : komorebic move-to-workspace 8
 {{ end }}

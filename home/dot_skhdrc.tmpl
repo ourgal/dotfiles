@@ -25,19 +25,21 @@ cmd + shift - 6 : /opt/homebrew/bin/yabai -m window --space 6
 cmd + shift - 7 : /opt/homebrew/bin/yabai -m window --space 7
 cmd + shift - 8 : /opt/homebrew/bin/yabai -m window --space 8
 cmd + shift - 9 : /opt/homebrew/bin/yabai -m window --space 9
-# Focus (vim direction)
-cmd - h : /opt/homebrew/bin/yabai -m window --focus west
-cmd - j : /opt/homebrew/bin/yabai -m window --focus south
-cmd - k : /opt/homebrew/bin/yabai -m window --focus north
-cmd - l : /opt/homebrew/bin/yabai -m window --focus east
-# Move the focused window
-cmd + shift - h : /opt/homebrew/bin/yabai -m window --move west
-cmd + shift - j : /opt/homebrew/bin/yabai -m window --move south
-cmd + shift - k : /opt/homebrew/bin/yabai -m window --move north
-cmd + shift - l : /opt/homebrew/bin/yabai -m window --move east
+# Focus and move (omarchy: Super + Arrow / Super + Shift + Arrow)
+cmd - left : /opt/homebrew/bin/yabai -m window --focus west
+cmd - down : /opt/homebrew/bin/yabai -m window --focus south
+cmd - up : /opt/homebrew/bin/yabai -m window --focus north
+cmd - right : /opt/homebrew/bin/yabai -m window --focus east
+cmd + shift - left : /opt/homebrew/bin/yabai -m window --move west
+cmd + shift - down : /opt/homebrew/bin/yabai -m window --move south
+cmd + shift - up : /opt/homebrew/bin/yabai -m window --move north
+cmd + shift - right : /opt/homebrew/bin/yabai -m window --move east
 # Layout
 cmd - f : /opt/homebrew/bin/yabai -m window --toggle zoom-fullscreen
-cmd + shift - space : /opt/homebrew/bin/yabai -m window --toggle float
+# Omarchy core window keys
+cmd - w : /opt/homebrew/bin/yabai -m window --close
+cmd - m : /opt/homebrew/bin/yabai -m window --minimize
+cmd - t : /opt/homebrew/bin/yabai -m window --toggle float
 cmd - 0x18 : /opt/homebrew/bin/yabai -m window --resize right:20:0
 cmd - 0x1B : /opt/homebrew/bin/yabai -m window --resize left:20:0
 {{ end -}}
