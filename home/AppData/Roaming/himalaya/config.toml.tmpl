@@ -1,0 +1,16 @@
+{{- $email := includeTemplate "secrets" . | fromToml | dig "email" "hostmail" "main" "" -}}
+# Hotmail / Outlook.com: Microsoft refuses password auth, so the token is
+# fetched by Ortie. It must have an account named "outlook".
+[accounts.hotmail]
+default = true
+email = "{{ $email }}"
+display-name = "{{ .my.git.user.name }}"
+
+imap.server = "imaps://outlook.office365.com:993"
+imap.sasl.xoauth2.username = "{{ $email }}"
+imap.sasl.xoauth2.token.command = ["ortie", "token", "show", "-a", "outlook"]
+
+smtp.server = "smtp://smtp.office365.com:587"
+smtp.starttls = true
+smtp.sasl.xoauth2.username = "{{ $email }}"
+smtp.sasl.xoauth2.token.command = ["ortie", "token", "show", "-a", "outlook"]

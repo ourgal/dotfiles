@@ -91,6 +91,16 @@ Videos/Tutorials/*
 !AppData/Roaming/
 AppData/Roaming/*
 
+{{ if lookPath "himalaya" -}}
+!AppData/Roaming/himalaya/
+!AppData/Roaming/himalaya/config.toml
+{{ end -}}
+
+{{ if lookPath "ortie" -}}
+!AppData/Roaming/ortie/
+!AppData/Roaming/ortie/config.toml
+{{ end -}}
+
 !AppData/Local/
 AppData/Local/*
 
@@ -150,6 +160,7 @@ scoop/persist/*
 .local/share/*
 !.local/bin/update-bing-wallpaper.ps1
 !.local/bin/notify-agent-done
+!.local/bin/ortie-store.ps1
 !.local/share/kanagawa-win11/
 !.local/share/kanagawa-win11/**
 {{ end -}}

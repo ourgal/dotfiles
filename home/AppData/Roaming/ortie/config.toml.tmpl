@@ -1,0 +1,17 @@
+{{- $email := includeTemplate "secrets" . | fromToml | dig "email" "hostmail" "main" "" -}}
+[accounts.outlook]
+default = true
+client-id = "ba9b19e1-973e-4d7c-aed9-848bd2fee385"
+endpoints.authorization = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"
+endpoints.token = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+endpoints.redirection = "http://localhost"
+extras.login_hint = "{{ $email }}"
+scopes = [
+  "offline_access",
+  "https://outlook.office.com/IMAP.AccessAsUser.All",
+  "https://outlook.office.com/SMTP.Send",
+]
+
+# Token JSON is stored DPAPI-encrypted per user by the managed helper.
+storage.read.command = ["pwsh", "-NoProfile", "-File", "{{ .chezmoi.homeDir }}/.local/bin/ortie-store.ps1", "read", "outlook"]
+storage.write.command = ["pwsh", "-NoProfile", "-File", "{{ .chezmoi.homeDir }}/.local/bin/ortie-store.ps1", "write", "outlook"]
