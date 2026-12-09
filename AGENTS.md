@@ -49,7 +49,7 @@ Windows window-manager selection is a single switch: `[my.modules.windows].theme
 
 Two independent schemes:
 
-- **chezmoi / dotfiles**: age-encrypted `home/secrets.toml.age` decrypted through `.chezmoitemplates/secrets` (`include ... | decrypt`), plus individual `encrypted_` sources (e.g. buku's `db.py`). `gopass` templates also exist in `.chezmoitemplates/gopass` and `gopassRaw`.
+- **chezmoi / dotfiles**: age-encrypted `home/secrets.toml.age` decrypted through `.chezmoitemplates/secrets` (`include ... | decrypt`), plus individual `encrypted_` sources (e.g. buku's `db.py`).
 - **Ansible**: SOPS via `community.sops`, reading `SOPS_AGE_KEY_FILE=~/.config/age/ansible.key` (exported by `.chezmoitemplates/ansible_playbook_makefile`).
 
 ## Ansible
