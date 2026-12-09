@@ -100,17 +100,19 @@ default_shell = {{ lookPath "fish" | quote }}
 # remove_worktree = ""  # optional, unset by default; opens confirmation
 # rename_workspace = "prefix+shift+w"
 # close_workspace = "prefix+shift+d"
-previous_workspace = "alt+k" # optional, unset by default
-next_workspace = "alt+j"     # optional, unset by default
+# Zellij-style pane focus uses alt+h/j/k/l below, so the old tab/workspace
+# shortcuts on those keys are intentionally unbound on every OS.
+previous_workspace = ""
+next_workspace = ""
 # previous_agent = ""     # optional, unset by default
 # next_agent = ""         # optional, unset by default
 # focus_agent = ""        # optional indexed binding, e.g. "prefix+alt+1..9"
 # remote_image_paste = "ctrl+v" # only active in herdr --remote; empty disables raw-key image paste
 # new_tab = "prefix+c"
 # rename_tab = "prefix+shift+t"
-# pane movement keeps tmux-style prefix+h/j/k/l below
-previous_tab = "alt+h"
-next_tab = "alt+l"
+# Tab/workspace cycling on alt+h/j/k/l is intentionally unbound.
+previous_tab = ""
+next_tab = ""
 # move_tab_previous = ""   # optional, e.g. "alt+shift+left" moves the tab toward the front
 # move_tab_next = ""       # optional, e.g. "alt+shift+right" moves the tab toward the back
 # switch_tab = "prefix+1..9"
@@ -118,10 +120,11 @@ next_tab = "alt+l"
 # close_tab = "prefix+shift+x"
 # rename_pane = "prefix+shift+p"
 # edit_scrollback = "prefix+e"
-# focus_pane_left = "prefix+h"
-# focus_pane_down = "prefix+j"
-# focus_pane_up = "prefix+k"
-# focus_pane_right = "prefix+l"
+# All four directions are handled by custom MoveFocusOr* commands below.
+focus_pane_left = ""
+focus_pane_down = ""
+focus_pane_up = ""
+focus_pane_right = ""
 # cycle_pane_next = "prefix+tab"
 # cycle_pane_previous = "prefix+shift+tab"
 # last_pane = ""          # optional, unset by default; bind e.g. "prefix+tab" for global back-and-forth
@@ -151,6 +154,74 @@ next_tab = "alt+l"
 # type = "popup" opens a session-modal terminal without changing the tab layout.
 # Popup width and height accept terminal cells or percentages such as "80%".
 # On Windows, command strings run through cmd.exe /d /c.
+# Zellij-style MoveFocusOrTab/MoveFocusOrWorkspace: focus a pane first, then
+# wrap to the adjacent tab (left/right) or workspace (up/down) at the edge.
+# Script is POSIX sh so Git Bash can run it on Windows.
+{{ if eq .chezmoi.os "windows" }}
+{{ $bash := lookPath "bash" }}
+{{ if $bash }}
+[[keys.command]]
+key = "alt+h"
+type = "shell"
+command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh left") }}
+
+[[keys.command]]
+key = "alt+j"
+type = "shell"
+command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh down") }}
+
+[[keys.command]]
+key = "alt+k"
+type = "shell"
+command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh up") }}
+
+[[keys.command]]
+key = "alt+l"
+type = "shell"
+command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh right") }}
+{{ else }}
+[[keys.command]]
+key = "alt+h"
+type = "shell"
+command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh left'"
+
+[[keys.command]]
+key = "alt+j"
+type = "shell"
+command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh down'"
+
+[[keys.command]]
+key = "alt+k"
+type = "shell"
+command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh up'"
+
+[[keys.command]]
+key = "alt+l"
+type = "shell"
+command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh right'"
+{{ end }}
+{{ else }}
+[[keys.command]]
+key = "alt+h"
+type = "shell"
+command = "~/Documents/scripts/herdr/move-focus-or-tab.sh left"
+
+[[keys.command]]
+key = "alt+j"
+type = "shell"
+command = "~/Documents/scripts/herdr/move-focus-or-tab.sh down"
+
+[[keys.command]]
+key = "alt+k"
+type = "shell"
+command = "~/Documents/scripts/herdr/move-focus-or-tab.sh up"
+
+[[keys.command]]
+key = "alt+l"
+type = "shell"
+command = "~/Documents/scripts/herdr/move-focus-or-tab.sh right"
+{{ end }}
+
 [[keys.command]]
 key = "prefix+alt+g"
 type = "popup"
