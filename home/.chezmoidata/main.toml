@@ -80,6 +80,27 @@ enable = false
 [my.browser]
 default = "chromium"
 
+# Common extensions installed by the vscode/vscodium onchange scripts.
+# Per-editor extras (WSL, playwright, vsnetrw) stay in those scripts.
+[my.vscode]
+extensions = [
+  "EditorConfig.EditorConfig",
+  "tamasfe.even-better-toml",
+  "carlos-algms.make-task-provider",
+  "vscodevim.vim",
+  "vspacecode.vspacecode",
+  "jnoortheen.nix-ide",
+  "boltex.leojs",
+  "redhat.ansible",
+  "MattiasBaake.vscode-snippets-for-ansible",
+  "ms-python.python",
+  "redhat.vscode-yaml",
+  "kahole.magit",
+  "PKief.material-icon-theme",
+  "mark-wiemer.vscode-autohotkey-plus-plus",
+  "Chouzz.vscode-better-align",
+]
+
 [my.ssh]
 known_hosts = [
   "home.local,192.168.123.100 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOKREEGtjhZmTsIruPjBmBp0fPHKxfUSbUilpIzVMoBF",

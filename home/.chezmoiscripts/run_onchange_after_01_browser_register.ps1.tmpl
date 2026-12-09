@@ -1,14 +1,23 @@
 {{ if eq .chezmoi.os "windows" -}}
-{{ if lookPath "librewolf" -}}
+{{ $ctx := . -}}
+{{ $browsers := list
+  (dict "app" "brave")
+  (dict "app" "chromium" "pkg" "ungoogled-chromium" "exe" "chrome.exe")
+  (dict "app" "firefox")
+  (dict "app" "librewolf" "exe" "librewolf-portable.exe")
+  (dict "app" "qutebrowser") -}}
+{{ range $browsers -}}
+{{ $app := .app -}}
+{{ if lookPath $app -}}
+{{ $pkg := default $app (get . "pkg") -}}
+{{ $exe := default (printf "%s.exe" $app) (get . "exe") -}}
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
-{{ $app := "librewolf" -}}
 {{ $name := printf "%s (Scoop)" ($app | title) -}}
 {{ $reg_name := printf "Scoop%sHTM" ($app | title) -}}
-{{ $user := "User" -}}
 {{ $bin_path := lookPath $app -}}
-{{ $icon := print (joinPath .chezmoi.homeDir "scoop" "apps" $app "current" "librewolf-portable.exe") ",0" | quote }}
+{{ $icon := print (joinPath $ctx.chezmoi.homeDir "scoop" "apps" $pkg "current" $exe) ",0" | quote }}
 New-Item {{ $app }}.reg -type file
 $contentToAdd = @"
 Windows Registry Editor Version 5.00
@@ -56,5 +65,6 @@ Windows Registry Editor Version 5.00
 
 reg import .\{{ $app }}.reg
 rm .\{{ $app }}.reg
+{{ end -}}
 {{ end -}}
 {{ end -}}
