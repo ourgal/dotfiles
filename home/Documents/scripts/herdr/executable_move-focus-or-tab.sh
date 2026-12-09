@@ -1,7 +1,8 @@
 #!/bin/sh
 # Zellij-style MoveFocusOr* for herdr: focus the neighbouring pane first; at
 # the layout edge, wrap to the adjacent tab (left/right) or workspace (up/down).
-# POSIX sh so the same file runs under Git Bash on Windows.
+# POSIX sh so the same file runs under Git Bash on Windows. Avoid external
+# filters here: each fork costs more than the herdr call it supports.
 set -eu
 
 dir=${1:-}
@@ -14,34 +15,52 @@ herdr_bin=${HERDR_BIN_PATH:-herdr}
 
 edges=$("$herdr_bin" pane edges --current 2>/dev/null || true)
 # edges.<dir> = false means a pane exists on that side.
-if printf '%s' "$edges" | grep -q "\"$dir\":false"; then
-  "$herdr_bin" pane focus --direction "$dir" >/dev/null 2>&1 || true
-  exit 0
-fi
+case $edges in
+  *"\"$dir\":false"*)
+    "$herdr_bin" pane focus --direction "$dir" >/dev/null 2>&1 || true
+    exit 0
+    ;;
+esac
 
+# One snapshot carries both the focused id and the tab/workspace list.
 snapshot=$("$herdr_bin" api snapshot 2>/dev/null || true)
 case "$dir" in
   left|right)
     kind=tab
-    id_key='"focused_tab_id":"[^"]*"'
-    list_key='"tab_id":"[^"]*"'
-    listing=$("$herdr_bin" tab list 2>/dev/null || true)
+    id_key='"focused_tab_id":"'
+    list_key='"tab_id":"'
     ;;
   up|down)
     kind=workspace
-    id_key='"focused_workspace_id":"[^"]*"'
-    list_key='"workspace_id":"[^"]*"'
-    listing=$("$herdr_bin" workspace list 2>/dev/null || true)
+    id_key='"focused_workspace_id":"'
+    list_key='"workspace_id":"'
     ;;
 esac
 
-current=$(printf '%s' "$snapshot" | grep -o "$id_key" | head -n 1 | cut -d'"' -f 4)
+case $snapshot in
+  *"$id_key"*)
+    current=${snapshot#*"$id_key"}
+    current=${current%%\"*}
+    ;;
+  *) exit 0 ;;
+esac
 [ -n "$current" ] || exit 0
-ids=$(printf '%s' "$listing" | grep -o "$list_key" | cut -d'"' -f 4)
-[ -n "$ids" ] || exit 0
 
-set -- $ids
+set --
+rest=$snapshot
+while :; do
+  case $rest in
+    *"$list_key"*)
+      rest=${rest#*"$list_key"}
+      id=${rest%%\"*}
+      set -- "$@" "$id"
+      ;;
+    *) break ;;
+  esac
+done
 count=$#
+[ "$count" -gt 0 ] || exit 0
+
 index=0
 i=1
 for id in "$@"; do
@@ -63,7 +82,12 @@ case "$dir" in
     ;;
 esac
 
-eval "target=\${$index}"
+# POSIX sh has no arrays; walk the positional parameters again.
+i=1
+for target in "$@"; do
+  [ "$i" -eq "$index" ] && break
+  i=$((i + 1))
+done
 [ -n "$target" ] || exit 0
 if [ "$kind" = tab ]; then
   "$herdr_bin" tab focus "$target" >/dev/null 2>&1 || true
