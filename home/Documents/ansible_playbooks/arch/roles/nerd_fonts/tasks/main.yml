@@ -42,6 +42,8 @@
         src: "/var/tmp/{{ item }}"
         dest: "{{ nerd_fonts_dir }}"
         remote_src: true
+        # include is passed to tar literally; without --wildcards '*.ttf' matches nothing and every handler (including xz) fails.
+        extra_opts: ['--wildcards']
         include:
           - '*.ttf'
         mode: '0644'
