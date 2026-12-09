@@ -5,8 +5,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStartPre=-/bin/mkdir -p {{ joinPath .chezmoi.homeDir "Syncthing" "share" }}
-ExecStart={{ lookPath "syncthing" }} serve --no-browser
+ExecStartPre=-/bin/mkdir -p {{ syncthing_data_dir }}
+ExecStart={{ syncthing_binary }} serve --no-browser
 Restart=on-failure
 RestartSec=5
 

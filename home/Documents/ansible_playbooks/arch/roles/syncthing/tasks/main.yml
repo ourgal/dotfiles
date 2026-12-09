@@ -1,0 +1,42 @@
+---
+- name: Create the syncthing user systemd unit directory
+  become: true
+  become_user: "{{ syncthing_user }}"
+  tags:
+    - config
+    - syncthing
+  ansible.builtin.file:
+    path: "{{ syncthing_unit_dir }}"
+    state: directory
+    owner: "{{ syncthing_user }}"
+    group: "{{ syncthing_user }}"
+    mode: "0755"
+
+- name: Install the syncthing user service
+  become: true
+  become_user: "{{ syncthing_user }}"
+  tags:
+    - config
+    - syncthing
+  ansible.builtin.template:
+    src: syncthing.service.j2
+    dest: "{{ syncthing_unit_dir }}/{{ syncthing_service }}.service"
+    owner: "{{ syncthing_user }}"
+    group: "{{ syncthing_user }}"
+    mode: "0644"
+
+- name: Enable and start the syncthing user service
+  become: true
+  become_user: "{{ syncthing_user }}"
+  tags:
+    - service
+    - syncthing
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ syncthing_service }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"

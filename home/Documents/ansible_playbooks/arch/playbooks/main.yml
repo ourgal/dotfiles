@@ -26,6 +26,7 @@
       - { gate: herdr_enabled, default: true, units: [herdr-server.service] }
       - { gate: redshift_enabled, default: true, units: [redshift.service, geoclue-agent.service] }
       - { gate: ssh_agent_enabled, default: true, units: [ssh-agent.socket] }
+      - { gate: syncthing_enabled, default: true, units: [syncthing.service] }
       - { gate: tmux_server_enabled, default: true, units: [tmux-server.service] }
       - { gate: wallpaper_enabled, default: true, units: [wallpaper-rotate.timer, wallpaper-rotate.service] }
   pre_tasks:
@@ -140,6 +141,8 @@
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent
       when: ssh_agent_enabled | default(true) | bool
+    - role: syncthing
+      when: syncthing_enabled | default(true) | bool
     - role: hermes_agent
       when: hermes_agent_enabled | default(true) | bool
     - role: npm

@@ -1,0 +1,7 @@
+---
+syncthing_enabled: true
+syncthing_user: "{{ ansible_facts.user_id }}"
+syncthing_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+syncthing_service: syncthing
+syncthing_binary: /usr/bin/syncthing
+syncthing_data_dir: "{{ ansible_facts.user_dir }}/Syncthing/share"
