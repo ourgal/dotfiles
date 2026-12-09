@@ -416,7 +416,10 @@ mouse = [
 
 dgroups_key_binder = None
 dgroups_app_rules = []  # type: list
-follow_mouse_focus = True
+# follow_mouse_focus = True caused focus to chase the pointer on every
+# tag switch, triggering extra layout/bar updates. Focus is driven by
+# keyboard navigation (mod+arrows) instead.
+follow_mouse_focus = False
 bring_front_click = False
 cursor_warp = False
 floating_layout = layout.Floating(
@@ -440,9 +443,11 @@ auto_fullscreen = True
 focus_on_window_activation = "smart"
 reconfigure_screens = True
 
-# If things like steam games want to auto-minimize themselves when losing
-# focus, should we respect this or not?
-auto_minimize = True
+# auto_minimize was True: every tag switch minimized all windows in the
+# previous group, cascading X state changes and layout reconfigs that
+# pinned qtile's CPU to ~1 core for hundreds of ms. Disabled — windows
+# stay mapped, just hidden.
+auto_minimize = False
 
 # When using the Wayland backend, this can be used to configure input devices.
 wl_input_rules = None
