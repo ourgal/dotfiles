@@ -41,6 +41,28 @@ def _toggle_bar(*_):
         top.show(not top.is_show())
 
 
+class CachedImage(widget.Image):
+    """Image widget that keeps its decoded Cairo surface between redraws.
+
+    libqtile's Drawer.draw_image copies the Img and re-scales it on every
+    draw, invalidating the cached surface and making GdkPixbuf decode the PNG
+    again. With the bar's ten static images that cost ~0.27s CPU per tag
+    switch. Draw the already-resized cached pattern directly instead; on
+    HiDPI screens (output_scale != 1) fall back to libqtile's scaled path.
+    """
+
+    def draw(self):
+        if self.img is None or self.drawer.output_scale != 1:
+            return super().draw()
+        self.drawer.clear(self.background or self.bar.background)
+        self.drawer.ctx.save()
+        self.drawer.ctx.translate(self.margin_x, self.margin_y)
+        self.drawer.ctx.set_source(self.img.pattern)
+        self.drawer.ctx.paint()
+        self.drawer.ctx.restore()
+        self.draw_at_default_position()
+
+
 @hook.subscribe.startup_once
 def _hide_bar_on_startup():
     top = qtile.current_screen.top
@@ -219,13 +241,13 @@ screens = [
                     length=15,
                     background="#282738",
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/launch_Icon.png",
                     margin=2,
                     background="#282738",
                     mouse_callbacks={"Button1": power},
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/6.png",
                 ),
                 widget.GroupBox(
@@ -251,7 +273,7 @@ screens = [
                     length=8,
                     background="#353446",
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/1.png",
                 ),
                 widget.CurrentLayout(
@@ -260,7 +282,7 @@ screens = [
                     background="#353446",
                     scale=0.50,
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/5.png",
                 ),
                 widget.TextBox(
@@ -279,7 +301,7 @@ screens = [
                     foreground="#CAA9E0",
                     mouse_callbacks={"Button1": search},
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/4.png",
                 ),
                 widget.WindowName(
@@ -290,7 +312,7 @@ screens = [
                     max_chars=130,
                     foreground="#CAA9E0",
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/3.png",
                 ),
                 widget.Systray(
@@ -301,7 +323,7 @@ screens = [
                     text=" ",
                     background="#282738",
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/6.png",
                     background="#353446",
                 ),
@@ -320,7 +342,7 @@ screens = [
                     fontsize=13,
                     update_interval=5,
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/2.png",
                 ),
                 widget.Spacer(
@@ -341,7 +363,7 @@ screens = [
                     foreground="#CAA9E0",
                     format="{percent:2.0%}",
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/2.png",
                 ),
                 widget.Spacer(
@@ -368,7 +390,7 @@ screens = [
                     unmute_format="{volume}%",
                     mute_format="M",
                 ),
-                widget.Image(
+                CachedImage(
                     filename="~/.config/qtile/Assets/5.png",
                     background="#353446",
                 ),
