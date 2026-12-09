@@ -23,7 +23,10 @@ hermes_agent_packages:
 hermes_agent_config: {}
 # Written to ~/.hermes/.env (0600). Secrets belong in
 # inventory/group_vars/secrets.sops.yml, never in this file.
-hermes_agent_env: {}
+# Bilingual Chinese/English recall; Mnemosyne seeds this into its own config on
+# first run, and an already-seeded default model still yields to this env var.
+hermes_agent_env:
+  MNEMOSYNE_EMBEDDING_MODEL: jinaai/jina-embeddings-v2-base-zh
 # Hermes >= 0.21.4 ships a curated plugin catalog; newer releases dropped the
 # old `hermes-agent/venv` in favour of a uv-managed tool store. Mnemosyne is a
 # catalog memory plugin, so install it by name and let Hermes resolve/pin its
