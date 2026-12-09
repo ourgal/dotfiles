@@ -1,0 +1,40 @@
+{{- /* Shared Mnemosyne MCP registration for omp, Pi and CodeBuddy.
+  Only the "mnemosyne" server entry is managed; servers the agent or the
+  user adds are kept. On Windows use the persistent Hermes side-venv
+  executable and point HERMES_HOME at the active Windows home so every
+  agent shares one SQLite store. Outside my.mnemosyne.hosts the built-in
+  memory is used instead, so the Mnemosyne entry is removed.
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $data := dict "mcpServers" (dict) -}}
+{{- if $ctx.chezmoi.stdin -}}
+{{- $data = fromJson $ctx.chezmoi.stdin -}}
+{{- end -}}
+{{- $servers := default (dict) (get $data "mcpServers") -}}
+{{- $mnemosyneEnabled := has $ctx.chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) $ctx)) -}}
+{{- if not $mnemosyneEnabled -}}
+{{- /* Other hosts use the built-in memory; strip the Mnemosyne server. */ -}}
+{{- $servers = unset $servers "mnemosyne" -}}
+{{- else -}}
+{{- $hermesHome := "" -}}
+{{- $mnemosyneCmd := "" -}}
+{{- if eq $ctx.chezmoi.os "windows" -}}
+{{- $hermesHome = joinPath $ctx.chezmoi.homeDir "AppData" "Local" "hermes" -}}
+{{- $mnemosyneCmd = joinPath $hermesHome ".mnemosyne" "venv" "Scripts" "mnemosyne.exe" -}}
+{{- else -}}
+{{- $hermesHome = joinPath $ctx.chezmoi.homeDir ".hermes" -}}
+{{- /* Catalog plugins install into a hashed side-venv, so "mnemosyne" is not
+       on PATH here. Use the stable wrapper that resolves the active venv. */ -}}
+{{- $mnemosyneCmd = joinPath $ctx.chezmoi.homeDir ".local" "bin" "mnemosyne" -}}
+{{- end -}}
+{{- $entry := dict
+      "command" ($mnemosyneCmd | replace "\\" "/")
+      "args" (list "mcp")
+      "env" (dict "HERMES_HOME" ($hermesHome | replace "\\" "/")) -}}
+{{- if .stdio -}}
+{{- $_ := set $entry "type" "stdio" -}}
+{{- end -}}
+{{- $servers = (dict "mnemosyne" $entry) | mergeOverwrite $servers -}}
+{{- end -}}
+{{- $_ := set $data "mcpServers" $servers -}}
+{{ $data | toJson -}}
