@@ -27,6 +27,7 @@
       - { gate: dunst_enabled, default: true, units: [dunst.service] }
       - { gate: fcitx5_enabled, default: true, units: [fcitx5.service] }
       - { gate: herdr_enabled, default: true, units: [herdr-server.service] }
+      - { gate: kdeconnect_enabled, default: true, units: [kdeconnectd.service] }
       - { gate: redshift_enabled, default: true, units: [redshift.service, geoclue-agent.service] }
       - { gate: ssh_agent_enabled, default: true, units: [ssh-agent.socket] }
       - { gate: syncthing_enabled, default: true, units: [syncthing.service] }
@@ -146,6 +147,8 @@
       when: ssh_agent_enabled | default(true) | bool
     - role: syncthing
       when: syncthing_enabled | default(true) | bool
+    - role: kdeconnect
+      when: kdeconnect_enabled | default(true) | bool
     - role: hermes_agent
       when: hermes_agent_enabled | default(true) | bool
     - role: npm

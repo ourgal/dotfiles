@@ -1,0 +1,13 @@
+[Unit]
+Description=KDE Connect daemon
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart={{ kdeconnect_binary }}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

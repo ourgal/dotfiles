@@ -1,0 +1,71 @@
+---
+- name: Create the kdeconnect user systemd unit directory
+  become: true
+  become_user: "{{ kdeconnect_user }}"
+  tags:
+    - config
+    - kdeconnect
+  ansible.builtin.file:
+    path: "{{ kdeconnect_unit_dir }}"
+    state: directory
+    owner: "{{ kdeconnect_user }}"
+    group: "{{ kdeconnect_user }}"
+    mode: "0755"
+
+- name: Install the kdeconnect user service
+  become: true
+  become_user: "{{ kdeconnect_user }}"
+  tags:
+    - config
+    - kdeconnect
+  ansible.builtin.template:
+    src: kdeconnectd.service.j2
+    dest: "{{ kdeconnect_unit_dir }}/{{ kdeconnect_service }}.service"
+    owner: "{{ kdeconnect_user }}"
+    group: "{{ kdeconnect_user }}"
+    mode: "0644"
+  notify: Restart kdeconnect
+
+- name: Create the kdeconnect XDG autostart override directory
+  become: true
+  become_user: "{{ kdeconnect_user }}"
+  tags:
+    - config
+    - kdeconnect
+  ansible.builtin.file:
+    path: "{{ ansible_facts.user_dir }}/.config/autostart"
+    state: directory
+    owner: "{{ kdeconnect_user }}"
+    group: "{{ kdeconnect_user }}"
+    mode: "0755"
+
+- name: Suppress the XDG autostart entry so systemd owns the daemon
+  become: true
+  become_user: "{{ kdeconnect_user }}"
+  tags:
+    - config
+    - kdeconnect
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts.user_dir }}/.config/autostart/org.kde.kdeconnect.daemon.desktop"
+    content: |
+      [Desktop Entry]
+      Hidden=true
+    owner: "{{ kdeconnect_user }}"
+    group: "{{ kdeconnect_user }}"
+    mode: "0644"
+
+- name: Enable and start the kdeconnect user service
+  become: true
+  become_user: "{{ kdeconnect_user }}"
+  tags:
+    - service
+    - kdeconnect
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ kdeconnect_service }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"

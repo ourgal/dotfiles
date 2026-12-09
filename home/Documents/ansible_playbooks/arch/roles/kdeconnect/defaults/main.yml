@@ -1,0 +1,6 @@
+---
+kdeconnect_enabled: true
+kdeconnect_user: "{{ ansible_facts.user_id }}"
+kdeconnect_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+kdeconnect_service: kdeconnectd
+kdeconnect_binary: /usr/bin/kdeconnectd
