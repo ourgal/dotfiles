@@ -3,6 +3,9 @@
   hosts: desktop
   ignore_unreachable: true
   vars:
+    # The mihomo presence dispatcher starts/stops tailscaled with mihomo, so
+    # tailscaled must not be enabled at boot while that dispatcher is active.
+    tailscale_presence_enabled: "{{ (mihomo_enabled | default(true) | bool) and (mihomo_presence_enabled | default(true) | bool) }}"
     # A role that is switched off is skipped, so a unit an earlier run started
     # keeps running. Stop those units before the roles run. `default` mirrors
     # roles/<name>/defaults/main.yml (role defaults are not in scope here) and

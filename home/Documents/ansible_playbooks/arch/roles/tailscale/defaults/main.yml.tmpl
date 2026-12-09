@@ -1,6 +1,9 @@
 # chezmoi:template:left-delimiter=[[ right-delimiter=]]
 ---
 tailscale_enabled: true
+# When true, the mihomo presence dispatcher owns tailscaled: it is disabled at
+# boot and started only off home WiFi. Set by the arch playbook, not here.
+tailscale_presence_enabled: false
 tailscale_packages:
   - tailscale
 

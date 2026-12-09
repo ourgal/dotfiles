@@ -18,12 +18,14 @@
       net.ipv6.conf.all.forwarding = 1
   notify: Apply sysctl settings
 
-- name: Enable and start the tailscaled service
+- name: Manage the tailscaled service
   become: true
   ansible.builtin.service:
     name: tailscaled
-    enabled: true
-    state: started
+    # With presence control, NetworkManager's dispatcher starts it off home
+    # WiFi; enabling it at boot would put it up at home before that runs.
+    enabled: "{{ not (tailscale_presence_enabled | default(false) | bool) }}"
+    state: "{{ omit if (tailscale_presence_enabled | default(false) | bool) else 'started' }}"
 
 - name: Check the tailscale connection state
   when: tailscale_auth_key | length > 0

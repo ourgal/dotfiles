@@ -1,6 +1,7 @@
 #!/bin/sh
-# NetworkManager dispatcher: run mihomo only off home networks.
+# NetworkManager dispatcher: run proxy services only off home networks.
 # Home = one of the WiFi SSIDs below, or any wired connection.
+# tailscaled follows mihomo, so it is only started while mihomo is.
 set -eu
 
 action=${2:-}
@@ -10,8 +11,22 @@ case "$action" in
   *) exit 0 ;;
 esac
 
+services='mihomo.service'
+{% if tailscale_enabled | default(true) | bool %}
+services="$services tailscaled.service"
+{% endif %}
+
+set_services() {
+  verb=$1
+  for svc in $services; do
+    # A role may be switched off; a missing unit must not break the others.
+    systemctl cat "$svc" >/dev/null 2>&1 || continue
+    systemctl "$verb" "$svc" 2>/dev/null || true
+  done
+}
+
 if [ "$action" = down ]; then
-  systemctl stop mihomo.service
+  set_services stop
   exit 0
 fi
 
@@ -19,11 +34,11 @@ fi
 ssid=$(nmcli -t -f active,ssid dev wifi 2>/dev/null | grep '^yes:' | cut -d: -f2- | head -n 1 || true)
 
 if [ -z "$ssid" ]; then
-  systemctl stop mihomo.service
+  set_services stop
   exit 0
 fi
 
 case "|{{ mihomo_home_ssids | join('|') }}|" in
-  *"|$ssid|"*) systemctl stop mihomo.service ;;
-  *) systemctl start mihomo.service ;;
+  *"|$ssid|"*) set_services stop ;;
+  *) set_services start ;;
 esac
