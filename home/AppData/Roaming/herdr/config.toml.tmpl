@@ -40,10 +40,10 @@ onboarding = false
 [terminal]
 # Executable used for new interactive panes.
 # Empty means $SHELL, then /bin/sh.
-# Use fish on macOS/Linux/Android, niu on Windows.
+# Use fish on macOS/Linux/Android, elvish on Windows.
 {{ if eq .chezmoi.os "windows" -}}
-{{ if lookPath "niu" -}}
-default_shell = {{ lookPath "niu" | quote }}
+{{ if lookPath "elvish" -}}
+default_shell = {{ lookPath "elvish" | quote }}
 {{ end -}}
 {{ else -}}
 {{ if lookPath "fish" -}}
