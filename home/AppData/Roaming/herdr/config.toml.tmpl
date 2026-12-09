@@ -157,48 +157,31 @@ focus_pane_right = ""
 # Zellij-style MoveFocusOrTab/MoveFocusOrWorkspace: focus a pane first, then
 # wrap to the adjacent tab (left/right) or workspace (up/down) at the edge.
 # Script is POSIX sh so Git Bash can run it on Windows.
+# cmd.exe /d /c does not understand single quotes and Rust escapes any double
+# quotes we put in the string, so call bash with an unquoted MSYS script path.
 {{ if eq .chezmoi.os "windows" }}
 {{ $bash := lookPath "bash" }}
 {{ if $bash }}
+{{ $msysHome := printf "/%s%s" (lower (index .chezmoi.homeDir 0 | printf "%c")) (substr 2 (len .chezmoi.homeDir) .chezmoi.homeDir) }}
 [[keys.command]]
 key = "alt+h"
 type = "shell"
-command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh left") }}
+command = {{ printf "%q" (printf "bash %s/Documents/scripts/herdr/move-focus-or-tab.sh left" $msysHome) }}
 
 [[keys.command]]
 key = "alt+j"
 type = "shell"
-command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh down") }}
+command = {{ printf "%q" (printf "bash %s/Documents/scripts/herdr/move-focus-or-tab.sh down" $msysHome) }}
 
 [[keys.command]]
 key = "alt+k"
 type = "shell"
-command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh up") }}
+command = {{ printf "%q" (printf "bash %s/Documents/scripts/herdr/move-focus-or-tab.sh up" $msysHome) }}
 
 [[keys.command]]
 key = "alt+l"
 type = "shell"
-command = {{ printf "%q" (printf "%s -lc '%s'" $bash "bash ~/Documents/scripts/herdr/move-focus-or-tab.sh right") }}
-{{ else }}
-[[keys.command]]
-key = "alt+h"
-type = "shell"
-command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh left'"
-
-[[keys.command]]
-key = "alt+j"
-type = "shell"
-command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh down'"
-
-[[keys.command]]
-key = "alt+k"
-type = "shell"
-command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh up'"
-
-[[keys.command]]
-key = "alt+l"
-type = "shell"
-command = "bash -lc 'bash ~/Documents/scripts/herdr/move-focus-or-tab.sh right'"
+command = {{ printf "%q" (printf "bash %s/Documents/scripts/herdr/move-focus-or-tab.sh right" $msysHome) }}
 {{ end }}
 {{ else }}
 [[keys.command]]
