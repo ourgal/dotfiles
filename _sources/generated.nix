@@ -24,10 +24,10 @@
   };
   crush = {
     pname = "crush";
-    version = "0.105.0";
+    version = "1.0.0";
     src = fetchurl {
-      url = "https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_x86_64.tar.gz";
-      sha256 = "sha256-bq16iPLpRyE86A5MvT/jm/q/MN4owSRNgawFvTjy4a0=";
+      url = "https://github.com/charmbracelet/crush/releases/download/v1.0.0/crush_1.0.0_Linux_x86_64.tar.gz";
+      sha256 = "sha256-D0tcc34ICm2F2sx7lHUjGYcytUPInZi2hr96HV2ruZ4=";
     };
   };
   dufs = {
@@ -128,18 +128,18 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.4.9";
+    version = "19.4.11";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.9/omp-linux-x64";
-      sha256 = "sha256-x1Yg5HM/tdScstBpDFB1jCWUvOZObDBgS3rcPpy1wVY=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.11/omp-linux-x64";
+      sha256 = "sha256-Z34TpXQfu3tUhXmfkOLFST067JzCLMuYvY/oHNrDROc=";
     };
   };
   pi-coding-agent = {
     pname = "pi-coding-agent";
-    version = "1.8.0";
+    version = "1.9.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-linux-x64.tar.gz";
-      sha256 = "sha256-rLlD4z5x/m9Nt4b4aXJNP0P6INzKxda2t+DXRhgxovA=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.9.0/pi-linux-x64.tar.gz";
+      sha256 = "sha256-/QImvwwdEd4z15FdYfq8BvBsBUnppfLU2TZjagKT6EI=";
     };
   };
   rtk = {
