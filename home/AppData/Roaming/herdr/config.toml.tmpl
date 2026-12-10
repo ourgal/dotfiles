@@ -100,19 +100,17 @@ default_shell = {{ lookPath "fish" | quote }}
 # remove_worktree = ""  # optional, unset by default; opens confirmation
 # rename_workspace = "prefix+shift+w"
 # close_workspace = "prefix+shift+d"
-# alt+h/l do Zellij-style pane focus (script wraps to the adjacent tab).
-# alt+j/k use herdr's workspace cycling, which spans connected SSH machines.
-previous_workspace = "alt+k"
-next_workspace = "alt+j"
+previous_workspace = "alt+k" # optional, unset by default
+next_workspace = "alt+j"     # optional, unset by default
 # previous_agent = ""     # optional, unset by default
 # next_agent = ""         # optional, unset by default
 # focus_agent = ""        # optional indexed binding, e.g. "prefix+alt+1..9"
 # remote_image_paste = "ctrl+v" # only active in herdr --remote; empty disables raw-key image paste
 # new_tab = "prefix+c"
 # rename_tab = "prefix+shift+t"
-# Tab cycling on alt+h/j/k/l is intentionally unbound.
-previous_tab = ""
-next_tab = ""
+# pane movement keeps tmux-style prefix+h/j/k/l below
+previous_tab = "alt+h"
+next_tab = "alt+l"
 # move_tab_previous = ""   # optional, e.g. "alt+shift+left" moves the tab toward the front
 # move_tab_next = ""       # optional, e.g. "alt+shift+right" moves the tab toward the back
 # switch_tab = "prefix+1..9"
@@ -120,11 +118,10 @@ next_tab = ""
 # close_tab = "prefix+shift+x"
 # rename_pane = "prefix+shift+p"
 # edit_scrollback = "prefix+e"
-# alt+h/l are handled by custom MoveFocusOrTab commands below.
-focus_pane_left = ""
-focus_pane_down = ""
-focus_pane_up = ""
-focus_pane_right = ""
+# focus_pane_left = "prefix+h"
+# focus_pane_down = "prefix+j"
+# focus_pane_up = "prefix+k"
+# focus_pane_right = "prefix+l"
 # cycle_pane_next = "prefix+tab"
 # cycle_pane_previous = "prefix+shift+tab"
 # last_pane = ""          # optional, unset by default; bind e.g. "prefix+tab" for global back-and-forth
@@ -154,37 +151,6 @@ focus_pane_right = ""
 # type = "popup" opens a session-modal terminal without changing the tab layout.
 # Popup width and height accept terminal cells or percentages such as "80%".
 # On Windows, command strings run through cmd.exe /d /c.
-# Zellij-style MoveFocusOrTab: focus a pane first, then wrap to the adjacent
-# tab at the left/right edge. Up/down use built-in cross-machine workspace cycling.
-# Script is POSIX sh so Git Bash can run it on Windows.
-# cmd.exe /d /c does not understand single quotes and Rust escapes any double
-# quotes we put in the string, so call bash with an unquoted MSYS script path.
-{{ if eq .chezmoi.os "windows" }}
-{{ $bash := lookPath "bash" }}
-{{ if $bash }}
-{{ $msysHome := printf "/%s%s" (lower (index .chezmoi.homeDir 0 | printf "%c")) (substr 2 (len .chezmoi.homeDir) .chezmoi.homeDir) }}
-[[keys.command]]
-key = "alt+h"
-type = "shell"
-command = {{ printf "%q" (printf "bash %s/Documents/scripts/herdr/move-focus-or-tab.sh left" $msysHome) }}
-
-[[keys.command]]
-key = "alt+l"
-type = "shell"
-command = {{ printf "%q" (printf "bash %s/Documents/scripts/herdr/move-focus-or-tab.sh right" $msysHome) }}
-{{ end }}
-{{ else }}
-[[keys.command]]
-key = "alt+h"
-type = "shell"
-command = "~/Documents/scripts/herdr/move-focus-or-tab.sh left"
-
-[[keys.command]]
-key = "alt+l"
-type = "shell"
-command = "~/Documents/scripts/herdr/move-focus-or-tab.sh right"
-{{ end }}
-
 [[keys.command]]
 key = "prefix+alt+g"
 type = "popup"
