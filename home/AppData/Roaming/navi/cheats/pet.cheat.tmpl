@@ -27,5 +27,5 @@ make -C "{{ joinPath .chezmoi.homeDir "Documents" "scripts" "youtube-rss" }}" UR
 
 % npm, update, packages, windows
 
-# Update global npm packages (kill/start 10router, update + restart creditdaddy)
-Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*10router*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; npm update -g @techysy/10router; npm update -g creditdaddy; creditdaddy restart
+# Update global npm packages (update + restart creditdaddy)
+npm update -g creditdaddy; creditdaddy restart

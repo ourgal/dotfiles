@@ -1,0 +1,7 @@
+[agent2api]
+display_name = "Agent2API"
+protocol = "openai"
+base_url = "http://192.168.123.123:3065/v1"
+api_key = "{{ includeTemplate "secrets" . | fromToml | dig "AI" "agent2api" "" }}"
+default_model = "agent2api/deepseek-v4.1-flash"
+discover_models = true

@@ -25,38 +25,30 @@
     }
   },
   "provider": {
-    "qiniu": {
-      "name": "qiniu",
+    "agent2api": {
+      "name": "Agent2API",
       "npm": "@ai-sdk/openai-compatible",
       "options": {
-        "baseURL": "https://api.qnaigc.com/v1",
-        "apiKey": "{{ includeTemplate "secrets" . | fromToml | dig "AI" "qiniu" "" }}"
-      },
-      "models": {
-        "qiniu/conatus-free": {
-          "name": "Conatus Free",
-          "limit": {
-            "context": 1000000,
-            "output": 128000
-          }
-        },
-        "nvidia/nemotron-3-ultra-550b-a55b0-free": {
-          "name": "Nemotron 3 Ultra 550b a55b Free",
-          "limit": {
-            "context": 1000000,
-            "output": 128000
-          }
-        }
-      }
-    },
-    "10router": {
-      "name": "10router",
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {
-        "baseURL": "http://192.168.123.123:20128/v1",
-        "apiKey": "{{ includeTemplate "secrets" . | fromToml | dig "AI" "10router" "" }}",
+        "baseURL": "http://192.168.123.123:3065/v1",
+        "apiKey": "{{ includeTemplate "secrets" . | fromToml | dig "AI" "agent2api" "" }}",
         "modelsDiscovery": {
           "enabled": true
+        }
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "limit": {
+            "context": 320000,
+            "output": 131072
+          }
+        },
+        "glm-5.3-flash": {
+          "name": "GLM 5.3 Flash",
+          "limit": {
+            "context": 320000,
+            "output": 131072
+          }
         }
       }
     }

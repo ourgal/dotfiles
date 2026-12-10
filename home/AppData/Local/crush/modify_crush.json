@@ -3,8 +3,12 @@
 {{ if .chezmoi.stdin -}}
 {{ $origin = fromJson .chezmoi.stdin -}}
 {{ end -}}
-{{ $origin = $origin | setValueAtPath "providers.openrouter.api_key" (includeTemplate "secrets" . | fromToml | dig "AI" "openrouter" "") -}}
-{{ $origin = $origin | setValueAtPath "providers.gemini.api_key" (includeTemplate "secrets" . | fromToml | dig "AI" "gemini" "") -}}
+{{ $providers := dict -}}
+{{ if $origin.providers -}}
+{{ $providers = omit $origin.providers "openrouter" "gemini" -}}
+{{ end -}}
+{{ $origin = $origin | setValueAtPath "providers" $providers -}}
+{{ $origin = omit $origin "recent_models" -}}
 {{- $pses := joinPath .chezmoi.homeDir "scoop" "apps" "powershelleditorservices" "current" | replace "\\" "/" -}}
 {{- $lsp := dict
       "taplo" (dict "command" "taplo" "args" (list "lsp" "stdio") "filetypes" (list "toml"))

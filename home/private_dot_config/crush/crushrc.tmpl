@@ -73,25 +73,9 @@ permissions allow \
 lsp add typescript --command "typescript-language-server" --args --stdio
 {{ end -}}
 
-provider add qiniu \
-  --name "Qiniu" \
+provider add agent2api \
+  --name "Agent2API" \
   --type openai-compat \
-  --base-url "https://api.qnaigc.com/v1" \
-  --api-key "{{ includeTemplate "secrets" . | fromToml | dig "AI" "qiniu" "" }}"
-
-model add qiniu/qiniu/conatus-free \
-  --name "Conatus free" \
-  --context-window 1000000 \
-  --default-max-tokens 128000
-
-model add qiniu/nvidia/nemotron-3-ultra-550b-a55b0-free \
-  --name "Nemotron 3 Ultra 550b a55b Free" \
-  --context-window 1000000 \
-  --default-max-tokens 128000
-
-provider add 10router \
-  --name "10Router" \
-  --type openai-compat \
-  --base-url "http://192.168.123.123:20128/v1" \
-  --api-key "{{ includeTemplate "secrets" . | fromToml | dig "AI" "10router" "" }}"
+  --base-url "http://192.168.123.123:3065/v1" \
+  --api-key "{{ includeTemplate "secrets" . | fromToml | dig "AI" "agent2api" "" }}"
 
