@@ -128,18 +128,18 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.4.11";
+    version = "19.5.1";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.4.11/omp-linux-x64";
-      sha256 = "sha256-Z34TpXQfu3tUhXmfkOLFST067JzCLMuYvY/oHNrDROc=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-linux-x64";
+      sha256 = "sha256-yH1FUgjiuweH9e3ik4QnKv8LG+gz/jA8xTwNSUqJMUg=";
     };
   };
   pi-coding-agent = {
     pname = "pi-coding-agent";
-    version = "1.9.0";
+    version = "1.9.1";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.9.0/pi-linux-x64.tar.gz";
-      sha256 = "sha256-/QImvwwdEd4z15FdYfq8BvBsBUnppfLU2TZjagKT6EI=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.9.1/pi-linux-x64.tar.gz";
+      sha256 = "sha256-FOyJigH20LerWnzk+Rcno09kOtQGG/HaM73zuaCyQqA=";
     };
   };
   rtk = {
