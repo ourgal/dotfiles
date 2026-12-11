@@ -1,0 +1,9 @@
+---
+- name: Configure onecloud
+  hosts: onecloud
+  become: true
+  roles:
+    - role: locale
+      when: locale_enabled | default(true) | bool
+    - role: one_kvm
+      when: one_kvm_enabled | default(true) | bool

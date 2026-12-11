@@ -1,0 +1,37 @@
+---
+- name: Ensure locales package is installed
+  ansible.builtin.apt:
+    name: locales
+    state: present
+  tags: [locale, pkg]
+
+- name: Enable locale in locale.gen
+  ansible.builtin.lineinfile:
+    path: "{{ locale_gen_path }}"
+    regexp: '^#?\s*{{ locale_name }} UTF-8'
+    line: "{{ locale_name }} UTF-8"
+  register: locale_gen_result
+  tags: [locale, config]
+
+- name: Regenerate locales when locale.gen changed
+  ansible.builtin.command: locale-gen
+  when: locale_gen_result.changed
+  tags: [locale, config]
+
+- name: Set system locale
+  ansible.builtin.copy:
+    dest: "{{ locale_default_path }}"
+    content: |
+      LANG={{ locale_name }}
+      LANGUAGE={{ locale_name }}
+      LC_MESSAGES={{ locale_name }}
+    mode: "0644"
+  tags: [locale, config]
+
+- name: Replace wrong locale overrides in user bashrc
+  ansible.builtin.replace:
+    path: "{{ locale_user_bashrc }}"
+    regexp: '{{ locale_wrong_locale }}'
+    replace: "{{ locale_name }}"
+  become: false
+  tags: [locale, config]

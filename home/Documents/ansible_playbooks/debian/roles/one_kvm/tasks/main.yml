@@ -1,0 +1,8 @@
+---
+- name: Stop and disable One-KVM services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ one_kvm_units }}"
+  tags: [one_kvm, service]

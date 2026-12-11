@@ -1,0 +1,10 @@
+---
+all:
+  vars:
+    sops: "{{ lookup('community.sops.sops', 'secrets.sops.yml') | ansible.builtin.from_yaml }}"
+    ansible_become_pass: "{{ sops.ansible_become_pass }}"
+  hosts:
+    onecloud:
+      ansible_host: 192.168.123.215
+      ansible_user: zxc
+      ansible_ssh_private_key_file: ~/.ssh/id_ed25519_brix
