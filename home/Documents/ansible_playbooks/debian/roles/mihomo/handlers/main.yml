@@ -1,0 +1,10 @@
+---
+- name: Apply sysctl settings
+  ansible.builtin.command:
+    cmd: /sbin/sysctl -p /etc/sysctl.d/99-mihomo.conf
+  changed_when: true
+
+- name: Restart mihomo
+  ansible.builtin.systemd_service:
+    name: mihomo
+    state: restarted

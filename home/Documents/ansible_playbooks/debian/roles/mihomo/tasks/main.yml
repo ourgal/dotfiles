@@ -1,0 +1,97 @@
+---
+- name: Install mihomo dependencies
+  ansible.builtin.apt:
+    name: "{{ mihomo_packages }}"
+    state: present
+  tags: [mihomo, pkg]
+
+- name: Create the mihomo configuration directory
+  ansible.builtin.file:
+    path: "{{ mihomo_config_dir }}"
+    state: directory
+    mode: '0700'
+  tags: [mihomo, config]
+
+- name: Deploy the mihomo configuration
+  ansible.builtin.copy:
+    src: config.yaml
+    dest: "{{ mihomo_config_dir }}/config.yaml"
+    mode: '0600'
+  notify: Restart mihomo
+  tags: [mihomo, config]
+
+- name: Install the mihomo GeoIP database
+  ansible.builtin.get_url:
+    url: "{{ mihomo_geoip_url }}"
+    dest: "{{ mihomo_geoip_file }}"
+    mode: '0644'
+    force: false
+  retries: 3
+  delay: 5
+  notify: Restart mihomo
+  tags: [mihomo, config]
+
+- name: Check the installed mihomo version
+  ansible.builtin.command:
+    cmd: "{{ mihomo_binary }} -v"
+  register: mihomo_installed_version
+  changed_when: false
+  failed_when: false
+  tags: [mihomo, pkg]
+
+- name: Install mihomo
+  when: mihomo_version not in mihomo_installed_version.stdout
+  tags: [mihomo, pkg]
+  block:
+    - name: Download mihomo
+      ansible.builtin.get_url:
+        url: "{{ mihomo_download_url }}"
+        dest: "{{ mihomo_archive }}"
+        mode: '0600'
+      retries: 3
+      delay: 5
+
+    - name: Decompress mihomo
+      ansible.builtin.command:
+        cmd: "gzip -df {{ mihomo_archive }}"
+        creates: "{{ mihomo_unpacked }}"
+
+    - name: Install the mihomo binary
+      ansible.builtin.copy:
+        src: "{{ mihomo_unpacked }}"
+        dest: "{{ mihomo_binary }}"
+        remote_src: true
+        mode: '0755'
+
+    - name: Remove the mihomo download
+      ansible.builtin.file:
+        path: "{{ mihomo_unpacked }}"
+        state: absent
+
+- name: Enable IPv4 forwarding
+  ansible.builtin.blockinfile:
+    path: /etc/sysctl.d/99-mihomo.conf
+    create: true
+    mode: "0644"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK mihomo"
+    block: |
+      net.ipv4.ip_forward = 1
+  notify: Apply sysctl settings
+  tags: [mihomo, config]
+
+- name: Install the mihomo systemd service
+  ansible.builtin.template:
+    src: mihomo.service.j2
+    dest: /etc/systemd/system/mihomo.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart mihomo
+  tags: [mihomo, service]
+
+- name: Enable and start mihomo
+  ansible.builtin.systemd_service:
+    name: mihomo
+    enabled: true
+    state: started
+  tags: [mihomo, service]
