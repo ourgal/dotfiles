@@ -150,6 +150,14 @@
       sha256 = "sha256-ze+EExEVkmoanEKqTsJM2t+sQw11f5BCTTwHh2qoMWM=";
     };
   };
+  sbsrf = {
+    pname = "sbsrf";
+    version = "20261016";
+    src = fetchurl {
+      url = "https://github.com/sbsrf/sbsrf/releases/download/20261016/sbsrf.zip";
+      sha256 = "sha256-cKF7m944vClywqdNnegBHO2dmWcNugKbpKpSRP5eme0=";
+    };
+  };
   seanime = {
     pname = "seanime";
     version = "3.10.5";

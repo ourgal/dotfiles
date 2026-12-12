@@ -125,7 +125,7 @@ Inside an Ansible playbook directory: `make` runs the playbook, `make lint` runs
 
 Available targets: `windows`, `arch`, `wsl-arch`, `debian`, `wsl-debian`, `debian-live`, `alpine`, `void`, `void-live`, `easyos`, `termux`, `uos`, `uos-live`, `nixos-uos-arm`, `omarchy`, `macos`.
 
-Windows package installation is centralized in the `windows_scoop` role; `home/scoop/buckets/mygames/bucket` holds hand-written game manifests. Arch `*-bin` replacements come from nvfetcher pins in `nvfetcher.toml`, refreshed nightly by the GitHub Action and materialized in `_sources/`.
+Windows package installation is centralized in the `windows_scoop` role; `home/scoop/buckets/mygames/bucket` holds hand-written game manifests. Arch `*-bin` replacements come from nvfetcher pins in `nvfetcher.toml`, refreshed nightly by the GitHub Action and materialized in `_sources/`. The `sbsrf` Rime schema bundle uses the same pin for both the Arch and Windows playbooks, so a release bump is picked up by the nightly refresh instead of a hardcoded version.
 
 ## Secrets
 

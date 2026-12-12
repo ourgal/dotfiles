@@ -151,6 +151,11 @@
       when: windows_default_input_method_enabled | bool
       tags:
         - input
+    - role: windows_rime_sbsrf
+      when: windows_rime_sbsrf_enabled | bool
+      tags:
+        - input
+        - sbsrf
 - name: Configure windows game user
   hosts: all
   remote_user: game

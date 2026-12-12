@@ -30,6 +30,12 @@ src.github = "5rahim/seanime"
 src.prefix = "v"
 fetch.url = "https://github.com/5rahim/seanime/releases/download/v$ver/seanime-$ver_MacOS_x86_64.tar.gz"
 
+# sbsrf: date-stamped Rime schema bundle (tags have no v prefix). Its pin is
+# consumed by both the Arch fcitx5 role and the Windows Weasel Rime role.
+[sbsrf]
+src.github = "sbsrf/sbsrf"
+fetch.url = "https://github.com/sbsrf/sbsrf/releases/download/$ver/sbsrf.zip"
+
 [tuios]
 src.github = "Gaurav-Gosain/tuios"
 src.prefix = "v"

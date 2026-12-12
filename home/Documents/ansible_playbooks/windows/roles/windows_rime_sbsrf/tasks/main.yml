@@ -1,0 +1,91 @@
+---
+- name: Ensure the sbsrf state directory exists
+  ansible.windows.win_file:
+    path: "{{ windows_rime_sbsrf_state_dir }}"
+    state: directory
+  when: windows_rime_sbsrf_enabled | bool
+  tags:
+    - input
+    - sbsrf
+
+- name: Download the 声笔系列码 (sbsrf) schemas
+  ansible.windows.win_get_url:
+    url: "{{ windows_rime_sbsrf_pin.src.url }}"
+    dest: "{{ windows_rime_sbsrf_state_dir }}\\sbsrf-{{ windows_rime_sbsrf_pin.version }}.zip"
+    force: false
+  when: windows_rime_sbsrf_enabled | bool
+  tags:
+    - input
+    - sbsrf
+    - download
+
+- name: Verify the sbsrf archive against the nvfetcher pin
+  ansible.windows.win_shell: |
+    $ErrorActionPreference = 'Stop'
+    $sri = '{{ windows_rime_sbsrf_pin.src.sha256 }}'
+    if (-not $sri.StartsWith('sha256-')) { throw "Unsupported nvfetcher checksum: $sri" }
+    $expected = -join ([Convert]::FromBase64String($sri.Substring(7)) | ForEach-Object { $_.ToString('x2') })
+    $actual = (Get-FileHash -Algorithm SHA256 -Path '{{ windows_rime_sbsrf_state_dir }}\sbsrf-{{ windows_rime_sbsrf_pin.version }}.zip').Hash.ToLowerInvariant()
+    if ($actual -ne $expected) { throw "sbsrf archive checksum mismatch: expected $expected, got $actual" }
+  changed_when: false
+  when: windows_rime_sbsrf_enabled | bool
+  tags:
+    - input
+    - sbsrf
+
+- name: Check the installed sbsrf version
+  ansible.windows.win_shell: |
+    if (Test-Path '{{ windows_rime_sbsrf_state_dir }}\.installed-{{ windows_rime_sbsrf_pin.version }}') {
+      'installed'
+    }
+  register: windows_rime_sbsrf_installed
+  changed_when: false
+  when: windows_rime_sbsrf_enabled | bool
+  tags:
+    - input
+    - sbsrf
+
+# Weasel's *.custom.yaml files belong to chezmoi. Extract entry by entry so
+# the upstream multi-schema copies cannot overwrite them (win_unzip has no
+# exclude option). A refreshed nvfetcher pin changes the versioned archive and
+# marker, so a new upstream release triggers a redeploy automatically.
+- name: Deploy the sbsrf schemas into the Weasel Rime directory
+  when:
+    - windows_rime_sbsrf_enabled | bool
+    - (windows_rime_sbsrf_installed.stdout | default('') | trim) != 'installed'
+  tags:
+    - input
+    - sbsrf
+  block:
+    - name: Ensure the Rime user directory exists
+      ansible.windows.win_file:
+        path: "{{ windows_rime_sbsrf_rime_dir }}"
+        state: directory
+
+    - name: Extract the sbsrf schemas without overwriting custom configs
+      ansible.windows.win_shell: |
+        $ErrorActionPreference = 'Stop'
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [System.IO.Compression.ZipFile]::OpenRead('{{ windows_rime_sbsrf_state_dir }}\sbsrf-{{ windows_rime_sbsrf_pin.version }}.zip')
+        try {
+          foreach ($entry in $zip.Entries) {
+            if ($entry.FullName -like '*.custom.yaml') { continue }
+            $target = Join-Path '{{ windows_rime_sbsrf_rime_dir }}' $entry.FullName
+            if ($entry.FullName.EndsWith('/')) {
+              New-Item -ItemType Directory -Path $target -Force | Out-Null
+            } else {
+              $parent = Split-Path -Parent $target
+              if ($parent -and -not (Test-Path $parent)) {
+                New-Item -ItemType Directory -Path $parent -Force | Out-Null
+              }
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+            }
+          }
+        } finally {
+          $zip.Dispose()
+        }
+
+    - name: Record the installed sbsrf version
+      ansible.windows.win_copy:
+        dest: "{{ windows_rime_sbsrf_state_dir }}\\.installed-{{ windows_rime_sbsrf_pin.version }}"
+        content: "{{ windows_rime_sbsrf_pin.version }}"

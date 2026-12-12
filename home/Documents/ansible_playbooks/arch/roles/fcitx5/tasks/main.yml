@@ -61,3 +61,56 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"
+
+- name: Create the fcitx5 setup state directory
+  ansible.builtin.file:
+    path: "{{ fcitx5_sbsrf_state_dir }}"
+    state: directory
+    mode: "0755"
+  when: fcitx5_sbsrf | bool
+  tags:
+    - fcitx5
+    - rime
+
+- name: Download the 声笔系列码 (sbsrf) schemas
+  ansible.builtin.get_url:
+    url: "{{ fcitx5_sbsrf_pin.src.url }}"
+    dest: "{{ fcitx5_sbsrf_state_dir }}/sbsrf-{{ fcitx5_sbsrf_pin.version }}.zip"
+    checksum: "sha256:{{ fcitx5_sbsrf_pin.src.sha256 | sri_sha256_hex }}"
+    mode: "0644"
+    timeout: 1800
+  when: fcitx5_sbsrf | bool
+  tags:
+    - fcitx5
+    - rime
+    - download
+
+# *.custom.yaml belongs to chezmoi; the upstream multi-schema copy must not
+# overwrite it. `unarchive` puts extra_opts before the archive path, which
+# unzip rejects, so use command with an explicit argv instead.
+- name: Deploy the sbsrf schemas into the Rime user directory
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/unzip
+      - -o
+      - "{{ fcitx5_sbsrf_state_dir }}/sbsrf-{{ fcitx5_sbsrf_pin.version }}.zip"
+      - -d
+      - "{{ fcitx5_rime_user_dir }}"
+      - -x
+      - "*.custom.yaml"
+    creates: "{{ fcitx5_sbsrf_state_dir }}/.sbsrf-{{ fcitx5_sbsrf_pin.version }}-installed"
+  when: fcitx5_sbsrf | bool
+  tags:
+    - fcitx5
+    - rime
+
+- name: Mark the sbsrf schemas as deployed
+  ansible.builtin.file:
+    path: "{{ fcitx5_sbsrf_state_dir }}/.sbsrf-{{ fcitx5_sbsrf_pin.version }}-installed"
+    state: touch
+    modification_time: preserve
+    mode: "0644"
+  when: fcitx5_sbsrf | bool
+  tags:
+    - fcitx5
+    - rime

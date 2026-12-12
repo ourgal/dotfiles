@@ -1,0 +1,8 @@
+---
+windows_rime_sbsrf_enabled: true
+# Version and URL come from the shared nvfetcher pin, refreshed daily by
+# .github/workflows/nvfetcher.yaml. Ansible only consumes generated.json.
+windows_rime_sbsrf_sources: "{{ ansible_facts.user_dir }}\\.local\\share\\chezmoi\\_sources\\generated.json"  # noqa: yaml[line-length]
+windows_rime_sbsrf_pin: "{{ (lookup('file', windows_rime_sbsrf_sources) | from_json)['sbsrf'] }}"  # noqa: yaml[line-length]
+windows_rime_sbsrf_state_dir: "{{ ansible_facts.user_dir }}\\AppData\\Local\\rime-sbsrf"
+windows_rime_sbsrf_rime_dir: "{{ ansible_facts.user_dir }}\\AppData\\Roaming\\Rime"
