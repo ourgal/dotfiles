@@ -10,7 +10,9 @@
 !.hermes/plugins/**
 {{ end }}
 
-# Shared agent skills (canonical source: .chezmoitemplates/commit-skill.md).
+# Shared agent skills live in chezmoi only off Windows;
+# the windows_agent_skills Ansible role owns them on Windows.
+{{ if ne .chezmoi.os "windows" }}
 !.claude/
 !.claude/skills/
 !.claude/skills/**
@@ -24,6 +26,7 @@
 !.agents/
 !.agents/skills/
 !.agents/skills/**
+{{ end }}
 
 # CodeBuddy Code: MCP server config, hooks, and the agent hook scripts.
 !.codebuddy/
@@ -108,9 +111,7 @@ AppData/Local/*
 
 !AppData/Local/hermes/
 AppData/Local/hermes/*
-!AppData/Local/hermes/skills/
-!AppData/Local/hermes/skills/**
-# Hermes on Windows reads %LOCALAPPDATA%\hermes\skills, not ~/.hermes/skills.
+# Windows Hermes skills are installed by the windows_agent_skills role.
 .hermes/skills/
 .hermes/skills/**
 {{ if lookPath "hermes" -}}

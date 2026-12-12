@@ -142,6 +142,10 @@
       when: windows_dsh_enabled | default(true) | bool
       tags:
         - dsh
+    - role: windows_agent_skills
+      when: windows_agent_skills_enabled | default(true) | bool
+      tags:
+        - skills
     - role: windows_env
     - role: windows_default_input_method
       when: windows_default_input_method_enabled | bool

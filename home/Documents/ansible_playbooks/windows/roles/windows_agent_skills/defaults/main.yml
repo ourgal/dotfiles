@@ -1,0 +1,11 @@
+---
+windows_agent_skills_enabled: true
+
+# Shared skill tree installed into each coding agent's skills directory.
+# Hermes keeps skills under a category folder; the other agents read them directly.
+windows_agent_skills_targets:
+  - '{{ ansible_facts.user_dir }}\.claude\skills'
+  - '{{ ansible_facts.user_dir }}\.codex\skills'
+  - '{{ ansible_facts.user_dir }}\.agents\skills'
+  - '{{ ansible_facts.user_dir }}\.omp\agent\skills'
+  - '{{ ansible_facts.user_dir }}\AppData\Local\hermes\skills\software-development'

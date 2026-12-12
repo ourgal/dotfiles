@@ -1,0 +1,9 @@
+---
+- name: Install coding-agent skills
+  ansible.windows.win_copy:
+    src: skills/
+    dest: '{{ item }}'
+    recurse: yes
+  loop: '{{ windows_agent_skills_targets }}'
+  tags:
+    - skills
