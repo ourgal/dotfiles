@@ -3,6 +3,12 @@ windows_dsh_enabled: true
 # DSH plugin packages for the web profile.
 windows_dsh_profile: web
 windows_dsh_plugins:
+  - name: "@deepseek-ai/dsh-hooks-claude-code"
+    version: "0.2.2-rc.5"
+  - name: "@deepseek-ai/dsh-hook-protocol"
+    version: "0.2.2-rc.5"
+  - name: "@deepseek-ai/dsh-llm"
+    version: "0.2.2-rc.5"
   - name: "@eternalheart/dsh-git-commit"
     version: "^2.2.0"
   - name: "@liustack/modsearch"

@@ -39,15 +39,18 @@
 !.codebuddy/hooks/mnemosyne-session-end.sh
 !.codebuddy/hooks/notify-stop.sh
 
-# DeepSeek Harness (dsh): manage only the MCP patch row; generated files stay local.
+# DeepSeek Harness (dsh): manage hook config/scripts plus the MCP patch row;
+# generated files stay local.
 {{ if lookPath "dsh" -}}
 !.dsh/
 .dsh/*
+!.dsh/hooks.json
 !.dsh/profiles/
 .dsh/profiles/*
 !.dsh/profiles/web/
 .dsh/profiles/web/*
 !.dsh/profiles/web/cordis.patch.yml
+!.dsh/profiles/web/notify-approvals.mjs
 {{ end -}}
 
 {{ if or (lookPath "bash") (lookPath "git-bash") }}

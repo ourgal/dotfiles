@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": {{ printf "%s %s \"DeepSeek Harness\" \"Answer complete\" >/dev/null 2>&1 || true" (lookPath "bash" | replace "\\" "/") (joinPath .chezmoi.homeDir ".local" "bin" "notify-agent-done" | replace "\\" "/") | toJson }},
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
