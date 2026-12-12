@@ -127,18 +127,6 @@ AppData/Local/hermes/mnemosyne/data/*
 !AppData/Local/hermes/mnemosyne/data/config.yaml
 {{ end -}}
 
-# DeepSeek Harness (dsh): manage plugin declarations and profile config only.
-# node_modules and credentials are installed/generated locally, never managed.
-{{ if lookPath "dsh" -}}
-!.dsh/
-.dsh/*
-!.dsh/profiles/
-.dsh/profiles/*
-!.dsh/profiles/web/
-.dsh/profiles/web/*
-!.dsh/profiles/web/cordis.patch.yml
-!.dsh/profiles/web/compatibility.json
-{{ end -}}
 
 {{ if eq .chezmoi.os "windows" -}}
 !AppData/Local/seanime-cli/
