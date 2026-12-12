@@ -4,6 +4,7 @@
   Only the keys below are managed here (values recommended by the Hermes hook docs).
   Everything else - model, providers, security, gateway, toolsets - is written by
   Hermes itself and is preserved as-is. Managed keys win over what is already there.
+  agent.agent_cache bounds cached gateway transcripts, the largest RSS grower.
 */ -}}
 {{- $stdin := fromYaml .chezmoi.stdin -}}
 {{- $stdin = unset $stdin "hooks" -}}
@@ -11,6 +12,10 @@
 {{- $enabled := append (default (list) (dig "plugins" "enabled" (list) $stdin)) "disk-cleanup" | uniq -}}
 {{- $managed := dict
       "plugins" (dict "enabled" $enabled)
+      "agent" (dict "agent_cache" (dict
+              "max_size" 32
+              "idle_ttl_secs" 900
+              "memory_high_mb" 4096))
       "lsp" (dict "servers" (dict "biome" (dict
               "description" "JSON — Biome (lint + format)"
               "command" (list "biome" "lsp-proxy")
