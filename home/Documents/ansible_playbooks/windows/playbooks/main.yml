@@ -138,6 +138,10 @@
     - role: windows_npm
       tags:
         - npm
+    - role: windows_dsh
+      when: windows_dsh_enabled | default(true) | bool
+      tags:
+        - dsh
     - role: windows_env
     - role: windows_default_input_method
       when: windows_default_input_method_enabled | bool

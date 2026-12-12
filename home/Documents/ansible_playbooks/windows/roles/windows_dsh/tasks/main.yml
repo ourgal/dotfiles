@@ -1,0 +1,15 @@
+---
+- name: List installed DSH plugins
+  ansible.windows.win_shell: "dsh plugin --profile {{ windows_dsh_profile }} list"
+  register: windows_dsh_plugins_installed
+  changed_when: false
+  tags:
+    - dsh
+
+- name: Install DSH plugins
+  ansible.windows.win_shell: 'dsh plugin --profile {{ windows_dsh_profile }} add "{{ item.name }}@{{ item.version }}"'
+  loop: "{{ windows_dsh_plugins }}"
+  when: item.name not in windows_dsh_plugins_installed.stdout
+  tags:
+    - pkg
+    - dsh
