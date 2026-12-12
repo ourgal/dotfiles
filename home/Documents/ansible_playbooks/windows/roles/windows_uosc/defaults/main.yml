@@ -1,0 +1,8 @@
+---
+windows_uosc_enabled: true
+# The uosc git checkout is managed by chezmoi externals; the Ziggy binaries are
+# built from it because the release archive is not used on Windows.
+windows_uosc_repo_dir: "{{ ansible_facts.user_dir }}\\.local\\share\\repos\\uosc"
+windows_uosc_config_dir: "{{ ansible_facts.user_dir }}\\scoop\\persist\\mpv\\portable_config"
+windows_uosc_state_dir: "{{ ansible_facts.user_dir }}\\AppData\\Local\\uosc-setup"
+windows_uosc_go_proxy: https://goproxy.cn

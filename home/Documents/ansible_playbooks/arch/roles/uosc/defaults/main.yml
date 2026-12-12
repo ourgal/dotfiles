@@ -1,0 +1,8 @@
+---
+uosc_enabled: true
+# Follow the upstream latest release. The archive checksum decides whether the
+# installed copy is stale, so a new release is picked up without editing vars.
+uosc_zip_url: https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
+uosc_conf_url: https://github.com/tomasklaen/uosc/releases/latest/download/uosc.conf
+uosc_config_dir: "{{ ansible_facts.user_dir }}/.config/mpv"
+uosc_state_dir: "{{ ansible_facts.user_dir }}/.local/share/uosc-setup"

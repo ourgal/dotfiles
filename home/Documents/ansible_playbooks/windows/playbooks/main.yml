@@ -156,6 +156,12 @@
       tags:
         - input
         - sbsrf
+    # No role-level `when`: the role itself removes the uosc junctions when
+    # windows_uosc_enabled is false, matching the old chezmoi script.
+    - role: windows_uosc
+      tags:
+        - mpv
+        - uosc
 - name: Configure windows game user
   hosts: all
   remote_user: game

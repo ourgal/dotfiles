@@ -1,0 +1,89 @@
+---
+- name: Create the uosc state directory
+  ansible.builtin.file:
+    path: "{{ uosc_state_dir }}"
+    state: directory
+    mode: "0755"
+  when: uosc_enabled | bool
+  tags:
+    - mpv
+    - uosc
+
+- name: Download the latest uosc release archive
+  ansible.builtin.get_url:
+    url: "{{ uosc_zip_url }}"
+    dest: "{{ uosc_state_dir }}/uosc.zip"
+    mode: "0644"
+    force: true
+    timeout: 1800
+  when: uosc_enabled | bool
+  tags:
+    - mpv
+    - uosc
+    - download
+
+# A fresh download every run is cheap; the checksum is what decides whether
+# the installed copy needs replacing.
+- name: Fingerprint the uosc release archive
+  ansible.builtin.stat:
+    path: "{{ uosc_state_dir }}/uosc.zip"
+    get_checksum: true
+    checksum_algorithm: sha256
+  register: uosc_archive
+  when: uosc_enabled | bool
+  tags:
+    - mpv
+    - uosc
+
+- name: Check the installed uosc archive checksum
+  ansible.builtin.stat:
+    path: "{{ uosc_state_dir }}/.installed-{{ uosc_archive.stat.checksum }}"
+  register: uosc_installed
+  when: uosc_enabled | bool
+  tags:
+    - mpv
+    - uosc
+
+- name: Deploy uosc into the mpv config directory
+  when:
+    - uosc_enabled | bool
+    - not uosc_installed.stat.exists
+  tags:
+    - mpv
+    - uosc
+  block:
+    - name: Ensure the mpv config directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ uosc_config_dir }}"
+        - "{{ uosc_config_dir }}/scripts"
+        - "{{ uosc_config_dir }}/fonts"
+        - "{{ uosc_config_dir }}/script-opts"
+
+    # Keep script-opts/uosc.conf from being replaced by the release default.
+    - name: Extract the uosc release archive
+      ansible.builtin.unarchive:
+        src: "{{ uosc_state_dir }}/uosc.zip"
+        dest: "{{ uosc_config_dir }}"
+        remote_src: true
+        exclude:
+          - script-opts/uosc.conf
+      tags:
+        - download
+
+    - name: Install the default uosc config when one is absent
+      ansible.builtin.get_url:
+        url: "{{ uosc_conf_url }}"
+        dest: "{{ uosc_config_dir }}/script-opts/uosc.conf"
+        mode: "0644"
+      tags:
+        - download
+
+    - name: Record the installed uosc archive checksum
+      ansible.builtin.copy:
+        content: "{{ uosc_archive.stat.checksum }}\n"
+        dest: "{{ uosc_state_dir }}/.installed-{{ uosc_archive.stat.checksum }}"
+        mode: "0644"

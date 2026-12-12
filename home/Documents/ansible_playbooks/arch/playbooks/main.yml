@@ -165,3 +165,8 @@
       when: maple_fonts_enabled | default(true) | bool
     - role: nerd_fonts
       when: nerd_fonts_enabled | default(true) | bool
+    - role: uosc
+      when: uosc_enabled | default(true) | bool
+      tags:
+        - mpv
+        - uosc

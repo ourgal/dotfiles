@@ -1,0 +1,150 @@
+---
+- name: Check the mpv portable config directory
+  ansible.windows.win_stat:
+    path: "{{ windows_uosc_config_dir }}"
+  register: windows_uosc_config
+  tags:
+    - mpv
+    - uosc
+
+- name: Check whether Go is installed
+  ansible.windows.win_shell: go version
+  register: windows_uosc_go
+  changed_when: false
+  failed_when: false
+  tags:
+    - mpv
+    - uosc
+
+- name: Fingerprint the local ziggy sources
+  ansible.windows.win_shell: |
+    $ErrorActionPreference = 'Stop'
+    $dir = '{{ windows_uosc_repo_dir }}\src\ziggy'
+    if (-not (Test-Path -LiteralPath $dir)) {
+      throw "uosc checkout not found at '{{ windows_uosc_repo_dir }}'"
+    }
+    $files = Get-ChildItem -LiteralPath $dir -Recurse -Filter '*.go' -File
+    if (-not $files) { throw "No ziggy Go sources found in $dir" }
+    $hashes = $files | Get-FileHash -Algorithm SHA256 | Select-Object -ExpandProperty Hash
+    # Fold the per-file hashes into one short digest for the marker filename.
+    $combined = ($hashes | Sort-Object) -join ''
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+      $bytes = [System.Text.Encoding]::UTF8.GetBytes($combined)
+      -join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+    } finally {
+      $sha.Dispose()
+    }
+  register: windows_uosc_ziggy_hash
+  changed_when: false
+  when:
+    - windows_uosc_enabled | bool
+    - windows_uosc_config.stat.exists
+    - windows_uosc_go.rc == 0
+  tags:
+    - mpv
+    - uosc
+
+- name: Check the built ziggy marker
+  ansible.windows.win_stat:
+    path: "{{ windows_uosc_state_dir }}\\.ziggy-built-{{ windows_uosc_ziggy_hash.stdout | trim }}"
+  register: windows_uosc_ziggy_built
+  when:
+    - windows_uosc_enabled | bool
+    - windows_uosc_config.stat.exists
+    - windows_uosc_go.rc == 0
+  tags:
+    - mpv
+    - uosc
+
+- name: Build ziggy when its sources changed
+  when:
+    - windows_uosc_enabled | bool
+    - windows_uosc_config.stat.exists
+    - windows_uosc_go.rc == 0
+    - not windows_uosc_ziggy_built.stat.exists
+  tags:
+    - mpv
+    - uosc
+  block:
+    - name: Ensure the uosc state directory exists
+      ansible.windows.win_file:
+        path: "{{ windows_uosc_state_dir }}"
+        state: directory
+
+    - name: Build the uosc ziggy binaries
+      ansible.windows.win_shell: |
+        $ErrorActionPreference = 'Stop'
+        Push-Location '{{ windows_uosc_repo_dir }}'
+        try {
+          ./tools/build.ps1 ziggy placeholder
+        } finally {
+          Pop-Location
+        }
+      environment:
+        GOPROXY: "{{ windows_uosc_go_proxy }},direct"
+
+    - name: Record the ziggy build
+      ansible.windows.win_copy:
+        dest: "{{ windows_uosc_state_dir }}\\.ziggy-built-{{ windows_uosc_ziggy_hash.stdout | trim }}"
+        content: "{{ windows_uosc_ziggy_hash.stdout | trim }}"
+
+- name: Link uosc scripts and fonts into the mpv portable config
+  ansible.windows.win_shell: |
+    $ErrorActionPreference = 'Stop'
+    $changed = $false
+    $pairs = @(
+      @{ Source = '{{ windows_uosc_config_dir }}\scripts\uosc'; Target = '{{ windows_uosc_repo_dir }}\src\uosc' },
+      @{ Source = '{{ windows_uosc_config_dir }}\fonts'; Target = '{{ windows_uosc_repo_dir }}\src\fonts' }
+    )
+    foreach ($pair in $pairs) {
+      $item = Get-Item -LiteralPath $pair.Source -Force -ErrorAction SilentlyContinue
+      if ($item -and $item.LinkType -ne 'Junction') {
+        throw "Refusing to replace non-junction path $($pair.Source)"
+      }
+      if ($item -and $item.Target -ne $pair.Target) {
+        Remove-Item -LiteralPath $pair.Source -Force
+        $item = $null
+        $changed = $true
+      }
+      if (-not $item) {
+        $parent = Split-Path -Parent $pair.Source
+        if (-not (Test-Path -LiteralPath $parent)) {
+          New-Item -ItemType Directory -Path $parent -Force | Out-Null
+        }
+        New-Item -ItemType Junction -Path $pair.Source -Target $pair.Target | Out-Null
+        $changed = $true
+      }
+    }
+    if ($changed) { 'changed' } else { 'ok' }
+  register: windows_uosc_junctions
+  changed_when: (windows_uosc_junctions.stdout | trim) == 'changed'
+  when:
+    - windows_uosc_enabled | bool
+    - windows_uosc_config.stat.exists
+    - windows_uosc_go.rc == 0
+  tags:
+    - mpv
+    - uosc
+
+- name: Remove uosc junctions when disabled
+  ansible.windows.win_shell: |
+    $ErrorActionPreference = 'Stop'
+    $changed = $false
+    foreach ($source in @(
+      '{{ windows_uosc_config_dir }}\scripts\uosc',
+      '{{ windows_uosc_config_dir }}\fonts'
+    )) {
+      $item = Get-Item -LiteralPath $source -Force -ErrorAction SilentlyContinue
+      if ($item -and $item.LinkType -eq 'Junction') {
+        Remove-Item -LiteralPath $source -Force
+        $changed = $true
+      }
+    }
+    if ($changed) { 'changed' } else { 'ok' }
+  register: windows_uosc_removed
+  changed_when: (windows_uosc_removed.stdout | trim) == 'changed'
+  when: not (windows_uosc_enabled | bool)
+  tags:
+    - mpv
+    - uosc
