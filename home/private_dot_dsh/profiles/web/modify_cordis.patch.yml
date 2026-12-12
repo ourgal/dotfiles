@@ -1,0 +1,35 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Manage only the Mnemosyne MCP insert patch; other patches and settings
+  in cordis.patch.yml are preserved. Command and HERMES_HOME match the
+  shared agent MCP config in .chezmoitemplates/modify_mcp.
+*/ -}}
+{{- $entries := fromYaml .chezmoi.stdin -}}
+{{- $managedID := "mnemosyne-mcp" -}}
+{{- $rest := list -}}
+{{- range $entry := $entries -}}
+{{-   $keep := true -}}
+{{-   range $row := (default (list) (dig "insert" (list) $entry)) -}}
+{{-     if eq (default "" (dig "id" "" $row)) $managedID -}}
+{{-       $keep = false -}}
+{{-     end -}}
+{{-   end -}}
+{{-   if $keep -}}
+{{-     $rest = append $rest $entry -}}
+{{-   end -}}
+{{- end -}}
+{{- $enabled := has .chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) .)) -}}
+{{- if $enabled -}}
+{{-   $hermesHome := "" -}}
+{{-   $cmd := "" -}}
+{{-   if eq .chezmoi.os "windows" -}}
+{{-     $hermesHome = joinPath .chezmoi.homeDir "AppData" "Local" "hermes" -}}
+{{-     $cmd = joinPath $hermesHome ".mnemosyne" "venv" "Scripts" "mnemosyne.exe" -}}
+{{-   else -}}
+{{-     $hermesHome = joinPath .chezmoi.homeDir ".hermes" -}}
+{{-     $cmd = joinPath .chezmoi.homeDir ".local" "bin" "mnemosyne" -}}
+{{-   end -}}
+{{-   $row := dict "id" $managedID "name" "@deepseek-ai/dsh-mcp-client" "config" (dict "serverName" "mnemosyne" "transport" "stdio" "command" ($cmd | replace "\\" "/") "args" (list "mcp") "env" (dict "HERMES_HOME" ($hermesHome | replace "\\" "/"))) -}}
+{{-   $rest = append $rest (dict "insert" (list $row)) -}}
+{{- end -}}
+{{ $rest | toYaml -}}
