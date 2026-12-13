@@ -20,9 +20,10 @@
 - name: Store PPPoE credentials
   become: true
   when: pppoe_username | length > 0
+  loop: [pap, chap]
   ansible.builtin.template:
-    src: pap-secrets.j2
-    dest: /etc/ppp/pap-secrets
+    src: "{{ item }}-secrets.j2"
+    dest: "/etc/ppp/{{ item }}-secrets"
     owner: root
     group: root
     mode: '0600'

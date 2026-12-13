@@ -1,10 +1,11 @@
-plugin pppoe.so {{ pppoe_wan_interface }}
+plugin pppoe.so
+{{ pppoe_wan_interface }}
 name "{{ pppoe_username }}"
 {% if pppoe_ipv6 %}
 +ipv6 ipv6cp-use-ipaddr
 {% endif %}
+usepeerdns
 persist
-maxfail 0
-holdoff 5
-noipdefault
 defaultroute
+hide-password
+noauth
