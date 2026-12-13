@@ -128,10 +128,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.5.1";
+    version = "19.6.0";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-linux-x64";
-      sha256 = "sha256-yH1FUgjiuweH9e3ik4QnKv8LG+gz/jA8xTwNSUqJMUg=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.6.0/omp-linux-x64";
+      sha256 = "sha256-fipc6Df5kkt/fz+9X3RXf9zPCPl+QodtRIFHLifCbXw=";
     };
   };
   pi-coding-agent = {
@@ -152,10 +152,10 @@
   };
   sbsrf = {
     pname = "sbsrf";
-    version = "20261016";
+    version = "20261116";
     src = fetchurl {
-      url = "https://github.com/sbsrf/sbsrf/releases/download/20261016/sbsrf.zip";
-      sha256 = "sha256-cKF7m944vClywqdNnegBHO2dmWcNugKbpKpSRP5eme0=";
+      url = "https://github.com/sbsrf/sbsrf/releases/download/20261116/sbsrf.zip";
+      sha256 = "sha256-qhGXW4tcBWWEyCh47qOO7ys7zzDWetcfzauWjtRFapo=";
     };
   };
   seanime = {
