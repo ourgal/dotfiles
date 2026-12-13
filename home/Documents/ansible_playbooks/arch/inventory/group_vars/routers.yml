@@ -56,6 +56,8 @@ tailscale_lan_subnet: 192.168.123.0/24
 pppoe_enabled: false
 pppoe_wan_interface: enp3s0
 
+# Default-deny ufw blocks LAN hosts from reaching the WAN through this router.
+ufw_enabled: false
 # modules/nixos/router + dnsmasq + avahi firewall holes.
 ufw_allowed_tcp_ports: "{{ router_firewall_ports + [53] }}"
 ufw_allowed_udp_ports: "{{ router_firewall_ports + [53, 67, 68, 5353] }}"

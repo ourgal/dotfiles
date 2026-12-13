@@ -13,6 +13,17 @@
       honk:
         service: honk
         binary: /usr/local/bin/honk-core
+  pre_tasks:
+    # A switched-off role is skipped, so stop the unit an earlier run left on.
+    - name: Stop and disable ufw when its role is switched off
+      become: true
+      ansible.builtin.systemd_service:
+        name: ufw
+        enabled: false
+        state: stopped
+      when: not (ufw_enabled | default(true) | bool)
+      failed_when: false
+      tags: [service]
   roles:
     - role: router
       when: router_enabled | default(false) | bool
