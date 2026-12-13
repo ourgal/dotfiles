@@ -60,6 +60,12 @@ avahi_enabled: true
 tailscale_enabled: true
 tailscale_advertise_routes: true
 tailscale_lan_subnet: 192.168.123.0/24
+# The router is the subnet router for its own LAN, so tailscaled accepts a
+# route for 192.168.123.0/24 into table 52. Keep the router's own replies to
+# LAN peers on enp2s0 (rule 5260 beats Tailscale's 5270); tailnet-originated
+# forwarded traffic is already handled by Tailscale's fwmark rule 5210.
+tailscale_lan_priority_enabled: true
+tailscale_lan_priority_source: "{{ router_lan_ipv4 }}"
 
 # Wired router has no WiFi for presence control; manage the service directly.
 mihomo_enabled: true

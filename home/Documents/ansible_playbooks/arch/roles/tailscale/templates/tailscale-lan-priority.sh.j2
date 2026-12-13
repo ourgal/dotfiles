@@ -1,0 +1,14 @@
+#!/bin/sh
+# Keep the router's own replies to its LAN on the physical NIC. tailscaled
+# installs rule 5270 -> table 52 for the advertised subnet, which otherwise
+# swallows those replies. Forwarded tailnet traffic matches Tailscale's earlier
+# fwmark rule 5210 and stays unaffected.
+set -eu
+
+src='{{ rule_src }}'
+net='{{ rule_net }}'
+prio='{{ rule_prio }}'
+
+if ! ip rule list | grep -q "from $src to $net lookup main"; then
+    ip rule add priority "$prio" from "$src" to "$net" lookup main
+fi

@@ -47,3 +47,64 @@
          + (['--advertise-routes=' ~ tailscale_lan_subnet] if tailscale_advertise_routes | bool else []) }}
   no_log: true
   changed_when: true
+
+- name: Configure the LAN priority policy rule
+  become: true
+  when: tailscale_lan_priority_enabled | default(false) | bool
+  block:
+    - name: Check the LAN priority rule has a source and subnet
+      ansible.builtin.assert:
+        that:
+          - tailscale_lan_priority_source | default('') | length > 0
+          - tailscale_lan_priority_subnet | default('') | length > 0
+        fail_msg: >-
+          tailscale_lan_priority_source and tailscale_lan_priority_subnet must
+          be set when tailscale_lan_priority_enabled is true
+
+    - name: Install the LAN priority policy rule script
+      ansible.builtin.template:
+        src: tailscale-lan-priority.sh.j2
+        dest: /usr/local/bin/tailscale-lan-priority
+        owner: root
+        group: root
+        mode: '0755'
+      vars:
+        rule_src: "{{ tailscale_lan_priority_source }}"
+        rule_net: "{{ tailscale_lan_priority_subnet }}"
+        rule_prio: "{{ tailscale_lan_priority }}"
+
+    - name: Install the LAN priority policy rule unit
+      ansible.builtin.template:
+        src: tailscale-lan-priority.service.j2
+        dest: /etc/systemd/system/tailscale-lan-priority.service
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Enable and start the LAN priority policy rule unit
+      ansible.builtin.systemd_service:
+        name: tailscale-lan-priority.service
+        daemon_reload: true
+        enabled: true
+        state: started
+
+- name: Remove the LAN priority policy rule
+  become: true
+  when: not (tailscale_lan_priority_enabled | default(false) | bool)
+  block:
+    - name: Stop and disable the LAN priority policy rule unit
+      ansible.builtin.systemd_service:
+        name: tailscale-lan-priority.service
+        enabled: false
+        state: stopped
+      failed_when: false
+
+    - name: Delete the LAN priority policy rule script
+      ansible.builtin.file:
+        path: /usr/local/bin/tailscale-lan-priority
+        state: absent
+
+    - name: Delete the LAN priority policy rule unit
+      ansible.builtin.file:
+        path: /etc/systemd/system/tailscale-lan-priority.service
+        state: absent

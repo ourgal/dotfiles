@@ -18,6 +18,15 @@ tailscale_lan_subnet: >-
       ansible_facts.get('default_ipv4', {}).get('netmask', '255.255.255.0'))
      | ansible.utils.ipaddr('network/prefix') }}
 
+# Prefer the main routing table for the local LAN. Without this, a node that
+# advertises and accepts the same LAN subnet installs it in Tailscale's table
+# 52, and rule 5270 sends its own LAN replies into tailscale0, making it
+# unpingable from the LAN. Enabled on the router; source is its LAN address.
+tailscale_lan_priority_enabled: false
+tailscale_lan_priority: 5260
+tailscale_lan_priority_source: ''
+tailscale_lan_priority_subnet: "{{ tailscale_lan_subnet }}"
+
 tailscale_up_args:
   - --accept-routes
   - --advertise-exit-node

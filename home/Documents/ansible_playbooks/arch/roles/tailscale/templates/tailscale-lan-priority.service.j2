@@ -1,0 +1,14 @@
+[Unit]
+Description=Prefer the main routing table for the local LAN over Tailscale subnet routes
+After=tailscaled.service network-online.target
+Wants=network-online.target
+# tailscaled rebuilds its policy rules on reconnect; re-assert ours on restart.
+PartOf=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/tailscale-lan-priority
+
+[Install]
+WantedBy=multi-user.target
