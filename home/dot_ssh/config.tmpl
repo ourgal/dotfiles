@@ -5,6 +5,9 @@ Host nuc
   Port 22
   User zxc
   HostName {{ if eq .chezmoi.hostname "nuc" }}localhost{{ else }}192.168.123.123{{ end }}
+Host router
+  HostName 192.168.123.1
+  User zxc
 Host bed
   Port 22
   User zxc

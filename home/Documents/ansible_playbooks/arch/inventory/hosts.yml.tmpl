@@ -17,3 +17,9 @@ ai_servers:
       llama_cpp_enabled: false
       exllamav3_enabled: false
       bonsai_enabled: false
+
+routers:
+  vars:
+    ansible_become_pass: {{ includeTemplate "secrets" . | fromToml | dig "password" "linux" "user" "" }}
+  hosts:
+    router:

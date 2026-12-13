@@ -39,7 +39,16 @@ dnsmasq_dhcp_enabled: true
 dnsmasq_dhcp_range: 192.168.123.100,192.168.123.249,24h
 dnsmasq_dhcp_gateway: 192.168.123.1
 dnsmasq_dhcp_dns: 192.168.123.1
-dnsmasq_dhcp_hosts: {}
+dnsmasq_dhcp_hosts:
+  nuc:
+    mac: '1c:69:7a:0b:ee:69'
+    ip: 192.168.123.123
+  surface:
+    mac: 'bc:83:85:18:42:df'
+    ip: 192.168.123.181
+  brix:
+    mac: 'e0:d5:5e:c6:60:b5'
+    ip: 192.168.123.206
 # Static reservations, e.g.:
 # dnsmasq_dhcp_hosts:
 #   brix: { mac: 'aa:bb:cc:dd:ee:ff', ip: 192.168.123.10 }
