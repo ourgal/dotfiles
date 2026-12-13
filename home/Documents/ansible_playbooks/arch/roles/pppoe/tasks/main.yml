@@ -1,0 +1,38 @@
+---
+- name: Install PPPoE packages
+  become: true
+  community.general.pacman:
+    name: "{{ pppoe_packages }}"
+    state: present
+    update_cache: true
+  tags: [pkg, pppoe]
+
+- name: Configure the PPPoE peer
+  become: true
+  ansible.builtin.template:
+    src: peer.j2
+    dest: "/etc/ppp/peers/{{ pppoe_peer }}"
+    owner: root
+    group: root
+    mode: '0600'
+  tags: [config, pppoe]
+
+- name: Store PPPoE credentials
+  become: true
+  when: pppoe_username | length > 0
+  ansible.builtin.template:
+    src: pap-secrets.j2
+    dest: /etc/ppp/pap-secrets
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+  tags: [config, pppoe]
+
+- name: Enable and start the PPPoE session
+  become: true
+  ansible.builtin.service:
+    name: "ppp@{{ pppoe_peer }}"
+    enabled: true
+    state: started
+  tags: [service, pppoe]

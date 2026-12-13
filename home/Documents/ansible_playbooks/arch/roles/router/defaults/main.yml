@@ -1,0 +1,16 @@
+---
+# Mirrors snowfall's modules/nixos/router and modules/nixos/bbr.
+router_enabled: false
+router_lan_interface: enp2s0
+router_wan_interface: enp3s0
+router_lan_ipv4: 192.168.123.1
+router_lan_prefix: 24
+router_lan_ipv6: fd5e:4f87:237::1
+router_lan_ipv6_prefix: 64
+router_ipv6: true
+router_bbr_enabled: false
+router_packages:
+  - iptables
+router_sysctl:
+  net.ipv4.conf.all.forwarding: 1
+  net.ipv6.conf.all.forwarding: 1

@@ -1,0 +1,8 @@
+# Managed by Ansible — mirrors snowfall's avahi module.
+[server]
+use-ipv4=yes
+use-ipv6=yes
+
+[publish]
+publish-addresses={{ 'yes' if avahi_publish_addresses else 'no' }}
+publish-workstation={{ 'yes' if avahi_publish_workstation else 'no' }}

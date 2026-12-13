@@ -1,0 +1,61 @@
+---
+- name: Install router packages
+  become: true
+  community.general.pacman:
+    name: "{{ router_packages }}"
+    state: present
+    update_cache: true
+  tags: [pkg, router]
+
+- name: Configure kernel forwarding and congestion control
+  become: true
+  ansible.builtin.template:
+    src: router.conf.j2
+    dest: /etc/sysctl.d/99-router.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Apply sysctl settings
+  tags: [config, router]
+
+- name: Load the tcp_bbr module persistently
+  become: true
+  when: router_bbr_enabled | bool
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/bbr.conf
+    content: |
+      tcp_bbr
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [config, router]
+
+- name: Configure the LAN interface
+  become: true
+  ansible.builtin.template:
+    src: lan.network.j2
+    dest: "/etc/systemd/network/20-{{ router_lan_interface }}.network"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart networking
+  tags: [config, router]
+
+- name: Configure the WAN interface
+  become: true
+  ansible.builtin.template:
+    src: wan.network.j2
+    dest: "/etc/systemd/network/20-{{ router_wan_interface }}.network"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart networking
+  tags: [config, router]
+
+- name: Enable systemd-networkd
+  become: true
+  ansible.builtin.service:
+    name: systemd-networkd
+    enabled: true
+    state: started
+  tags: [service, router]

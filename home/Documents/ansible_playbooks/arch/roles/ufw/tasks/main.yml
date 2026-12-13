@@ -1,12 +1,25 @@
 ---
-- name: Allow ssh through the firewall
+- name: Allow configured TCP ports through the firewall
   become: true
   community.general.ufw:
     rule: allow
-    port: "22"
+    port: "{{ item }}"
     proto: tcp
+  loop: "{{ ufw_allowed_tcp_ports }}"
+  tags: [config, ufw]
+
+- name: Allow configured UDP ports through the firewall
+  become: true
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: udp
+  loop: "{{ ufw_allowed_udp_ports }}"
+  when: ufw_allowed_udp_ports | length > 0
+  tags: [config, ufw]
 
 - name: Enable the firewall
   become: true
   community.general.ufw:
     state: enabled
+  tags: [service, ufw]

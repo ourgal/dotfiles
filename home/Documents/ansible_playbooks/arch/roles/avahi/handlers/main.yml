@@ -1,0 +1,6 @@
+---
+- name: Restart avahi-daemon
+  become: true
+  ansible.builtin.service:
+    name: avahi-daemon
+    state: restarted

@@ -1,0 +1,61 @@
+---
+# Mirrors the enabled aspects of systems/x86_64-linux/router/default.nix in the
+# snowfall repo. Add the Arch router host to the `routers` inventory group so
+# `make router` targets it.
+
+router_firewall_ports:
+  - 22
+  - 80
+  - 143
+  - 194
+  - 443
+  - 465
+  - 587
+  - 853
+  - 993
+  - 995
+  - 5222
+  - 8080
+  - 8443
+
+# modules/nixos/router + modules/nixos/bbr.
+router_enabled: true
+router_lan_interface: enp2s0
+router_wan_interface: enp3s0
+router_lan_ipv4: 192.168.123.1
+router_lan_prefix: 24
+router_lan_ipv6: fd5e:4f87:237::1
+router_lan_ipv6_prefix: 64
+router_bbr_enabled: true
+
+# modules/nixos/dnsmasq (DNS + DHCP on the LAN).
+dnsmasq_enabled: true
+dnsmasq_interfaces:
+  - enp2s0
+dnsmasq_upstream: 223.5.5.5
+dnsmasq_domain: lan
+dnsmasq_dns_enabled: true
+dnsmasq_dhcp_enabled: true
+dnsmasq_dhcp_range: 192.168.123.100,192.168.123.249,24h
+dnsmasq_dhcp_gateway: 192.168.123.1
+dnsmasq_dhcp_dns: 192.168.123.1
+dnsmasq_dhcp_hosts: {}
+# Static reservations, e.g.:
+# dnsmasq_dhcp_hosts:
+#   brix: { mac: 'aa:bb:cc:dd:ee:ff', ip: 192.168.123.10 }
+
+# modules/nixos/avahi (mDNS on the LAN).
+avahi_enabled: true
+
+# modules/nixos/tailscale — advertise the LAN subnet like useRoutingFeatures = server.
+tailscale_enabled: true
+tailscale_advertise_routes: true
+tailscale_lan_subnet: 192.168.123.0/24
+
+# modules/nixos/pppd — WAN PPPoE. Needs credentials in secrets.sops.yml first.
+pppoe_enabled: false
+pppoe_wan_interface: enp3s0
+
+# modules/nixos/router + dnsmasq + avahi firewall holes.
+ufw_allowed_tcp_ports: "{{ router_firewall_ports + [53] }}"
+ufw_allowed_udp_ports: "{{ router_firewall_ports + [53, 67, 68, 5353] }}"

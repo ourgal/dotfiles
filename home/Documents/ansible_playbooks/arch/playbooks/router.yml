@@ -14,8 +14,16 @@
         service: honk
         binary: /usr/local/bin/honk-core
   roles:
-    - role: network
-      when: network_enabled | default(false) | bool
+    - role: router
+      when: router_enabled | default(false) | bool
+    - role: pppoe
+      when: pppoe_enabled | default(false) | bool
+    - role: ufw
+      when: ufw_enabled | default(true) | bool
+    - role: dnsmasq
+      when: dnsmasq_enabled | default(false) | bool
+    - role: avahi
+      when: avahi_enabled | default(false) | bool
     - role: tailscale
       when: tailscale_enabled | default(false) | bool
     - role: mihomo

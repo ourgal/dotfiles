@@ -1,0 +1,37 @@
+---
+- name: Install avahi
+  become: true
+  community.general.pacman:
+    name: "{{ avahi_packages }}"
+    state: present
+    update_cache: true
+  tags: [pkg, avahi]
+
+- name: Configure avahi-daemon
+  become: true
+  ansible.builtin.template:
+    src: avahi-daemon.conf.j2
+    dest: /etc/avahi/avahi-daemon.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart avahi-daemon
+  tags: [config, avahi]
+
+- name: Enable mDNS name resolution in nsswitch.conf
+  become: true
+  when: avahi_nss_mdns | bool
+  ansible.builtin.lineinfile:
+    path: /etc/nsswitch.conf
+    regexp: '^hosts:\s+(files)\s+(.*)$'
+    line: 'hosts: \1 mdns4_minimal \2'
+    backrefs: true
+  tags: [config, avahi]
+
+- name: Manage the avahi-daemon service
+  become: true
+  ansible.builtin.service:
+    name: avahi-daemon
+    enabled: true
+    state: started
+  tags: [service, avahi]

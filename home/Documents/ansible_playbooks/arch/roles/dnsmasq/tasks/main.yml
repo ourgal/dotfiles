@@ -1,0 +1,27 @@
+---
+- name: Install dnsmasq
+  become: true
+  community.general.pacman:
+    name: "{{ dnsmasq_packages }}"
+    state: present
+    update_cache: true
+  tags: [pkg, dnsmasq]
+
+- name: Configure dnsmasq
+  become: true
+  ansible.builtin.template:
+    src: dnsmasq.conf.j2
+    dest: /etc/dnsmasq.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart dnsmasq
+  tags: [config, dnsmasq]
+
+- name: Manage the dnsmasq service
+  become: true
+  ansible.builtin.service:
+    name: dnsmasq
+    enabled: true
+    state: started
+  tags: [service, dnsmasq]

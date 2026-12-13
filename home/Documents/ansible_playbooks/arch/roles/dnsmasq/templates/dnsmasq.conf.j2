@@ -1,0 +1,35 @@
+# Managed by Ansible — mirrors snowfall's dnsmasq module.
+{% for iface in dnsmasq_interfaces %}
+interface={{ iface }}
+{% endfor %}
+bind-dynamic
+domain-needed
+bogus-priv
+no-resolv
+localise-queries
+local-service
+edns-packet-max=1232
+stop-dns-rebind
+rebind-localhost-ok
+domain={{ dnsmasq_domain }}
+local=/{{ dnsmasq_domain }}/
+expand-hosts
+{% if dnsmasq_dns_enabled %}
+port=53
+server={{ dnsmasq_upstream }}
+cache-size={{ dnsmasq_cache_size }}
+{% else %}
+port=0
+{% endif %}
+{% if dnsmasq_dhcp_enabled %}
+dhcp-range={{ dnsmasq_dhcp_range }}
+dhcp-option=3,{{ dnsmasq_dhcp_gateway }}
+dhcp-option=6,{{ dnsmasq_dhcp_dns }}
+enable-ra
+{% if dnsmasq_authoritative %}
+dhcp-authoritative
+{% endif %}
+{% for name, host in dnsmasq_dhcp_hosts.items() %}
+dhcp-host={{ host.mac }},{{ host.ip }},{{ name }}
+{% endfor %}
+{% endif %}

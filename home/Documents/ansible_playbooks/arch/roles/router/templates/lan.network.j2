@@ -1,0 +1,9 @@
+[Match]
+Name={{ router_lan_interface }}
+
+[Network]
+Address={{ router_lan_ipv4 }}/{{ router_lan_prefix }}
+{% if router_ipv6 %}
+Address={{ router_lan_ipv6 }}/{{ router_lan_ipv6_prefix }}
+IPv6AcceptRA=no
+{% endif %}
