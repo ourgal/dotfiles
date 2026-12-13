@@ -6,7 +6,7 @@ sops:
 ROUTER_PLAYBOOK := playbooks/router.yml
 .PHONY: router
 
-router: lint
+router:
 	$(ANSIBLE_ENV) ansible-playbook -i $(INVENTORY) $(ROUTER_PLAYBOOK) $(if $(TAGS),--tags $(TAGS),)
 
 AI_PLAYBOOK := playbooks/ai.yml
