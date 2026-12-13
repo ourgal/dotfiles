@@ -74,6 +74,8 @@ dns:
     - '+.stun.*.*'
     - '+.stun.*.*.*'
     - '*.tailscale.com'
+    - '*.msftconnecttest.com'
+    - '*.msftncsi.com'
   nameserver-policy: {'rule-set:cn': [ https://dns.alidns.com/dns-query, https://doh.pub/dns-query ]}
   proxy-server-nameserver: [ 223.5.5.5, 2400:3200::1 ]
   fallback: [ https://1.1.1.1/dns-query, https://8.8.8.8/dns-query ]
