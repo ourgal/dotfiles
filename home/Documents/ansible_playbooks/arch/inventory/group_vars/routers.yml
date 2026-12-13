@@ -52,6 +52,10 @@ tailscale_enabled: true
 tailscale_advertise_routes: true
 tailscale_lan_subnet: 192.168.123.0/24
 
+# Wired router has no WiFi for presence control; manage the service directly.
+mihomo_enabled: true
+mihomo_presence_enabled: false
+
 # modules/nixos/pppd — WAN PPPoE. Needs credentials in secrets.sops.yml first.
 pppoe_enabled: false
 pppoe_wan_interface: enp3s0
