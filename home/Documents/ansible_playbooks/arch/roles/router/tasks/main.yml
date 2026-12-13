@@ -1,4 +1,14 @@
 ---
+# archinstall configures the router with NetworkManager; networkd owns these
+# interfaces instead, and the two daemons fight over the default route.
+- name: Disable NetworkManager so systemd-networkd owns the router interfaces
+  become: true
+  ansible.builtin.systemd_service:
+    name: NetworkManager
+    enabled: false
+    state: stopped
+  tags: [service, router]
+
 - name: Install router packages
   become: true
   community.general.pacman:
