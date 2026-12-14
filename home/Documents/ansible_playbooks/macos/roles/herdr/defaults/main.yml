@@ -1,0 +1,11 @@
+---
+herdr_enabled: true
+# Homebrew installs the `herdr` formula (see the homebrew role); this role only
+# manages its plugins. An absolute path keeps Ansible's non-login shell off PATH.
+herdr_prefix: /opt/homebrew
+herdr_binary: "{{ herdr_prefix }}/bin/herdr"
+herdr_plugins:
+  - id: persiyanov.reviewr
+    repo: persiyanov/herdr-reviewr
+  - id: annotate
+    repo: plannotator/herdr-annotate/lite

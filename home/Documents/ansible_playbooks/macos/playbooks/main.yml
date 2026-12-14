@@ -11,6 +11,13 @@
     # Before homebrew: its geerlingguy role calls git, which needs the CLT.
     - role: xcode_clt
     - role: homebrew
+    # Homebrew installs the herdr binary and chezmoi manages ~/.config/herdr;
+    # this role only installs the plugins (reviewr, annotate) on macmini, like
+    # the windows_herdr role. It has to run after homebrew.
+    - role: herdr
+      when: herdr_enabled | bool
+      tags:
+        - herdr
     # No maintained Homebrew formula exists (the upstream tap's formula is
     # stale), so the pinned GitHub tarball is unpacked into ~/.local/bin,
     # like the Arch nvfetcher role. Config is chezmoi's ~/.config/geminicommit/config.toml.

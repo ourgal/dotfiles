@@ -1,0 +1,39 @@
+---
+# Config (including the plugin keybindings) comes from chezmoi at
+# ~/.config/herdr/config.toml. This role only installs the plugins, mirroring
+# windows/roles/windows_herdr and the plugin half of the arch/alpine roles.
+- name: Check the herdr binary
+  ansible.builtin.stat:
+    path: "{{ herdr_binary }}"
+  register: herdr_binary_stat
+  tags:
+    - pkg
+    - herdr
+
+- name: Require Homebrew herdr
+  ansible.builtin.assert:
+    that: herdr_binary_stat.stat.exists
+    fail_msg: >-
+      {{ herdr_binary }} is missing. Install the `herdr` formula first
+      (make homebrew, or add it to homebrew_packages).
+  tags:
+    - pkg
+    - herdr
+
+- name: List installed herdr plugins
+  ansible.builtin.command:
+    argv: ["{{ herdr_binary }}", "plugin", "list"]
+  register: herdr_plugins_installed
+  changed_when: false
+  tags:
+    - herdr
+
+- name: Install missing herdr plugins
+  ansible.builtin.command:
+    argv: ["{{ herdr_binary }}", "plugin", "install", "{{ item.repo }}", "-y"]
+  loop: "{{ herdr_plugins }}"
+  when: item.id not in herdr_plugins_installed.stdout
+  changed_when: true
+  tags:
+    - pkg
+    - herdr
