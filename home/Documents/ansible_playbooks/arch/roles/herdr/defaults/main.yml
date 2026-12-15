@@ -9,3 +9,6 @@ herdr_binary: "{{ ansible_facts.user_dir }}/.local/bin/herdr"
 # manager; the unit re-reads them from there at start time.
 herdr_display: ":0"
 herdr_xauth: "/run/user/%U/lyxauth"
+herdr_plugins:
+  - id: persiyanov.reviewr
+    repo: persiyanov/herdr-reviewr

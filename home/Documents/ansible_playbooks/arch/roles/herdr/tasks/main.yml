@@ -40,3 +40,28 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"
+
+- name: List installed herdr plugins
+  become: true
+  become_user: "{{ herdr_user }}"
+  ansible.builtin.command:
+    argv: ["{{ herdr_binary }}", "plugin", "list"]
+  register: herdr_plugins_installed
+  changed_when: false
+  environment:
+    HOME: "{{ ansible_facts.user_dir }}"
+  tags:
+    - herdr
+
+- name: Install missing herdr plugins
+  become: true
+  become_user: "{{ herdr_user }}"
+  ansible.builtin.command:
+    argv: ["{{ herdr_binary }}", "plugin", "install", "{{ item.repo }}", "-y"]
+  loop: "{{ herdr_plugins }}"
+  when: item.id not in herdr_plugins_installed.stdout
+  environment:
+    HOME: "{{ ansible_facts.user_dir }}"
+  tags:
+    - pkg
+    - herdr

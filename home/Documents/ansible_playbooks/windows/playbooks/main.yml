@@ -61,6 +61,10 @@
     - role: windows_scoop_update
     - role: windows_scoop
       windows_scoop_packages: "{{ windows_scoop_packages_main_all }}"
+    - role: windows_herdr
+      when: windows_herdr_enabled | default(true) | bool
+      tags:
+        - herdr
     - role: windows_scoop
       windows_scoop_packages:
         - nodejs-lts
