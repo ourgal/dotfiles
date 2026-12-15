@@ -5,6 +5,10 @@ After=graphical-session.target
 [Service]
 Type=simple
 Environment=DISPLAY={{ fcitx5_display }}
+# ly starts the user session before the Xauthority cookie is usable. Without
+# this gate fcitx5 loads classicui with no X connection, so no candidate window
+# appears until the service is restarted manually.
+ExecStartPre=/usr/bin/sh -c 'i=0; until /usr/bin/xset q >/dev/null 2>&1; do i=$((i+1)); [ "$i" -ge 60 ] && exit 1; /usr/bin/sleep 1; done'
 ExecStart=/usr/bin/fcitx5 -r
 Restart=on-failure
 RestartSec=2
