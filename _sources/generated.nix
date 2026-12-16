@@ -144,10 +144,10 @@
   };
   rtk = {
     pname = "rtk";
-    version = "1.3.0";
+    version = "1.4.0";
     src = fetchurl {
-      url = "https://github.com/rtk-ai/rtk/releases/download/v1.3.0/rtk-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-ze+EExEVkmoanEKqTsJM2t+sQw11f5BCTTwHh2qoMWM=";
+      url = "https://github.com/rtk-ai/rtk/releases/download/v1.4.0/rtk-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-3oS9NCZtC894t6M8lOYDYRrSnfPqz4zCTOxBFGbRQck=";
     };
   };
   sbsrf = {
