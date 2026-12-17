@@ -319,6 +319,12 @@ Videos/*
 !.config/seanime-cli/config.toml
 {{ end -}}
 # ]]]
+# [[[ codegpt
+{{ if lookPath "codegpt" -}}
+!.config/codegpt/
+!.config/codegpt/**
+{{ end -}}
+# ]]]
 # [[[ gnupg
 {{ if lookPath "gpg" -}}
 {{ if eq .chezmoi.os "windows" -}}
