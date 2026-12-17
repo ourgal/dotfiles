@@ -13,7 +13,8 @@ git:
 {{ if lookPath "gmc" -}}
 customCommands:
   - key: 'G'
-    command: 'gmc -apy'
+    {{- /* Absolute path: lazygit may be started from services/herdr with a minimal PATH that does not include ~/.local/bin. */}}
+    command: '{{ lookPath "gmc" }} -apy'
     context: 'global'
     loadingText: 'Running gmc -apy'
     output: log
