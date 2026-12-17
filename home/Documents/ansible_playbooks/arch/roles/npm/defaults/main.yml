@@ -2,6 +2,12 @@
 npm_enabled: true
 # npm registry mirror used for global installs; override to use the upstream.
 npm_registry: https://registry.npmmirror.com
+# oh-my-hermes' own TUI asks registry.npmjs.org directly for its update notice,
+# so a release published upstream can be reported while the mirror still serves
+# the older one as `latest`. State:latest against the mirror would then keep omh
+# pinned to the stale version. Pin that one package to the upstream registry.
+npm_registry_by_package:
+  oh-my-hermes: https://registry.npmjs.org
 # Node >= 18.20 for CodeBuddy, >= 24.9 for `dsh`; the pacman role already
 # ships these, but the role stays self-sufficient.
 npm_pacman_packages:
