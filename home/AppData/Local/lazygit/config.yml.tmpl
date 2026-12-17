@@ -10,10 +10,15 @@ git:
       command: delta --paging=never
 {{ else -}}
 {{ end -}}
-{{ if lookPath "gmc" -}}
 customCommands:
+{{ if lookPath "codegpt" }}
   - key: 'G'
-    {{- /* Absolute path: lazygit may be started from services/herdr with a minimal PATH that does not include ~/.local/bin. */}}
+    command: '{{ lookPath "codegpt" }} commit --no_confirm'
+    context: 'global'
+    loadingText: 'Codegpt commit'
+    output: log
+{{ else if lookPath "gmc" }}
+  - key: 'G'
     command: '{{ lookPath "gmc" }} -apy'
     context: 'global'
     loadingText: 'Running gmc -apy'
