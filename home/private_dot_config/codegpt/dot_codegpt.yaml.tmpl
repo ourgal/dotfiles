@@ -1,0 +1,39 @@
+gemini:
+  api_key: ""
+  api_key_helper: ""
+  api_key_helper_refresh_interval: 900
+  backend: BackendGeminiAPI
+  location: ""
+  project_id: ""
+git:
+  diff_unified: 3
+  exclude_list: ""
+  template_file: ""
+  template_string: ""
+litellm:
+  api_key: ""
+  api_key_helper: ""
+  api_key_helper_refresh_interval: 900
+  base_url: http://localhost:4000/v1
+openai:
+  api_key: "{{ includeTemplate "secrets" . | fromToml | dig "AI" "agent2api" "" }}"
+  api_key_helper: ""
+  api_key_helper_refresh_interval: 900
+  api_version: ""
+  base_url: http://192.168.123.123:3065/v1
+  headers: ""
+  max_tokens: 300
+  model: upstage/solar-mini-4-5:free
+  org_id: ""
+  provider: openai
+  proxy: ""
+  skip_verify: false
+  socks: ""
+  stream: false
+  temperature: "1"
+  timeout: 90s
+output:
+  file: ""
+  lang: en
+prompt:
+  folder: ""
