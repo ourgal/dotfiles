@@ -1,0 +1,26 @@
+{{ if eq .chezmoi.os "windows" -}}
+ENTRY "AppData" URL "{{ .chezmoi.homeDir }}/AppData/Roaming"
+GROUP "note20"
+  ENTRY "note20" URL "sh://note20:/data/data/com.termux/files/home"
+  ENTRY "note20 sdcard" URL "sh://note20:/sdcard"
+ENDGROUP
+GROUP "m6"
+  ENTRY "m6" URL "sh://m6:/data/data/com.termux/files/home"
+  ENTRY "m6 sdcard" URL "sh://m6:/sdcard"
+ENDGROUP
+
+{{ end -}}
+
+{{ if ne .chezmoi.hostname "home" -}}
+GROUP "home"
+  ENTRY "Downloads" URL "sh://home:/home/zxc/Downloads"
+  ENTRY "linovel" URL "sh://home:/home/zxc/workspace/linovel"
+ENDGROUP
+{{ end -}}
+
+{{ if ne .chezmoi.hostname "nuc" -}}
+GROUP "nuc"
+  ENTRY "nuc Downloads" URL "sftp://zxc@nuc/C:/Users/zxc/Downloads"
+  ENTRY "nuc linovel" URL "sftp://zxc@nuc/C:/Users/zxc/Documents/my_repos/linovel"
+ENDGROUP
+{{ end -}}
