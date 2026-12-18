@@ -14,7 +14,7 @@
       - { gate: autorandr_enabled, default: true, units: [autorandr.service] }
       - { gate: ly_enabled, default: true, units: ["ly@tty{{ ly_tty | default(2) }}.service"] }
       - { gate: mihomo_enabled, default: true, units: [mihomo] }
-      - { gate: miryoku_enabled, default: false, units: [kanata, kmonad] }
+      - { gate: miryoku_enabled, default: true, units: [kanata, kmonad] }
       - { gate: pcscd_enabled, default: true, units: [pcscd.service, pcscd.socket] }
       - { gate: tailscale_enabled, default: true, units: [tailscaled] }
       - { gate: tlp_enabled, default: false, units: [tlp] }
