@@ -10,15 +10,23 @@
 
 - name: Configure input method environment variables
   become: true
+  tags:
+    - config
+    - fcitx5
   ansible.builtin.copy:
     dest: /etc/profile.d/fcitx5.sh
     mode: "0644"
     content: |
-      export GTK_IM_MODULE=fcitx
       export QT_IM_MODULE=fcitx
       export XMODIFIERS="@im=fcitx"
       export SDL_IM_MODULE=fcitx
       export GLFW_IM_MODULE=ibus
+      # GTK uses the Wayland text-input protocol on Wayland; forcing the GtkIM
+      # module there breaks candidate placement and text input, so only set it
+      # for X11 sessions.
+      if [ "${XDG_SESSION_TYPE:-}" != "wayland" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+        export GTK_IM_MODULE=fcitx
+      fi
 
 - name: Create the fcitx5 user systemd unit directory
   become: true
