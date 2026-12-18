@@ -1,3 +1,6 @@
 {{ $origin := fromYaml .chezmoi.stdin -}}
 {{ $origin = $origin | setValueAtPath "show_notifications" false -}}
+{{ if eq .chezmoi.os "linux" -}}
+{{ $origin = $origin | setValueAtPath "keyboard_layout.layout" "us" -}}
+{{ end -}}
 {{ $origin | toYaml -}}

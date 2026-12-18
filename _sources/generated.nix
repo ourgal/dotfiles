@@ -54,6 +54,14 @@
       sha256 = "sha256-WLG5wnDCQW88bLkGnfvPuILYLeM2nPZ1hhECk2/F9UA=";
     };
   };
+  espanso-wayland = {
+    pname = "espanso-wayland";
+    version = "2.4.1";
+    src = fetchurl {
+      url = "https://github.com/espanso/espanso/releases/download/v2.4.1/espanso-debian-wayland-amd64.deb";
+      sha256 = "sha256-1LOyhMb6v28qc9wmkYn7WgZhFUdSmFPIe1jQeqfSla4=";
+    };
+  };
   fff = {
     pname = "fff";
     version = "2.2";

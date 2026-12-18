@@ -163,16 +163,38 @@
           -C "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}"
       changed_when: true
 
+    # The payload member is data.tar.gz, data.tar.xz or data.tar.zst depending
+    # on the package, so locate it instead of assuming a compression.
+    - name: Locate the {{ binary.name }} deb payload archive
+      when: binary.install == 'deb'
+      ansible.builtin.find:
+        paths: "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}"
+        patterns: "data.tar.*"
+      register: nvfetcher_bins_deb_data
+
+    - name: Ensure the {{ binary.name }} deb destination exists
+      when:
+        - binary.install == 'deb'
+        - binary.deb_dest | default('') | length > 0
+      ansible.builtin.file:
+        path: "{{ binary.deb_dest }}"
+        state: directory
+        mode: '0755'
+
     - name: Install the {{ binary.name }} deb payload
       when: binary.install == 'deb'
       ansible.builtin.command:
         cmd: >-
-          bsdtar -xf "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}/data.tar.gz"
-          -C "{{ nvfetcher_bins_prefix }}" --strip-components=1
+          bsdtar -xf "{{ nvfetcher_bins_deb_data.files[0].path }}"
+          -C "{{ binary.deb_dest | default(nvfetcher_bins_prefix) }}"
+          --strip-components={{ binary.deb_strip | default(1) }}
+          {{ (binary.deb_paths | default([])) | join(' ') }}
       changed_when: true
 
     - name: Give the {{ binary.name }} desktop entry a category
-      when: binary.install == 'deb'
+      when:
+        - binary.install == 'deb'
+        - binary.desktop | default('') | length > 0
       ansible.builtin.lineinfile:
         path: "{{ nvfetcher_bins_prefix }}/{{ binary.desktop }}"
         regexp: '^Categories='

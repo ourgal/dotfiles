@@ -12,6 +12,95 @@
     state: directory
     mode: '0755'
 
+# The Debian Wayland build links against wxWidgets 3.2 (libwx_*-3.2.so.0 and
+# libjpeg.so.62), while Arch ships wxWidgets 3.4. Run it against the 3.2
+# libraries bundled in the X11 AppImage. They are recorded as DT_RPATH rather
+# than LD_LIBRARY_PATH because the dynamic linker ignores LD_LIBRARY_PATH once
+# the binary carries cap_dac_override.
+- name: Ensure the espanso wxWidgets cache directory exists
+  ansible.builtin.file:
+    path: "{{ nvfetcher_bins_cache_dir }}/espanso-wxlibs"
+    state: directory
+    mode: '0700'
+
+- name: Extract the espanso wxWidgets libraries from the X11 AppImage
+  ansible.builtin.command:
+    argv:
+      - "{{ nvfetcher_bins_bin_dir }}/espanso"
+      - --appimage-extract
+      - "{{ item }}"
+    chdir: "{{ nvfetcher_bins_cache_dir }}/espanso-wxlibs"
+  loop:
+    - "usr/lib/libwx_*.so.0"
+    - "usr/lib/libjpeg.so.62"
+  changed_when: false
+
+- name: Ensure the espanso wxWidgets library directory exists
+  ansible.builtin.file:
+    path: "{{ nvfetcher_bins_espanso_wxlib_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Install the espanso wxWidgets libraries
+  ansible.builtin.copy:
+    src: "{{ nvfetcher_bins_cache_dir }}/espanso-wxlibs/squashfs-root/usr/lib/{{ item }}"
+    dest: "{{ nvfetcher_bins_espanso_wxlib_dir }}/{{ item }}"
+    remote_src: true
+    mode: '0644'
+  loop: "{{ nvfetcher_bins_espanso_wxlibs }}"
+  register: nvfetcher_bins_espanso_wxlibs_installed
+
+- name: Read the espanso Wayland binary RPATH
+  ansible.builtin.command:
+    argv:
+      - patchelf
+      - --print-rpath
+      - "{{ nvfetcher_bins_espanso_wayland_binary }}"
+  register: nvfetcher_bins_espanso_rpath
+  changed_when: false
+
+- name: Point the espanso Wayland binary at the bundled wxWidgets libraries
+  when: nvfetcher_bins_espanso_rpath.stdout | trim != nvfetcher_bins_espanso_wxlib_dir
+  ansible.builtin.command:
+    argv:
+      - patchelf
+      - --force-rpath
+      - --set-rpath
+      - "{{ nvfetcher_bins_espanso_wxlib_dir }}"
+      - "{{ nvfetcher_bins_espanso_wayland_binary }}"
+  changed_when: true
+  register: nvfetcher_bins_espanso_rpath_set
+
+- name: Read the espanso Wayland binary capabilities
+  ansible.builtin.command:
+    argv:
+      - getcap
+      - "{{ nvfetcher_bins_espanso_wayland_binary }}"
+  register: nvfetcher_bins_espanso_caps
+  changed_when: false
+  failed_when: false
+
+# The Wayland build reads /dev/input/event* to detect triggers and writes
+# /dev/uinput to inject expansions. Upstream grants CAP_DAC_OVERRIDE to the
+# binary, which drops it again right after opening those devices.
+- name: Grant the espanso Wayland binary input device access
+  become: true
+  when: "'cap_dac_override=p' not in nvfetcher_bins_espanso_caps.stdout"
+  ansible.builtin.command:
+    argv:
+      - setcap
+      - cap_dac_override+p
+      - "{{ nvfetcher_bins_espanso_wayland_binary }}"
+  changed_when: true
+  register: nvfetcher_bins_espanso_setcap
+
+- name: Install the espanso session launcher
+  ansible.builtin.template:
+    src: espanso-session.sh.j2
+    dest: "{{ nvfetcher_bins_espanso_session }}"
+    mode: '0755'
+  register: nvfetcher_bins_espanso_session_script
+
 - name: Install the espanso user unit
   when: nvfetcher_bins_systemd.stat.exists
   ansible.builtin.template:
@@ -20,30 +109,25 @@
     mode: '0644'
   register: nvfetcher_bins_espanso_unit
 
-- name: Ensure the espanso drop-in directory exists
+# The old drop-in hard-coded the X11 DISPLAY/XAUTHORITY; the session launcher
+# now sets the environment for the session it selects.
+- name: Remove the X11-only espanso drop-in
   when: nvfetcher_bins_systemd.stat.exists
   ansible.builtin.file:
-    path: "{{ ansible_facts.user_dir }}/.config/systemd/user/espanso.service.d"
-    state: directory
-    mode: '0755'
-
-# espanso is an X11 text expander; it starts before the graphical login
-# injects DISPLAY and the Xauthority cookie into the user manager.
-- name: Pass the graphical session into espanso
-  when: nvfetcher_bins_systemd.stat.exists
-  ansible.builtin.copy:
-    dest: "{{ ansible_facts.user_dir }}/.config/systemd/user/espanso.service.d/override.conf"
-    content: |
-      [Service]
-      Environment=DISPLAY=:0
-      Environment=XAUTHORITY=/run/user/%U/lyxauth
-    mode: '0644'
+    path: "{{ ansible_facts.user_dir }}/.config/systemd/user/espanso.service.d/override.conf"
+    state: absent
   register: nvfetcher_bins_espanso_dropin
 
-- name: Restart espanso when its unit or environment changes
+- name: Restart espanso when its unit, launcher or libraries change
   when:
     - nvfetcher_bins_systemd.stat.exists
-    - nvfetcher_bins_espanso_unit.changed or nvfetcher_bins_espanso_dropin.changed
+    - >-
+      nvfetcher_bins_espanso_unit.changed
+      or nvfetcher_bins_espanso_session_script.changed
+      or nvfetcher_bins_espanso_dropin.changed
+      or nvfetcher_bins_espanso_wxlibs_installed.changed
+      or nvfetcher_bins_espanso_rpath_set.changed
+      or nvfetcher_bins_espanso_setcap.changed
   ansible.builtin.systemd_service:
     scope: user
     name: espanso.service

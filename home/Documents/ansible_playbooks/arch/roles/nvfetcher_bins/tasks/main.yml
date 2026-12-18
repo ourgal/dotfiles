@@ -90,6 +90,7 @@
   when:
     - nvfetcher_bins_espanso_service | bool
     - "'espanso' in (nvfetcher_bins | map(attribute='name') | list)"
+    - "'espanso-wayland' in (nvfetcher_bins | map(attribute='name') | list)"
   tags: "{{ nvfetcher_bins_tags }}"
 
 - name: Remove the retired AUR -bin packages

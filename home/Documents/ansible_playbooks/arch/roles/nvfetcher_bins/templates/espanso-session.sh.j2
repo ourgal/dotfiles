@@ -1,0 +1,73 @@
+#!/bin/sh
+# espanso needs a different build for Wayland compositors (niri,
+# qtile-wayland) than for X11 window managers. ly sets XDG_SESSION_TYPE
+# before opening the PAM session, so logind knows the type of the graphical
+# session; pick the build from it.
+#
+# The user manager can outlive a graphical login (an active SSH session keeps
+# it running), so systemd does not restart the unit when the session changes.
+# Watch for a change and exit non-zero so systemd restarts the unit with the
+# other build.
+
+session_key() {
+  session=$(loginctl show-user "${USER:-$(id -un)}" -p Display --value 2>/dev/null)
+  [ -n "${session}" ] && [ "${session}" != "-" ] || return 1
+  type=$(loginctl show-session "${session}" -p Type --value 2>/dev/null)
+  case "${type}" in
+    wayland|x11) printf '%s %s\n' "${session}" "${type}" ;;
+    *) return 1 ;;
+  esac
+}
+
+key=""
+while [ -z "${key}" ]; do
+  key=$(session_key) || key=""
+  [ -n "${key}" ] || sleep 1
+done
+
+session="${key%% *}"
+type="${key##* }"
+desktop=$(loginctl show-session "${session}" -p Desktop --value 2>/dev/null)
+if [ -n "${desktop}" ] && [ "${desktop}" != "-" ]; then
+  XDG_CURRENT_DESKTOP="${desktop}"
+  export XDG_CURRENT_DESKTOP
+fi
+XDG_SESSION_TYPE="${type}"
+export XDG_SESSION_TYPE
+
+espanso="{{ nvfetcher_bins_bin_dir }}/espanso"
+if [ "${type}" = "wayland" ]; then
+  i=0
+  while [ "${i}" -lt 30 ]; do
+    for sock in "${XDG_RUNTIME_DIR}"/wayland-*; do
+      [ -S "${sock}" ] || continue
+      WAYLAND_DISPLAY="${sock##*/}"
+      export WAYLAND_DISPLAY
+      unset DISPLAY XAUTHORITY
+      espanso="{{ nvfetcher_bins_espanso_wayland_binary }}"
+      break 2
+    done
+    i=$((i + 1))
+    sleep 1
+  done
+  [ "${espanso}" = "{{ nvfetcher_bins_espanso_wayland_binary }}" ] || exit 1
+else
+  DISPLAY="${DISPLAY:-:0}"
+  XAUTHORITY="${XAUTHORITY:-${XDG_RUNTIME_DIR}/lyxauth}"
+  export DISPLAY XAUTHORITY
+  i=0
+  while [ "${i}" -lt 60 ]; do
+    xset q >/dev/null 2>&1 && break
+    i=$((i + 1))
+    sleep 1
+  done
+fi
+
+"${espanso}" launcher &
+child=$!
+while kill -0 "${child}" 2>/dev/null; do
+  sleep 3
+  new=$(session_key) || exit 75
+  [ "${new}" = "${key}" ] || exit 75
+done
+wait "${child}"

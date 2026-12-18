@@ -14,6 +14,12 @@ src.github = "espanso/espanso"
 src.prefix = "v"
 fetch.url = "https://github.com/espanso/espanso/releases/download/v$ver/Espanso-X11.AppImage"
 
+# Wayland build; upstream publishes it only as a Debian package.
+[espanso-wayland]
+src.github = "espanso/espanso"
+src.prefix = "v"
+fetch.url = "https://github.com/espanso/espanso/releases/download/v$ver/espanso-debian-wayland-amd64.deb"
+
 [seanime]
 src.github = "5rahim/seanime"
 src.prefix = "v"
