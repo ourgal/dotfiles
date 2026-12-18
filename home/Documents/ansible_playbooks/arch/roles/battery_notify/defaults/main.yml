@@ -1,0 +1,12 @@
+---
+battery_notify_enabled: true
+battery_notify_user: "{{ ansible_facts.user_id }}"
+battery_notify_bin_dir: "{{ ansible_facts.user_dir }}/.local/bin"
+battery_notify_script: "{{ battery_notify_bin_dir }}/battery-low-notify"
+battery_notify_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+battery_notify_service: battery-low-notify
+battery_notify_timer: "{{ battery_notify_service }}.timer"
+# Percent levels that trigger a notification, highest first.
+battery_notify_thresholds: [15, 10, 5]
+# Levels at or below this get critical urgency.
+battery_notify_critical: 5

@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Low-battery notifications for laptops. Run every minute from the
+# battery-low-notify.timer user unit.
+#
+# Reads the first battery under /sys/class/power_supply, fires notify-send
+# when the charge drops to or below each threshold, and forgets the latched
+# level once the charger is plugged in so the next discharge notifies again.
+set -u
+
+# Percent levels that trigger a notification (highest first). Levels at or
+# below CRITICAL get critical urgency.
+THRESHOLDS="{{ battery_notify_thresholds | join(' ') }}"
+CRITICAL={{ battery_notify_critical }}
+
+# BATTERY_SYSFS_DIR is only for testing against a fake sysfs tree.
+sysfs="${BATTERY_SYSFS_DIR:-/sys/class/power_supply}"
+state_file="${XDG_RUNTIME_DIR:-/tmp}/battery-low-notify.level"
+
+battery=""
+for dir in "$sysfs"/BAT*; do
+  if [ -r "$dir/capacity" ]; then
+    battery="$dir"
+    break
+  fi
+done
+[ -n "$battery" ] || exit 0
+
+status="$(cat "$battery/status" 2>/dev/null || echo Unknown)"
+capacity="$(cat "$battery/capacity" 2>/dev/null || echo "")"
+case "$capacity" in
+'' | *[!0-9]*) exit 0 ;;
+esac
+
+# Only notify while discharging; plugging in clears the latch so the next
+# discharge cycle starts fresh.
+if [ "$status" != "Discharging" ]; then
+  rm -f "$state_file"
+  exit 0
+fi
+
+# Lowest threshold the battery has reached (empty = still above all of them).
+level=""
+for t in $THRESHOLDS; do
+  if [ "$capacity" -le "$t" ]; then
+    level="$t"
+  fi
+done
+
+if [ -z "$level" ]; then
+  rm -f "$state_file"
+  exit 0
+fi
+
+prev="$(cat "$state_file" 2>/dev/null || echo "")"
+[ "$prev" = "$level" ] && exit 0
+
+# Time left from energy_now/power_now (uWh / uW -> hours), with the older
+# charge_now/current_now pair (uAh / uA -> hours) as a fallback.
+minutes=""
+energy=""
+power=""
+if [ -r "$battery/energy_now" ] && [ -r "$battery/power_now" ]; then
+  energy="$(cat "$battery/energy_now" 2>/dev/null || echo 0)"
+  power="$(cat "$battery/power_now" 2>/dev/null || echo 0)"
+elif [ -r "$battery/charge_now" ] && [ -r "$battery/current_now" ]; then
+  energy="$(cat "$battery/charge_now" 2>/dev/null || echo 0)"
+  power="$(cat "$battery/current_now" 2>/dev/null || echo 0)"
+fi
+# power_now can read 0 on some firmware; treat that as unknown.
+if [ -n "$power" ] && [ "$power" -gt 0 ] 2>/dev/null; then
+  minutes=$((energy * 60 / power))
+fi
+
+if [ -n "$minutes" ] && [ "$minutes" -gt 0 ]; then
+  if [ "$minutes" -ge 60 ]; then
+    body="$((minutes / 60))h $((minutes % 60))m remaining. Plug in the charger."
+  else
+    body="${minutes}m remaining. Plug in the charger."
+  fi
+else
+  body="Plug in the charger."
+fi
+
+if [ "$level" -le "$CRITICAL" ]; then
+  urgency=critical
+  title="Battery critically low (${capacity}%)"
+else
+  urgency=normal
+  title="Battery low (${capacity}%)"
+fi
+
+# Latch only after notify-send succeeds so a missed popup (e.g. dunst not up
+# yet) is retried on the next timer tick.
+if command -v notify-send >/dev/null 2>&1 &&
+  notify-send -u "$urgency" -a Battery "$title" "$body"; then
+  echo "$level" >"$state_file"
+fi

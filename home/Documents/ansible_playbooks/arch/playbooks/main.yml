@@ -22,6 +22,7 @@
     # The services role is left out on purpose: its units (NetworkManager,
     # bluetooth, ...) are system services it only switches on, not its daemon.
     arch_off_user_units:
+      - { gate: battery_notify_enabled, default: true, units: [battery-low-notify.timer, battery-low-notify.service] }
       - { gate: cozytile_session_enabled, default: true, units: [cozytile-session.service] }
       - { gate: dwmblocks_enabled, default: true, units: [dwmblocks.service] }
       - { gate: dunst_enabled, default: true, units: [dunst.service] }
@@ -88,6 +89,8 @@
       when: (miryoku_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: tlp
       when: (tlp_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
+    - role: battery_notify
+      when: (battery_notify_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: intel_graphics
       when: (intel_graphics_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: amd_graphics

@@ -1,0 +1,81 @@
+---
+- name: Ensure the user bin directory exists
+  become: true
+  become_user: "{{ battery_notify_user }}"
+  tags:
+    - config
+    - battery_notify
+  ansible.builtin.file:
+    path: "{{ battery_notify_bin_dir }}"
+    state: directory
+    owner: "{{ battery_notify_user }}"
+    group: "{{ battery_notify_user }}"
+    mode: "0755"
+
+- name: Install the low-battery notification script
+  become: true
+  become_user: "{{ battery_notify_user }}"
+  tags:
+    - config
+    - battery_notify
+  ansible.builtin.template:
+    src: battery-low-notify.sh.j2
+    dest: "{{ battery_notify_script }}"
+    owner: "{{ battery_notify_user }}"
+    group: "{{ battery_notify_user }}"
+    mode: "0755"
+
+- name: Create the user systemd unit directory
+  become: true
+  become_user: "{{ battery_notify_user }}"
+  tags:
+    - config
+    - battery_notify
+  ansible.builtin.file:
+    path: "{{ battery_notify_unit_dir }}"
+    state: directory
+    owner: "{{ battery_notify_user }}"
+    group: "{{ battery_notify_user }}"
+    mode: "0755"
+
+- name: Install the low-battery notification service
+  become: true
+  become_user: "{{ battery_notify_user }}"
+  tags:
+    - config
+    - battery_notify
+  ansible.builtin.template:
+    src: battery-low-notify.service.j2
+    dest: "{{ battery_notify_unit_dir }}/{{ battery_notify_service }}.service"
+    owner: "{{ battery_notify_user }}"
+    group: "{{ battery_notify_user }}"
+    mode: "0644"
+
+- name: Install the low-battery notification timer
+  become: true
+  become_user: "{{ battery_notify_user }}"
+  tags:
+    - config
+    - battery_notify
+  ansible.builtin.template:
+    src: battery-low-notify.timer.j2
+    dest: "{{ battery_notify_unit_dir }}/{{ battery_notify_timer }}"
+    owner: "{{ battery_notify_user }}"
+    group: "{{ battery_notify_user }}"
+    mode: "0644"
+
+- name: Enable and start the low-battery notification timer
+  become: true
+  become_user: "{{ battery_notify_user }}"
+  tags:
+    - service
+    - battery_notify
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ battery_notify_timer }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"

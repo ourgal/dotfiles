@@ -1,0 +1,7 @@
+[Unit]
+Description=Notify when the battery runs low
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart={{ battery_notify_script }}

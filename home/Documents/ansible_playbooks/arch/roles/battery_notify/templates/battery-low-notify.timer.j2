@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the battery level every minute
+
+[Timer]
+OnStartupSec=30s
+OnUnitActiveSec=1min
+AccuracySec=15s
+Unit={{ battery_notify_service }}.service
+
+[Install]
+WantedBy=timers.target
