@@ -1,0 +1,8 @@
+# yami-shell serves org.freedesktop.Notifications for the niri session. Stop
+# dunst before the compositor starts so yami-shell can claim the bus name, and
+# start dunst again after niri exits for the X11 sessions. The user manager can
+# outlive a graphical login when an SSH session is connected, so default.target
+# does not bring dunst back by itself.
+[Service]
+ExecStartPre=-/bin/sh -c 'systemctl --user stop dunst.service 2>/dev/null || true'
+ExecStopPost=-/bin/sh -c 'systemctl --user cat dunst.service >/dev/null 2>&1 || exit 0; case "$(systemctl --user is-system-running 2>/dev/null)" in running|degraded) systemctl --user start --no-block dunst.service 2>/dev/null || true ;; esac'

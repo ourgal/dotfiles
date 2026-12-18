@@ -34,6 +34,19 @@
     group: "{{ dunst_user }}"
     mode: "0644"
 
+- name: Check whether yami-shell owns the notifications
+  tags:
+    - service
+    - dunst
+  ansible.builtin.command:
+    argv:
+      - pgrep
+      - -x
+      - yami-shell
+  register: dunst_yami_shell
+  changed_when: false
+  failed_when: false
+
 - name: Enable and start the dunst user service
   become: true
   become_user: "{{ dunst_user }}"
@@ -44,7 +57,9 @@
     scope: user
     name: "{{ dunst_service }}.service"
     enabled: true
-    state: started
+    # yami-shell runs its own org.freedesktop.Notifications server in niri;
+    # keep dunst stopped there, and start it in X11 sessions.
+    state: "{{ 'stopped' if dunst_yami_shell.rc == 0 else 'started' }}"
     daemon_reload: true
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"

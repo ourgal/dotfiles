@@ -230,6 +230,19 @@
     group: "{{ niri_user }}"
     mode: "0644"
 
+- name: Install the niri user service notification drop-in
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: niri-yami-notify.conf.j2
+    dest: "{{ yami_config_dir }}/systemd/user/niri.service.d/60-yami-notify.conf"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+
 # yami writes this file itself once it runs; seeding it only when absent keeps
 # the palette, language and restyle choices the user makes in yami's settings.
 - name: Seed the yami shell settings

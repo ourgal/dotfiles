@@ -6,6 +6,9 @@ After=graphical-session.target
 Type=simple
 Environment=DISPLAY={{ dunst_display }}
 Environment=XAUTHORITY={{ dunst_xauth }}
+# yami-shell serves org.freedesktop.Notifications itself in the niri session;
+# do not start a second daemon underneath it.
+ExecCondition=/bin/sh -c '! /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1'
 ExecStart=/usr/bin/dunst
 Restart=on-failure
 RestartSec=2
