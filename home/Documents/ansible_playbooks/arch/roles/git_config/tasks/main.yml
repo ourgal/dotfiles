@@ -1,0 +1,11 @@
+---
+- name: Configure the system-wide git HTTP version
+  become: true
+  tags:
+    - config
+    - git_config
+  community.general.git_config:
+    name: http.version
+    value: "{{ git_config_http_version }}"
+    scope: system
+    state: "{{ 'present' if git_config_http_version | length > 0 else 'absent' }}"

@@ -1,0 +1,7 @@
+---
+git_config_enabled: true
+# The home LAN's transparent mihomo proxy breaks HTTP/2 TLS connections
+# intermittently ("Unexpected TLS EOF (missing close_notify)"), which makes
+# `ansible.builtin.git` clones from GitHub fail roughly half the time.
+# HTTP/1.1 works reliably on that path. Set to "" to drop the override.
+git_config_http_version: "HTTP/1.1"

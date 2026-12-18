@@ -99,6 +99,8 @@
       when: hostname_enabled | default(true) | bool
     - role: hosts
       when: hosts_enabled | default(true) | bool
+    - role: git_config
+      when: git_config_enabled | default(true) | bool
     - role: sudoers
       when: sudoers_enabled | default(true) | bool
     - role: ufw
