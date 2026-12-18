@@ -23,8 +23,23 @@
     group: root
     mode: '0755'
 
-- name: Download the Miryoku Kanata layout
+- name: Check for the Miryoku Kanata layout
   when: miryoku_engine == 'kanata'
+  become: true
+  tags:
+    - config
+    - miryoku
+  ansible.builtin.stat:
+    path: "{{ miryoku_kanata_config }}"
+  register: miryoku_kanata_config_stat
+
+# raw.githubusercontent.com ignores If-Modified-Since, so get_url's force:false
+# would re-download the file (and undo the injected defcfg) on every run. Only
+# fetch the layout when it is missing.
+- name: Download the Miryoku Kanata layout
+  when:
+    - miryoku_engine == 'kanata'
+    - not miryoku_kanata_config_stat.stat.exists
   become: true
   tags:
     - config
@@ -35,7 +50,6 @@
     owner: root
     group: root
     mode: '0644'
-    force: false
   retries: 3
   delay: 5
 
