@@ -45,6 +45,7 @@ nvfetcher_bins_retired_aur_packages:
   - kanata-bin
   - oh-my-pi-bin
   - crush-bin
+  - codegpt-bin
   - clifm-bin
   - clifm
   - walk
@@ -125,6 +126,9 @@ nvfetcher_bins:
     # Crush tarballs wrap the binary in a versioned directory.
     include: "*/crush"
     paths: [crush]
+  - name: codegpt
+    install: raw
+    paths: [codegpt]
   - name: clifm
     install: flat_tar
     include: bin/clifm

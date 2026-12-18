@@ -22,6 +22,14 @@
       sha256 = "sha256-LJ4ZL/lFAEzLGkSaIYAttB8cUgspECGigJHWcNX21JU=";
     };
   };
+  codegpt = {
+    pname = "codegpt";
+    version = "1.8.0";
+    src = fetchurl {
+      url = "https://github.com/appleboy/CodeGPT/releases/download/v1.8.0/CodeGPT-1.8.0-linux-amd64";
+      sha256 = "sha256-EnIpMEfLn0oVO/KkEeLME3+SVC5gqaBL9eBPYaFf+q8=";
+    };
+  };
   crush = {
     pname = "crush";
     version = "1.0.0";
