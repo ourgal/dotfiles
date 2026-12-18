@@ -1,0 +1,87 @@
+---
+niri_enabled: true
+niri_user: "{{ ansible_facts.user_id }}"
+niri_user_dir: "{{ ansible_facts.user_dir }}"
+# Default terminal for the niri/yami session. yami binds its terminal key to
+# the first entry of its terminal list that is installed (kitty first), so
+# kitty is installed below and the generated binds.kdl is asserted at the end.
+niri_terminal: kitty
+# Niri and the yami desktop shell (https://github.com/Trendorin/yami). The
+# shell comes from a pinned release archive and the role mirrors the
+# home-directory part of yami's installer; yami's install.sh prompts for the
+# sudo password itself and rewrites other apps' configs, which Ansible and
+# chezmoi already own here.
+yami_version: 3.1.0
+yami_release_url: "https://github.com/Trendorin/yami/releases/download/v{{ yami_version }}/yami-{{ yami_version }}-x86_64-linux.tar.gz"
+# sha256 of the release archive (same value as yami's packaging/arch/PKGBUILD).
+yami_release_sha256: c5a5a8f420a2d6dbc640ad35e108b9d4adb4b28e7d721302cc1ae2f8aabc84b4
+yami_release_name: "yami-{{ yami_version }}-x86_64-linux"
+yami_bin_dir: "{{ niri_user_dir }}/.local/bin"
+yami_data_dir: "{{ niri_user_dir }}/.local/share"
+yami_config_dir: "{{ niri_user_dir }}/.config"
+yami_cache_dir: "{{ niri_user_dir }}/.cache/yami"
+yami_state_dir: "{{ niri_user_dir }}/.local/state/yami"
+yami_release_dir: "{{ yami_cache_dir }}/{{ yami_release_name }}"
+yami_archive_path: "{{ yami_cache_dir }}/{{ yami_release_name }}.tar.gz"
+yami_niri_config: "{{ yami_config_dir }}/niri/config.kdl"
+yami_binds_file: "{{ yami_config_dir }}/yami/niri/binds.kdl"
+# Modules installed from the release archive. connect (phone), login
+# (yami-greet; ly is the display manager), games and fork (yami-niri built from
+# source) are left out on purpose.
+yami_binaries:
+  - yami-shell
+  - yami-agents
+  - yami-files
+  - yami-view
+  - yami-play
+  - yami-shot
+yami_desktop_apps:
+  - yami-files
+  - yami-view
+  - yami-play
+# Stamped into ~/.local/state/yami/install.json; `yami update` repeats this set.
+yami_components: core files view play shot
+# First-run shell settings, written only when ~/.config/yami/shell.json is
+# missing. Later changes belong in yami's settings window, not in Ansible.
+yami_palette: blood
+yami_lang: en
+yami_font_ui: sans
+# Apps yami is allowed to restyle (gtk, qt, cursor, kitty, fastfetch, btop,
+# firefox, mangohud, foot, cava, starship). All are left out so the
+# chezmoi-managed kitty/starship configs stay untouched; enable them in yami's
+# settings → color → apps if wanted.
+yami_restyle_apps: []
+yami_env:
+  HOME: "{{ niri_user_dir }}"
+  XDG_CONFIG_HOME: "{{ yami_config_dir }}"
+  XDG_DATA_HOME: "{{ yami_data_dir }}"
+  XDG_STATE_HOME: "{{ niri_user_dir }}/.local/state"
+  XDG_CACHE_HOME: "{{ niri_user_dir }}/.cache"
+  PATH: "{{ yami_bin_dir }}:/usr/local/bin:/usr/bin"
+# niri, the yami runtime dependencies yami's Arch package list names, and the
+# yami-files helpers for drives, phones, shares, thumbnails and archives.
+# kitty is also in the pacman role's shell group; it is repeated here because
+# it is yami's default terminal.
+niri_packages:
+  - niri
+  - xwayland-satellite
+  - xdg-desktop-portal-gnome
+  - xdg-desktop-portal-gtk
+  - polkit
+  - gnome-keyring
+  - cliphist
+  - wl-clipboard
+  - grim
+  - wlsunset
+  - libxkbcommon
+  - pam
+  - fontconfig
+  - kitty
+  - udisks2
+  - gvfs
+  - gvfs-mtp
+  - gvfs-gphoto2
+  - gvfs-afc
+  - gvfs-smb
+  - ffmpegthumbnailer
+  - libarchive

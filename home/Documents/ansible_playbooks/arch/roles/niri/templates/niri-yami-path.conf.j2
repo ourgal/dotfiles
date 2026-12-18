@@ -1,0 +1,3 @@
+# yami: ~/.local/bin in niri's PATH even when niri-session imported a PATH without it
+[Service]
+ExecStartPre=/bin/sh -c 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) systemctl --user set-environment PATH="$HOME/.local/bin:$PATH";; esac'

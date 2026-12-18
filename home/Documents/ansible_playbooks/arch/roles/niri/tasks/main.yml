@@ -1,0 +1,396 @@
+---
+- name: Install niri and yami packages
+  become: true
+  tags:
+    - pkg
+    - niri
+  community.general.pacman:
+    name: "{{ niri_packages }}"
+    state: present
+
+- name: Create the yami directories
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0755"
+  loop:
+    - "{{ yami_bin_dir }}"
+    - "{{ yami_cache_dir }}"
+    - "{{ yami_state_dir }}"
+    - "{{ yami_config_dir }}/yami"
+    - "{{ yami_data_dir }}/applications"
+    - "{{ yami_data_dir }}/dbus-1/services"
+    - "{{ yami_data_dir }}/fonts/yami"
+    - "{{ yami_data_dir }}/xdg-desktop-portal/portals"
+    - "{{ yami_config_dir }}/environment.d"
+    - "{{ yami_config_dir }}/systemd/user/niri.service.d"
+
+- name: Check the yami release archive
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - pkg
+    - niri
+  ansible.builtin.stat:
+    path: "{{ yami_archive_path }}"
+    checksum_algorithm: sha256
+  register: niri_archive_stat
+
+# ansible.builtin.get_url stalled on this GitHub release over TLS; curl with
+# HTTP/1.1 fetches it reliably, and the pinned sha256 decides whether to run.
+- name: Download the yami release archive
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - pkg
+    - niri
+  when: niri_archive_stat.stat.checksum | default('') != yami_release_sha256
+  block:
+    - name: Fetch the yami release archive
+      ansible.builtin.command:
+        argv:
+          - curl
+          - -fsSL
+          - --http1.1
+          - --retry
+          - "3"
+          - --retry-delay
+          - "5"
+          - --max-time
+          - "900"
+          - -o
+          - "{{ yami_archive_path }}.part"
+          - "{{ yami_release_url }}"
+      environment: "{{ yami_env }}"
+      changed_when: true
+
+    - name: Move the yami release archive into place
+      ansible.builtin.command:
+        argv:
+          - mv
+          - -f
+          - "{{ yami_archive_path }}.part"
+          - "{{ yami_archive_path }}"
+      changed_when: true
+
+- name: Extract the yami release archive
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - pkg
+    - niri
+  ansible.builtin.unarchive:
+    src: "{{ yami_archive_path }}"
+    dest: "{{ yami_cache_dir }}"
+    remote_src: true
+    creates: "{{ yami_release_dir }}/bin/yami-shell"
+
+# No source checkout here: `yami update` and the setup wizard clone the repo
+# into ~/.local/share/yami/src themselves when they need it.
+- name: Install the yami binaries
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - pkg
+    - niri
+  ansible.builtin.copy:
+    src: "{{ yami_release_dir }}/bin/{{ item }}"
+    dest: "{{ yami_bin_dir }}/{{ item }}"
+    remote_src: true
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0755"
+  loop: "{{ yami_binaries }}"
+
+- name: Link the yami CLI to the shell binary
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    src: yami-shell
+    dest: "{{ yami_bin_dir }}/yami"
+    state: link
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+
+- name: List the yami release fonts
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.find:
+    paths: "{{ yami_release_dir }}/fonts"
+    patterns:
+      - "*.ttf"
+      - "OFL-*.txt"
+  register: niri_font_files
+
+- name: Install the yami fonts
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ yami_data_dir }}/fonts/yami/{{ item.path | basename }}"
+    remote_src: true
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+  loop: "{{ niri_font_files.files }}"
+  notify: Rebuild the yami font cache
+
+- name: Install the yami portal definitions
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ yami_data_dir }}/xdg-desktop-portal/portals/{{ item.dest }}"
+    remote_src: true
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+  loop:
+    # The file manager's portal file is named yami.portal (not yami-files.portal).
+    - src: "{{ yami_release_dir }}/modules/yami-agents/config/yami-agents.portal"
+      dest: yami-agents.portal
+    - src: "{{ yami_release_dir }}/modules/yami-files/config/yami.portal"
+      dest: yami.portal
+
+- name: Install the yami D-Bus activation files
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ yami_data_dir }}/dbus-1/services/{{ item.dest }}"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+  loop:
+    - src: yami-agents.service.j2
+      dest: org.freedesktop.impl.portal.desktop.yamiagents.service
+    - src: yami-files.service.j2
+      dest: org.freedesktop.impl.portal.desktop.yami.service
+
+- name: Install the yami desktop entries
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    src: "{{ yami_release_dir }}/modules/{{ item }}/config/{{ item }}.desktop"
+    dest: "{{ yami_data_dir }}/applications/{{ item }}.desktop"
+    remote_src: true
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+  loop: "{{ yami_desktop_apps }}"
+
+- name: Install the yami session PATH environment file
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: yami-path.conf.j2
+    dest: "{{ yami_config_dir }}/environment.d/60-yami-path.conf"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+
+- name: Install the niri user service PATH drop-in
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: niri-yami-path.conf.j2
+    dest: "{{ yami_config_dir }}/systemd/user/niri.service.d/60-yami-path.conf"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+
+# yami writes this file itself once it runs; seeding it only when absent keeps
+# the palette, language and restyle choices the user makes in yami's settings.
+- name: Seed the yami shell settings
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: shell.json.j2
+    dest: "{{ yami_config_dir }}/yami/shell.json"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+    force: false
+
+- name: Generate the yami palette outputs
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-shell"
+      - recolor
+  environment: "{{ yami_env }}"
+  changed_when: false
+
+- name: Read the niri config
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.slurp:
+    src: "{{ yami_niri_config }}"
+  register: niri_config_raw
+  failed_when: false
+
+- name: Connect yami to the niri config
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-shell"
+      - niri
+      - connect
+  environment: "{{ yami_env }}"
+  when: "'yami/niri/yami.kdl' not in (niri_config_raw.content | default('') | b64decode)"
+  changed_when: true
+
+- name: Write yami's niri config parts
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-shell"
+      - niri
+      - write
+  environment: "{{ yami_env }}"
+  changed_when: false
+
+- name: Write the yami portal preferences
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-shell"
+      - config
+      - portals
+  environment: "{{ yami_env }}"
+  changed_when: false
+
+- name: Set the yami apps as default handlers for their MIME types
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.shell:
+    executable: /bin/bash
+    cmd: |
+      set -uo pipefail
+      changed=0
+      for app in {{ yami_desktop_apps | join(' ') }}; do
+        desktop="{{ yami_data_dir }}/applications/$app.desktop"
+        [ -f "$desktop" ] || continue
+        while IFS= read -r mime; do
+          [ -n "$mime" ] || continue
+          [ "$(xdg-mime query default "$mime")" = "$app.desktop" ] && continue
+          xdg-mime default "$app.desktop" "$mime"
+          changed=1
+        done < <(sed -n 's/^MimeType=//p' "$desktop" | tr ';' '\n')
+      done
+      echo "changed=$changed"
+  environment:
+    HOME: "{{ niri_user_dir }}"
+    XDG_CONFIG_HOME: "{{ yami_config_dir }}"
+    XDG_DATA_HOME: "{{ yami_data_dir }}"
+  register: niri_mime_result
+  changed_when: "'changed=1' in niri_mime_result.stdout"
+
+- name: Record the installed yami release
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-shell"
+      - update
+      - stamp
+      - "{{ yami_release_dir }}"
+      - --components
+      - "{{ yami_components }}"
+  environment: "{{ yami_env }}"
+  changed_when: false
+
+- name: Reload the user systemd manager for the niri drop-in
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - service
+    - niri
+  ansible.builtin.systemd_service:
+    scope: user
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"
+
+- name: Read the generated yami keybindings
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.slurp:
+    src: "{{ yami_binds_file }}"
+  register: niri_binds_raw
+
+- name: Fail when yami's terminal keybind does not launch the configured terminal
+  ansible.builtin.assert:
+    that:
+      - "('spawn \"' ~ niri_terminal ~ '\"') in (niri_binds_raw.content | b64decode)"
+    fail_msg: >-
+      {{ yami_binds_file }} does not spawn {{ niri_terminal }}. yami binds its
+      terminal key to the first installed terminal in its list, so
+      {{ niri_terminal }} must be installed (niri_packages) before the niri
+      config is written.
+  tags:
+    - config
+    - niri

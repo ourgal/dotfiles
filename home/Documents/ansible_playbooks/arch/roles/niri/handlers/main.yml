@@ -1,0 +1,14 @@
+---
+- name: Rebuild the yami font cache
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - fc-cache
+      - -f
+      - "{{ yami_data_dir }}/fonts/yami"
+  environment: "{{ yami_env }}"
+  changed_when: true
