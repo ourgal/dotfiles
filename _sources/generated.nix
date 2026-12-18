@@ -32,10 +32,10 @@
   };
   crush = {
     pname = "crush";
-    version = "1.0.0";
+    version = "1.1.0";
     src = fetchurl {
-      url = "https://github.com/charmbracelet/crush/releases/download/v1.0.0/crush_1.0.0_Linux_x86_64.tar.gz";
-      sha256 = "sha256-D0tcc34ICm2F2sx7lHUjGYcytUPInZi2hr96HV2ruZ4=";
+      url = "https://github.com/charmbracelet/crush/releases/download/v1.1.0/crush_1.1.0_Linux_x86_64.tar.gz";
+      sha256 = "sha256-JAwPBjXygXQytX6d7NuztV4U/QcWrlHCW3FlmTpCM7k=";
     };
   };
   dufs = {
@@ -112,10 +112,10 @@
   };
   kanata = {
     pname = "kanata";
-    version = "1.12.0";
+    version = "1.13.0";
     src = fetchurl {
-      url = "https://github.com/jtroo/kanata/releases/download/v1.12.0/linux-binaries-x64.zip";
-      sha256 = "sha256-C+3ZFWfF18VGeQYbqtw35Pg/txdQADmZvB0R8sl1TzY=";
+      url = "https://github.com/jtroo/kanata/releases/download/v1.13.0/linux-binaries-x64.zip";
+      sha256 = "sha256-i4rANFvy1DdrQTZuSqa5Pe5v868NmPeghIlBRA7N5u8=";
     };
   };
   lefthook = {
@@ -128,18 +128,18 @@
   };
   maki = {
     pname = "maki";
-    version = "0.7.4";
+    version = "0.8.0";
     src = fetchurl {
-      url = "https://github.com/tontinton/maki/releases/download/v0.7.4/maki-v0.7.4-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-Jbk/Vrs1BvqJNHfv/FkL7Xn3n62/R1nQJWzgxqjWc7k=";
+      url = "https://github.com/tontinton/maki/releases/download/v0.8.0/maki-v0.8.0-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-lMH1FKWpSNkWopQJSueFA+B3M/nz2pbtL0WE9nDZSlM=";
     };
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.7.1";
+    version = "19.8.2";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-linux-x64";
-      sha256 = "sha256-EImvJwNh3b0pnhoHINxcQozyN1KcyZGvlo6zyD+TDx0=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.2/omp-linux-x64";
+      sha256 = "sha256-eF+76UY4MdHlhI3vhMHxTVFwaYNHt/C7aJAMBj/LPBk=";
     };
   };
   pi-coding-agent = {
