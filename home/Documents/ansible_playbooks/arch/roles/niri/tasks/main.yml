@@ -246,6 +246,31 @@
     mode: "0644"
     force: false
 
+- name: Seed the yami files settings
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: files.json.j2
+    dest: "{{ yami_config_dir }}/yami/files.json"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+    force: false
+
+- name: Point the yami file manager at the configured terminal
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.replace:
+    path: "{{ yami_config_dir }}/yami/files.json"
+    regexp: '"terminal"\s*:\s*"[^"]*"'
+    replace: '"terminal": "{{ niri_terminal }}"'
+
 - name: Generate the yami palette outputs
   become: true
   become_user: "{{ niri_user }}"

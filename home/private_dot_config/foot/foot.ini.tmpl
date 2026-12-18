@@ -1,0 +1,10 @@
+[main]
+{{ if lookPath "fish" -}}
+shell={{ lookPath "fish" }}
+{{ end -}}
+# Font used by the terminal; keep in sync with the kitty config.
+font=IosevkaTerm Nerd Font Mono:size=12
+
+[cursor]
+# Thin bar cursor, like Windows Terminal.
+style=beam

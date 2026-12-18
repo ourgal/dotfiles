@@ -951,6 +951,14 @@ AppData/Roaming/Microsoft/Windows/Start Menu/Programs/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ foot
+{{ if lookPath "foot" -}}
+{{ if eq .chezmoi.os "linux" -}}
+!.config/foot/
+!.config/foot/**
+{{ end -}}
+{{ end -}}
+# ]]]
 # [[[ kitty
 {{ if lookPath "kitty" -}}
 {{ if eq .chezmoi.os "linux" "darwin" -}}

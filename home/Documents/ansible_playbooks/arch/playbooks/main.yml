@@ -147,7 +147,7 @@
     - role: dwmblocks
       when: dwmblocks_enabled | default(true) | bool
     # niri Wayland compositor with the yami desktop shell installed into the
-    # user prefix from pinned releases; kitty is yami's default terminal. niri
+    # user prefix from pinned releases; foot is yami's default terminal. niri
     # registers itself as a Wayland session in ly; no unit of its own.
     - role: niri
       when: niri_enabled | default(true) | bool

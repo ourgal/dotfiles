@@ -3,9 +3,10 @@ niri_enabled: true
 niri_user: "{{ ansible_facts.user_id }}"
 niri_user_dir: "{{ ansible_facts.user_dir }}"
 # Default terminal for the niri/yami session. yami binds its terminal key to
-# the first entry of its terminal list that is installed (kitty first), so
-# kitty is installed below and the generated binds.kdl is asserted at the end.
-niri_terminal: kitty
+# the first entry of its terminal list that is installed (kitty first, then
+# xdg-terminal-exec, then foot), so kitty must not be installed on Arch and
+# foot is installed below; the generated binds.kdl is asserted at the end.
+niri_terminal: foot
 # Niri and the yami desktop shell (https://github.com/Trendorin/yami). The
 # shell comes from a pinned release archive and the role mirrors the
 # home-directory part of yami's installer; yami's install.sh prompts for the
@@ -48,8 +49,8 @@ yami_lang: en
 yami_font_ui: sans
 # Apps yami is allowed to restyle (gtk, qt, cursor, kitty, fastfetch, btop,
 # firefox, mangohud, foot, cava, starship). All are left out so the
-# chezmoi-managed kitty/starship configs stay untouched; enable them in yami's
-# settings → color → apps if wanted.
+# chezmoi-managed foot/kitty/starship configs stay untouched; enable them in
+# yami's settings → color → apps if wanted.
 yami_restyle_apps: []
 yami_env:
   HOME: "{{ niri_user_dir }}"
@@ -60,8 +61,9 @@ yami_env:
   PATH: "{{ yami_bin_dir }}:/usr/local/bin:/usr/bin"
 # niri, the yami runtime dependencies yami's Arch package list names, and the
 # yami-files helpers for drives, phones, shares, thumbnails and archives.
-# kitty is also in the pacman role's shell group; it is repeated here because
-# it is yami's default terminal.
+# foot is also in the pacman role's shell group; it is repeated here because
+# it is yami's default terminal (and kitty must stay uninstalled for yami to
+# pick foot).
 niri_packages:
   - niri
   - xwayland-satellite
@@ -76,7 +78,7 @@ niri_packages:
   - libxkbcommon
   - pam
   - fontconfig
-  - kitty
+  - foot
   - udisks2
   - gvfs
   - gvfs-mtp
