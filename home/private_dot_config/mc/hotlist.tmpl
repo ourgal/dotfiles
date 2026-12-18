@@ -11,6 +11,9 @@ ENDGROUP
 
 {{ end -}}
 
-{{ if eq .chezmoi.os "android" -}}
-ENTRY "nuc" URL "sh://nuc:/C:/Users/User"
+{{ if ne .chezmoi.hostname "nuc" -}}
+GROUP "nuc"
+  ENTRY "nuc Downloads" URL "sftp://zxc@nuc/C:/Users/zxc/Downloads"
+  ENTRY "nuc linovel" URL "sftp://zxc@nuc/C:/Users/zxc/Documents/my_repos/linovel"
+ENDGROUP
 {{ end -}}

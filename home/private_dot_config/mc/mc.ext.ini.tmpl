@@ -798,7 +798,15 @@ Regex=\\.cb[zr]$
 RegexIgnoreCase=true
 Open=@EXTHELPERSDIR@/doc.sh open comic
 
-# Epup, mobi, fb2
+# Epub, mobi, fb2
+{{ if eq .chezmoi.os "linux" -}}
+[epub]
+Regex=\\.epub$
+RegexIgnoreCase=true
+Open=ebook-edit %f &
+View=%view{ascii} @EXTHELPERSDIR@/doc.sh view ebook
+
+{{ end -}}
 [ebook]
 Regex=\\.(epub|mobi|fb2)$
 RegexIgnoreCase=true
