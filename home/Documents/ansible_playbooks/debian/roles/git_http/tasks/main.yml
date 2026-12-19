@@ -91,6 +91,19 @@
     mode: '0644'
   tags: [git_http, config]
 
+- name: Deploy the nginx home page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: '0644'
+  tags: [git_http, config]
+
+- name: Remove the default nginx home page
+  ansible.builtin.file:
+    path: /var/www/html/index.nginx-debian.html
+    state: absent
+  tags: [git_http, config]
+
 - name: Deploy the git HTTP nginx site
   ansible.builtin.template:
     src: git_http.conf.j2
