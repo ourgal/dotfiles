@@ -6,8 +6,10 @@ format = '\[[$symbol($profile)(\($region\))(\[$duration\])]($style)\]'
 [azure]
 format = '\[[$symbol($subscription)]($style)\]'
 
+# {{ if ne .chezmoi.os "android" }}
 [battery]
 format = '\[[$symbol$percentage]($style)\]'
+# {{ end }}
 
 [buf]
 format = '\[[$symbol($version)]($style)\]'

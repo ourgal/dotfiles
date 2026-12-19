@@ -154,6 +154,7 @@ time_format = "%R"
 utc_time_offset = "local"
 style = "italic dimmed white"
 
+# {{ if ne .chezmoi.os "android" }}
 [battery]
 format = "[ $percentage $symbol]($style)"
 full_symbol = "█"
@@ -173,6 +174,7 @@ style = "italic dimmed bright-purple"
 [[battery.display]]
 threshold = 70
 style = "italic dimmed yellow"
+# {{ end }}
 
 [git_branch]
 format = " [$branch(:$remote_branch)]($style)"

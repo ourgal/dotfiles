@@ -7,6 +7,7 @@ format = " aws [$symbol $profile $region]($style)"
 style = "italic blue"
 symbol = "▲ "
 
+# {{ if ne .chezmoi.os "android" }}
 [battery]
 charging_symbol = "[↑](italic green)"
 discharging_symbol = "[↓](italic)"
@@ -22,6 +23,7 @@ threshold = 40
 [[battery.display]]
 style = "dimmed white"
 threshold = 70
+# {{ end }}
 
 [buf]
 format = " buf [$symbol $version $buf_version]($style)"

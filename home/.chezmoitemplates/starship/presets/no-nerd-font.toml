@@ -3,12 +3,14 @@
 [azure]
 symbol = "☁️ "
 
+# {{ if ne .chezmoi.os "android" }}
 [battery]
 full_symbol = "• "
 charging_symbol = "⇡ "
 discharging_symbol = "⇣ "
 unknown_symbol = "❓ "
 empty_symbol = "❗ "
+# {{ end }}
 
 [erlang]
 symbol = "ⓔ "
