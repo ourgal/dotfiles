@@ -1,1 +1,8 @@
 {{ includeTemplate "ansible_playbook_makefile" . -}}
+
+ONE_CLOUD_PLAYBOOK := playbooks/onecloud.yml
+ONE_CLOUD_INVENTORY := inventory/onecloud.yml
+.PHONY: onecloud
+
+onecloud:
+	$(ANSIBLE_ENV) ansible-playbook -i $(ONE_CLOUD_INVENTORY) $(ONE_CLOUD_PLAYBOOK) $(if $(TAGS),--tags $(TAGS),)
