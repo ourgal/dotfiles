@@ -5,6 +5,7 @@ git_http_packages:
   - nginx
   - fcgiwrap
   - apache2-utils
+  - cgit
 git_http_repo_root: /srv/git
 git_http_owner: zxc
 git_http_group: www-data
@@ -14,6 +15,7 @@ git_http_backend: /usr/lib/git-core/git-http-backend
 git_http_wrapper: /usr/local/bin/git-http-backend-create
 git_http_index: /usr/local/bin/git-http-repo-index
 git_http_page: /usr/local/bin/git-http-repo-page
+git_http_cgit_config: /etc/cgitrc
 git_http_fcgi_socket: /run/fcgiwrap.socket
 git_http_allow:
   - 192.168.123.0/24

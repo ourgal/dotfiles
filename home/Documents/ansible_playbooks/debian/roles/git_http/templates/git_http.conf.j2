@@ -14,6 +14,25 @@ server {
     auth_basic_user_file {{ git_http_htpasswd_file }};
 {% endif %}
 
+    location = /cgit {
+        return 301 /cgit/;
+    }
+
+    location = /cgit-css/cgit.css {
+        alias /usr/share/cgit/cgit.css;
+    }
+
+    location = /cgit-css/favicon.ico {
+        alias /usr/share/cgit/favicon.ico;
+    }
+
+    location ~ ^/cgit(/.*)$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /usr/lib/cgit/cgit.cgi;
+        fastcgi_param PATH_INFO $1;
+        fastcgi_pass unix:{{ git_http_fcgi_socket }};
+    }
+
     location = /git {
         return 301 /git/;
     }
