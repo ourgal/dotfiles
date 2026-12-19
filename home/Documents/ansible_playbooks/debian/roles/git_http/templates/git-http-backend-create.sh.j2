@@ -1,0 +1,29 @@
+#!/bin/sh
+# shortcut: only receive-pack requests create repos; strict names prevent path traversal
+set -eu
+
+is_push=0
+case "${QUERY_STRING:-}" in
+  *service=git-receive-pack*) is_push=1 ;;
+esac
+case "${PATH_INFO:-}" in
+  */git-receive-pack) is_push=1 ;;
+esac
+
+if [ "$is_push" -eq 1 ]; then
+  repo=${PATH_INFO#/}
+  repo=${repo%%/*}
+  case "$repo" in
+    *.git)
+      case "$repo" in
+        *[!A-Za-z0-9._-]*|.*) repo= ;;
+      esac
+      ;;
+    *) repo= ;;
+  esac
+  if [ -n "$repo" ] && [ ! -e "{{ git_http_repo_root }}/$repo" ] && [ ! -L "{{ git_http_repo_root }}/$repo" ]; then
+    git init --bare --shared=group "{{ git_http_repo_root }}/$repo" >/dev/null 2>&1 || true
+  fi
+fi
+
+exec {{ git_http_backend }} "$@"

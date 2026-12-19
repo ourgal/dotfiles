@@ -43,6 +43,13 @@
     daemon_reload: true
   tags: [git_http, config]
 
+- name: Deploy the push-to-create wrapper
+  ansible.builtin.template:
+    src: git-http-backend-create.sh.j2
+    dest: "{{ git_http_wrapper }}"
+    mode: '0755'
+  tags: [git_http, config]
+
 - name: Deploy the git HTTP nginx site
   ansible.builtin.template:
     src: git_http.conf.j2
