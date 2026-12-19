@@ -8,6 +8,10 @@ Host nuc
 Host router
   HostName 192.168.123.1
   User zxc
+Host onecloud
+  Port 22
+  User zxc
+  HostName {{ if eq .chezmoi.hostname "onecloud" }}localhost{{ else }}192.168.123.217{{ end }}
 Host bed
   Port 22
   User zxc

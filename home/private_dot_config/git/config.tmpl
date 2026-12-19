@@ -151,6 +151,8 @@
 
 {{ $cfg = set $cfg "tag" (dict "sort" "version:refname") -}}
 
+{{ $cfg = set $cfg (print "url " ("http://192.168.123.217/git/" | quote)) (dict "insteadOf" "onecloud:") -}}
+
 {{ $cfg = set $cfg (print "url " ("ssh://192.168.123.206:23231/" | quote)) (dict "insteadOf" "soft:") -}}
 
 {{ $cfg = set $cfg (print "url " ("ssh://git@192.168.0.101:2222/zxc/" | quote)) (dict "insteadOf" "gitea:") -}}
