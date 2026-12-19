@@ -24,6 +24,13 @@ server {
         fastcgi_pass unix:{{ git_http_fcgi_socket }};
     }
 
+    location ~ ^/git(/[^/]+\.git)/?$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME {{ git_http_page }};
+        fastcgi_param PATH_INFO $1;
+        fastcgi_pass unix:{{ git_http_fcgi_socket }};
+    }
+
     location ~ ^/git(/.*)$ {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME {{ git_http_wrapper }};

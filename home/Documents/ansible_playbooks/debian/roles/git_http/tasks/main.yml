@@ -57,6 +57,13 @@
     mode: '0755'
   tags: [git_http, config]
 
+- name: Deploy the repository page CGI
+  ansible.builtin.template:
+    src: git-http-repo-page.sh.j2
+    dest: "{{ git_http_page }}"
+    mode: '0755'
+  tags: [git_http, config]
+
 - name: Deploy the git HTTP nginx site
   ansible.builtin.template:
     src: git_http.conf.j2
