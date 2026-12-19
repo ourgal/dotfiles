@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 User={{ dufs_user }}
 Group={{ dufs_group }}
-ExecStart={{ dufs_binary }} {{ dufs_serve_dir }} --bind {{ dufs_bind }} --path-prefix {{ dufs_path_prefix }} {{ dufs_flags }}
+ExecStart={{ dufs_binary }} {{ dufs_serve_dir }} --path-prefix {{ dufs_path_prefix }} {{ dufs_flags }}
 Restart=on-failure
 RestartSec=5
 
