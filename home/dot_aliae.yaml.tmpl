@@ -15,8 +15,11 @@ alias:
       (Add-Type '[DllImport("user32.dll")]public static extern int PostMessage(int h,int m,int w,int l);' -Name a -Pas)::PostMessage(-1,0x0112,0xF170,2)
     type: function
     if: and (eq .Shell "pwsh") (eq .OS "windows")
+  # niri owns DPMS on Wayland; xset only works under X11/XWayland. Wrap the
+  # branch in sh -c so the same function body parses in bash, zsh and fish.
   - name: scroff
-    value: xset dpms force off
+    value: |
+      sh -c 'if [ -n "$WAYLAND_DISPLAY" ] && command -v niri >/dev/null 2>&1 && niri msg version >/dev/null 2>&1; then niri msg action power-off-monitors; else xset dpms force off; fi'
     type: function
     if: eq .OS "linux"
   - name: scroff
