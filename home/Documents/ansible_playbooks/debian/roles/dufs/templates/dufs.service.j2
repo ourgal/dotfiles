@@ -1,0 +1,15 @@
+[Unit]
+Description=dufs file server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ dufs_user }}
+Group={{ dufs_group }}
+ExecStart={{ dufs_binary }} {{ dufs_serve_dir }} --bind {{ dufs_bind }} {{ dufs_flags }}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

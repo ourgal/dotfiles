@@ -1,0 +1,5 @@
+---
+- name: Restart dufs
+  ansible.builtin.systemd_service:
+    name: dufs
+    state: restarted
