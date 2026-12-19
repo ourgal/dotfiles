@@ -14,6 +14,16 @@ server {
     auth_basic_user_file {{ git_http_htpasswd_file }};
 {% endif %}
 
+    location = /git {
+        return 301 /git/;
+    }
+
+    location = /git/ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME {{ git_http_index }};
+        fastcgi_pass unix:{{ git_http_fcgi_socket }};
+    }
+
     location ~ ^/git(/.*)$ {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME {{ git_http_wrapper }};
