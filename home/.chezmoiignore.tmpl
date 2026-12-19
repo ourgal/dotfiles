@@ -1472,6 +1472,16 @@ AppData/Roaming/maki/*
 !.config/niri/**
 {{ end -}}
 # ]]]
+# [[[ yami (surface desktop shell)
+# Only shell.json is managed: Ansible seeds it once and never overwrites it,
+# while yami's other JSON files are live state and files.json is rewritten by
+# the niri role on every run.
+{{ if and (eq .chezmoi.os "linux") (lookPath "yami-shell") -}}
+!.config/yami/
+.config/yami/*
+!.config/yami/shell.json
+{{ end -}}
+# ]]]
 # [[[ autorandr (surface)
 {{ if and (eq .chezmoi.os "linux") (eq .chezmoi.hostname "surface") -}}
 !.config/autorandr/
