@@ -1,5 +1,8 @@
 ---
-kdeconnect_enabled: true
+# Replaced by yami-connect, the niri/yami phone module (same KDE Connect
+# protocol, started by yami-shell). Kept for hosts without yami; off so the
+# playbook pre-task stops and disables kdeconnectd.
+kdeconnect_enabled: false
 kdeconnect_user: "{{ ansible_facts.user_id }}"
 kdeconnect_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
 kdeconnect_service: kdeconnectd

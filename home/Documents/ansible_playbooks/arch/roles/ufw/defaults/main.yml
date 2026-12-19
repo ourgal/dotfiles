@@ -2,4 +2,7 @@
 ufw_enabled: true
 ufw_allowed_tcp_ports:
   - '22'
-ufw_allowed_udp_ports: []
+  # KDE Connect protocol, used by yami-connect (phone pairing and transfers).
+  - '1714:1764'
+ufw_allowed_udp_ports:
+  - '1714:1764'

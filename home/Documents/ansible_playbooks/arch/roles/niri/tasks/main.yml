@@ -109,6 +109,22 @@
     mode: "0755"
   loop: "{{ yami_binaries }}"
 
+# yami-connect installs its own desktop entry (and refreshes its binary) in
+# the user prefix; the release archive has no config/ directory for it.
+- name: Register the yami phone module
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-connect"
+      - install
+      - --yes
+  environment: "{{ yami_env }}"
+  changed_when: false
+
 - name: Link the yami CLI to the shell binary
   become: true
   become_user: "{{ niri_user }}"
