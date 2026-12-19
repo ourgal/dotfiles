@@ -51,7 +51,7 @@
 
     - name: Download seanime
       ansible.builtin.get_url:
-        url: "{{ seanime_asset.browser_download_url }}"
+        url: "{{ seanime_gh_proxy }}{{ seanime_asset.browser_download_url }}"
         dest: "{{ seanime_archive }}"
         mode: "0600"
       retries: 3
