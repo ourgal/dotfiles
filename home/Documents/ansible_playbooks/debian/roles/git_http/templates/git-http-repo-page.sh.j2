@@ -24,7 +24,11 @@ printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
 name=$(printf '%s' "$repo" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')
 printf '<!doctype html>\n<meta charset="utf-8">\n<title>%s</title>\n<h1>%s</h1>\n' "$name" "$name"
 printf '<p>Clone: <code>git clone %s:%s</code></p>\n' "{{ git_http_server_name }}" "$name"
-readme=$(git --git-dir="{{ git_http_repo_root }}/$repo" show HEAD:README.md 2>/dev/null || true)
+readme=
+for doc in README.md readme.md; do
+  readme=$(git --git-dir="{{ git_http_repo_root }}/$repo" show "HEAD:$doc" 2>/dev/null || true)
+  [ -n "$readme" ] && break
+done
 if [ -n "$readme" ]; then
   printf '<pre>'
   printf '%s' "$readme" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g'

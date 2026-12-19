@@ -22,7 +22,7 @@ if [ "$is_push" -eq 1 ]; then
     *) repo= ;;
   esac
   if [ -n "$repo" ] && [ ! -e "{{ git_http_repo_root }}/$repo" ] && [ ! -L "{{ git_http_repo_root }}/$repo" ]; then
-    git init --bare --shared=group "{{ git_http_repo_root }}/$repo" >/dev/null 2>&1 || true
+    git init --bare --shared=group -b main "{{ git_http_repo_root }}/$repo" >/dev/null 2>&1 || true
   fi
 fi
 

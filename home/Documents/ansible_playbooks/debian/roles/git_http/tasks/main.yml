@@ -50,6 +50,26 @@
     mode: '0755'
   tags: [git_http, config]
 
+- name: Find bare repositories
+  ansible.builtin.find:
+    paths: "{{ git_http_repo_root }}"
+    patterns: "*.git"
+    file_type: directory
+  register: git_http_repos
+  tags: [git_http, config]
+
+- name: Repair bare repository HEAD when its branch is missing
+  ansible.builtin.shell: |
+    head_ref=$(git --git-dir="{{ item.path }}" symbolic-ref -q HEAD || true)
+    if [ -n "$head_ref" ] && ! git --git-dir="{{ item.path }}" show-ref --verify --quiet "$head_ref"; then
+      git --git-dir="{{ item.path }}" symbolic-ref HEAD refs/heads/main
+      echo repaired
+    fi
+  loop: "{{ git_http_repos.files }}"
+  register: git_http_head_repair
+  changed_when: false
+  tags: [git_http, config]
+
 - name: Deploy the repository index CGI
   ansible.builtin.template:
     src: git-http-repo-index.sh.j2
