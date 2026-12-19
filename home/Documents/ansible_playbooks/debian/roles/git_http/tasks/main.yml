@@ -1,0 +1,74 @@
+---
+- name: Install git HTTP service packages
+  ansible.builtin.apt:
+    name: "{{ git_http_packages }}"
+    state: present
+  tags: [git_http, pkg]
+
+- name: Create the git repository directory
+  ansible.builtin.file:
+    path: "{{ git_http_repo_root }}"
+    state: directory
+    owner: "{{ git_http_owner }}"
+    group: "{{ git_http_group }}"
+    mode: '2775'
+  tags: [git_http, config]
+
+- name: Configure git for HTTP push
+  ansible.builtin.git_config:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    scope: system
+  loop: "{{ git_http_git_config }}"
+  tags: [git_http, config]
+
+- name: Create the git HTTP password file
+  community.general.htpasswd:
+    path: "{{ git_http_htpasswd_file }}"
+    name: "{{ item.name }}"
+    password: "{{ item.password }}"
+    mode: '0640'
+    owner: root
+    group: www-data
+  loop: "{{ git_http_users }}"
+  when: git_http_users | length > 0
+  no_log: true
+  tags: [git_http, config]
+
+- name: Enable the fcgiwrap socket
+  ansible.builtin.systemd_service:
+    name: fcgiwrap.socket
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags: [git_http, config]
+
+- name: Deploy the git HTTP nginx site
+  ansible.builtin.template:
+    src: git_http.conf.j2
+    dest: /etc/nginx/sites-available/git_http
+    mode: '0644'
+  notify: Reload nginx
+  tags: [git_http, config]
+
+- name: Enable the git HTTP nginx site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/git_http
+    dest: /etc/nginx/sites-enabled/git_http
+    state: link
+  notify: Reload nginx
+  tags: [git_http, config]
+
+- name: Disable the default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+  tags: [git_http, config]
+
+- name: Start nginx
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started
+  tags: [git_http, config]

@@ -9,3 +9,5 @@
       when: one_kvm_enabled | default(true) | bool
     - role: mihomo
       when: mihomo_enabled | default(true) | bool
+    - role: git_http
+      when: git_http_enabled | default(true) | bool

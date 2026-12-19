@@ -1,0 +1,23 @@
+---
+git_http_enabled: true
+git_http_packages:
+  - git
+  - nginx
+  - fcgiwrap
+  - apache2-utils
+git_http_repo_root: /srv/git
+git_http_owner: zxc
+git_http_group: www-data
+git_http_port: 80
+git_http_server_name: onecloud
+git_http_backend: /usr/lib/git-core/git-http-backend
+git_http_fcgi_socket: /run/fcgiwrap.socket
+git_http_allow:
+  - 192.168.123.0/24
+git_http_users: []
+git_http_htpasswd_file: /etc/nginx/git-http.htpasswd
+git_http_git_config:
+  - key: "{{ 'http' }}.{{ 'receivepack' }}"
+    value: "true"
+  - key: "{{ 'core' }}.{{ 'sharedRepository' }}"
+    value: group
