@@ -1,0 +1,97 @@
+---
+- name: Install seanime dependencies
+  ansible.builtin.apt:
+    name: "{{ seanime_packages }}"
+    state: present
+  tags: [seanime, pkg]
+
+- name: Resolve the latest seanime release
+  ansible.builtin.uri:
+    url: "https://api.github.com/repos/{{ seanime_bin_repo }}/releases/latest"
+    method: GET
+    return_content: true
+  register: seanime_release
+  changed_when: false
+  tags: [seanime, pkg]
+
+- name: Select the seanime asset for this architecture
+  ansible.builtin.set_fact:
+    seanime_asset: "{{ seanime_release.json.assets | selectattr('name', 'search', 'Linux_' ~ seanime_arch) | first }}"
+  tags: [seanime, pkg]
+
+- name: Check the installed seanime marker
+  ansible.builtin.slurp:
+    src: "{{ seanime_version_file }}"
+  register: seanime_installed
+  changed_when: false
+  failed_when: false
+  tags: [seanime, pkg]
+
+- name: Check the installed seanime binary
+  ansible.builtin.stat:
+    path: "{{ seanime_binary }}"
+  register: seanime_binary_stat
+  changed_when: false
+  tags: [seanime, pkg]
+
+- name: Install seanime
+  when: >-
+    seanime_installed.failed or
+    (seanime_installed.content | default('') | b64decode | trim) != seanime_asset.name or
+    not seanime_binary_stat.stat.exists
+  tags: [seanime, pkg, install]
+  block:
+    - name: Create the seanime data directory
+      ansible.builtin.file:
+        path: "{{ seanime_data_dir }}"
+        state: directory
+        owner: "{{ seanime_user }}"
+        group: "{{ seanime_group }}"
+        mode: "0755"
+
+    - name: Download seanime
+      ansible.builtin.get_url:
+        url: "{{ seanime_asset.browser_download_url }}"
+        dest: "{{ seanime_archive }}"
+        mode: "0600"
+      retries: 3
+      delay: 5
+
+    - name: Extract the seanime binary
+      ansible.builtin.unarchive:
+        src: "{{ seanime_archive }}"
+        dest: "{{ seanime_binary | dirname }}"
+        remote_src: true
+        include: seanime-server-linux-armv7
+        mode: "0755"
+
+    - name: Remove the seanime download
+      ansible.builtin.file:
+        path: "{{ seanime_archive }}"
+        state: absent
+
+    - name: Record the installed seanime version
+      ansible.builtin.copy:
+        dest: "{{ seanime_version_file }}"
+        content: "{{ seanime_asset.name }}\n"
+        owner: "{{ seanime_user }}"
+        group: "{{ seanime_group }}"
+        mode: "0644"
+  notify: Restart seanime
+
+- name: Install the seanime systemd service
+  ansible.builtin.template:
+    src: seanime.service.j2
+    dest: /etc/systemd/system/seanime.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart seanime
+  tags: [seanime, service]
+
+- name: Enable and start seanime
+  ansible.builtin.systemd_service:
+    name: "{{ seanime_service }}"
+    enabled: true
+    state: started
+  tags: [seanime, service]

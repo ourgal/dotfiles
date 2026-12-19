@@ -1,14 +1,138 @@
 <!doctype html>
 <html lang="en">
+<!--
+Adapted from SteamWo1f/Smoky-Hill-Dash:
+https://github.com/SteamWo1f/Smoky-Hill-Dash
+MIT License
+
+Copyright (c) 2023 SteamWolf
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ git_http_server_name }}</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1d1f21 0%, #282a2e 50%, #373b41 100%);
+    color: #fff;
+  }
+
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(5px);
+    box-sizing: border-box;
+  }
+
+  h1 {
+    font-size: 48px;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    margin: 0 0 1rem;
+  }
+
+  p {
+    font-size: 18px;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    margin: 0 0 2rem;
+    opacity: 0.9;
+  }
+
+  .button-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .button-grid a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 30px;
+    font-size: 24px;
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .button-grid a:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+    transform: translateY(-2px);
+  }
+
+  .text-card {
+    width: min(80%, 600px);
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+    margin-top: 60px;
+    text-align: center;
+  }
+
+  .text-card h2 {
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .text-card p {
+    margin-bottom: 0;
+  }
+
+  @media screen and (max-width: 768px) {
+    h1 { font-size: 36px; }
+    .button-grid { flex-direction: column; }
+    .button-grid a { width: 100%; }
+  }
+</style>
 </head>
 <body>
-<h1>{{ git_http_server_name }}</h1>
-<ul>
-<li><a href="/cgit/">cgit</a></li>
-<li><a href="/dufs/">dufs</a></li>
-</ul>
+<div class="dashboard">
+  <h1>{{ git_http_server_name }}</h1>
+  <p>Self-hosted services on this box</p>
+  <div class="button-grid">
+    <a href="/cgit/">cgit</a>
+    <a href="/dufs/">dufs</a>
+    <a href="/git/">git repos</a>
+  </div>
+  <div class="text-card">
+    <h2>LAN only</h2>
+    <p>These services are served over plain HTTP on your home network.</p>
+  </div>
+</div>
 </body>
 </html>

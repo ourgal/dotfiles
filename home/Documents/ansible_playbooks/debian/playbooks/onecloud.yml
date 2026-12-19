@@ -13,3 +13,5 @@
       when: git_http_enabled | default(true) | bool
     - role: dufs
       when: dufs_enabled | default(true) | bool
+    - role: seanime
+      when: seanime_enabled | default(true) | bool

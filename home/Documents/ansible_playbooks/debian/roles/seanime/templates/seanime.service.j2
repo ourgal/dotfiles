@@ -1,0 +1,17 @@
+[Unit]
+Description=Seanime media server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ seanime_user }}
+Group={{ seanime_group }}
+Environment=HOME={{ seanime_user_home }}
+Environment=SEANIME_SERVER_HOST={{ seanime_host }}
+ExecStart={{ seanime_binary }}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

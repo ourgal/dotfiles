@@ -1,0 +1,19 @@
+---
+seanime_enabled: true
+seanime_packages:
+  - tar
+seanime_bin_repo: ourgal/seanime-bin
+seanime_arch_map:
+  x86_64: x86_64
+  aarch64: arm64
+  armv7l: armv7
+seanime_arch: "{{ seanime_arch_map[ansible_facts.architecture] }}"
+seanime_user: zxc
+seanime_group: zxc
+seanime_user_home: "/home/{{ seanime_user }}"
+seanime_binary: /usr/local/bin/seanime-server-linux-armv7
+seanime_host: "0.0.0.0"
+seanime_archive: /tmp/seanime.tar.gz
+seanime_data_dir: "{{ seanime_user_home }}/.local/share/seanime"
+seanime_version_file: "{{ seanime_data_dir }}/version"
+seanime_service: seanime
