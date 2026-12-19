@@ -342,6 +342,8 @@
     regexp: '"terminal"\s*:\s*"[^"]*"'
     replace: '"terminal": "{{ niri_terminal }}"'
 
+# --cursor-to also renders the pixel cursor theme the login screen reads from
+# /usr/share/icons (niri in the greeter does not look in ~/.icons).
 - name: Generate the yami palette outputs
   become: true
   become_user: "{{ niri_user }}"
@@ -352,6 +354,8 @@
     argv:
       - "{{ yami_bin_dir }}/yami-shell"
       - recolor
+      - --cursor-to
+      - "{{ yami_cache_dir }}/yami-greet-cursor"
   environment: "{{ yami_env }}"
   changed_when: false
 
@@ -437,6 +441,248 @@
     XDG_DATA_HOME: "{{ yami_data_dir }}"
   register: niri_mime_result
   changed_when: "'changed=1' in niri_mime_result.stdout"
+
+# yami-greet replaces ly as the display manager: greetd runs greet-session as
+# the greeter user, which starts niri with yami-greet inside it. Mirrors the
+# root half of modules/yami-greet/install-system.sh from the release archive.
+- name: Install greetd for the yami login screen
+  become: true
+  tags:
+    - pkg
+    - niri
+  community.general.pacman:
+    name: "{{ yami_greet_packages }}"
+    state: present
+
+- name: Install the yami-greet login binary
+  become: true
+  tags:
+    - pkg
+    - niri
+  ansible.builtin.copy:
+    src: "{{ yami_release_dir }}/bin/yami-greet"
+    dest: "{{ yami_greet_bin }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create the yami-greet library directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_session | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the yami greet session script
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    src: "{{ yami_release_dir }}/modules/yami-greet/greet-session"
+    dest: "{{ yami_greet_session }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create the yami-greet share directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_share_dir }}/fonts"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: List the yami-greet fonts
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.find:
+    paths: "{{ yami_release_dir }}/modules/yami-greet/fonts"
+    patterns:
+      - "*.ttf"
+      - "OFL-*.txt"
+  register: niri_greet_font_files
+
+- name: Install the yami-greet fonts
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ yami_greet_share_dir }}/fonts/{{ item.path | basename }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ niri_greet_font_files.files }}"
+
+- name: Create the yami-greet state directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_state_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create the yami-greet look directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_look_dir }}"
+    state: directory
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0755"
+
+- name: Create the yami-greet greeter state directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_greeter_dir }}"
+    state: directory
+    owner: "{{ yami_greet_greeter_user }}"
+    group: "{{ yami_greet_greeter_user }}"
+    mode: "0700"
+
+- name: Create the yami-greet log directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_log_dir }}"
+    state: directory
+    owner: "{{ yami_greet_greeter_user }}"
+    group: "{{ yami_greet_greeter_user }}"
+    mode: "0755"
+
+# The greeter preselects the user and session from this file on first boot.
+- name: Seed the last login of the yami login screen
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    content: "{{ niri_user }}\nniri\n"
+    dest: "{{ yami_greet_greeter_dir }}/last"
+    owner: "{{ yami_greet_greeter_user }}"
+    group: "{{ yami_greet_greeter_user }}"
+    mode: "0600"
+    force: false
+
+- name: Create the greetd config directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: /etc/greetd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# greet-session counts the failed starts in this file and falls back to the
+# text login after two in a row. A counter left over from a failed start
+# (a driver that was not ready yet, a test run) would keep the text login
+# coming up, so it is cleared when the login screen is (re)installed.
+- name: Remove the stale greetd start counter
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_greet_greeter_dir }}/fails"
+    state: absent
+
+- name: Configure greetd to run the yami login screen
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: greetd-config.toml.j2
+    dest: /etc/greetd/config.toml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create the yami-cursor icon directory
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: /usr/share/icons/yami-cursor
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the yami pixel cursor for the login screen
+  become: true
+  tags:
+    - config
+    - niri
+  ansible.builtin.copy:
+    src: "{{ yami_cache_dir }}/yami-greet-cursor/"
+    dest: /usr/share/icons/yami-cursor/
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Publish the yami look for the login screen
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.command:
+    argv:
+      - "{{ yami_bin_dir }}/yami-shell"
+      - login
+      - sync
+  environment: "{{ yami_env }}"
+  changed_when: false
+  # yami's installer ignores a failure here too; the greeter falls back to its
+  # own look and refreshes from the shell once it runs.
+  failed_when: false
+
+# Enabled only: greetd takes the login VT, and this session is still running.
+# It starts on the next boot through the display-manager.service alias.
+- name: Enable greetd as the display manager
+  become: true
+  tags:
+    - service
+    - niri
+  ansible.builtin.systemd_service:
+    name: greetd.service
+    enabled: true
 
 - name: Record the installed yami release
   become: true

@@ -1,5 +1,8 @@
 ---
-ly_enabled: true
+# Off: yami-greet in greetd (roles/niri) is the display manager now. The role
+# stays here, and the ly package stays installed, so setting this back to true
+# (and niri_enabled to false) restores ly at the next boot.
+ly_enabled: false
 ly_tty: 2
 # xorg-xauth: needed for X sessions (awesome here).
 ly_packages:

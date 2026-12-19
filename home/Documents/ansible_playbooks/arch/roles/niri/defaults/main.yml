@@ -47,9 +47,10 @@ niri_hidden_autostart:
   - { name: autorandr, title: Autorandr }
   - { name: geoclue-demo-agent, title: GeoClue demo agent }
   - { name: picom, title: Picom }
-# Modules installed from the release archive. login (yami-greet; ly is the
-# display manager), games and fork (yami-niri built from source) are left out
-# on purpose. connect is the yami phone bridge (KDE Connect protocol).
+# Modules installed from the release archive. games and fork (yami-niri built
+# from source) are left out on purpose. connect is the yami phone bridge
+# (KDE Connect protocol); login is the yami-greet login screen set up below in
+# greetd, replacing ly as the display manager.
 yami_binaries:
   - yami-shell
   - yami-agents
@@ -58,12 +59,31 @@ yami_binaries:
   - yami-play
   - yami-shot
   - yami-connect
+  - yami-greet
 yami_desktop_apps:
   - yami-files
   - yami-view
   - yami-play
 # Stamped into ~/.local/state/yami/install.json; `yami update` repeats this set.
-yami_components: core files view play shot connect
+yami_components: core files view play shot connect login
+# yami-greet: the pixel login screen. greetd runs greet-session as the greeter
+# user, which starts niri with yami-greet inside it; yami-greet authenticates
+# through greetd and hands the chosen Wayland session (/usr/share/wayland-sessions)
+# back to greetd. It replaces ly, which is switched off through ly_enabled in
+# roles/ly (its package stays installed as the fallback).
+yami_greet_packages:
+  - greetd
+  - greetd-agreety
+yami_greet_bin: /usr/local/bin/yami-greet
+yami_greet_session: /usr/local/lib/yami/greet-session
+yami_greet_share_dir: /usr/local/share/yami-greet
+yami_greet_state_dir: /var/lib/yami-greet
+yami_greet_look_dir: /var/lib/yami-greet/look
+yami_greet_greeter_dir: /var/lib/yami-greet/state
+yami_greet_log_dir: /var/lib/yami-greet/log
+# greetd's package creates this user and group (sysusers.d/greetd.conf).
+yami_greet_greeter_user: greeter
+yami_greet_vt: 1
 # First-run shell settings, written only when ~/.config/yami/shell.json is
 # missing. Later changes belong in yami's settings window, not in Ansible.
 yami_palette: blood

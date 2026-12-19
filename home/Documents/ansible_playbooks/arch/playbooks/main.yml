@@ -12,13 +12,17 @@
     # the unit names mirror the same files.
     arch_off_system_units:
       - { gate: autorandr_enabled, default: true, units: [autorandr.service] }
-      - { gate: ly_enabled, default: true, units: ["ly@tty{{ ly_tty | default(2) }}.service"] }
       - { gate: mihomo_enabled, default: true, units: [mihomo] }
       - { gate: miryoku_enabled, default: true, units: [kanata, kmonad] }
       - { gate: pcscd_enabled, default: true, units: [pcscd.service, pcscd.socket] }
       - { gate: tailscale_enabled, default: true, units: [tailscaled] }
       - { gate: tlp_enabled, default: false, units: [tlp] }
       - { gate: ufw_enabled, default: true, units: [ufw] }
+    # Display managers: disable only, never stop. Stopping the unit that
+    # started the running session would kill that session, so these units are
+    # handled by the pre-task below instead of the stop-and-disable one.
+    arch_off_system_dm_units:
+      - { gate: niri_enabled, default: true, units: [greetd.service] }
     # The services role is left out on purpose: its units (NetworkManager,
     # bluetooth, ...) are system services it only switches on, not its daemon.
     arch_off_user_units:
@@ -47,6 +51,49 @@
       loop_control:
         label: "{{ item.1 }}"
       when: not (lookup('vars', item.0.gate, default=item.0.default) | bool)
+      failed_when: false
+
+    - name: Disable system units of switched-off display managers
+      become: true
+      tags:
+        - service
+      ansible.builtin.systemd_service:
+        name: "{{ item.1 }}"
+        enabled: false
+      loop: "{{ arch_off_system_dm_units | subelements('units') }}"
+      loop_control:
+        label: "{{ item.1 }}"
+      when: not (lookup('vars', item.0.gate, default=item.0.default) | bool)
+      failed_when: false
+
+    # Every ly@tty* instance, not only ly_tty: an older run left ly@tty1
+    # enabled and it grabbed tty1 at boot, where greetd's greeter runs and
+    # where the login screen would have been. The instance units are only
+    # symlinks in the wants directory, so they are found there (the template
+    # ly@.service itself is "indirect" and lists no instances).
+    - name: Find the enabled ly instances
+      become: true
+      tags:
+        - service
+      ansible.builtin.find:
+        paths: /etc/systemd/system
+        patterns: "ly@tty*.service"
+        file_type: link
+        recurse: true
+      register: arch_enabled_ly_units
+      when: not (ly_enabled | default(false) | bool)
+
+    - name: Disable the enabled ly instances
+      become: true
+      tags:
+        - service
+      ansible.builtin.systemd_service:
+        name: "{{ item.path | basename }}"
+        enabled: false
+      loop: "{{ arch_enabled_ly_units.files | default([]) }}"
+      loop_control:
+        label: "{{ item.path | basename }}"
+      when: not (ly_enabled | default(false) | bool)
       failed_when: false
 
     - name: Stop and disable user units of roles that are switched off
@@ -140,6 +187,7 @@
       when: qtile_enabled | default(true) | bool
     # The copied popular dwm config is built from a pinned fork commit and
     # exposed to ly as an X session; it is an additional session, not a unit.
+    # yami-greet only lists Wayland sessions, so dwm needs ly_enabled to show up.
     - role: dwm
       when: dwm_enabled | default(true) | bool
     # Clickable bar for dwm; its user unit is started at login and listed in
@@ -148,7 +196,9 @@
       when: dwmblocks_enabled | default(true) | bool
     # niri Wayland compositor with the yami desktop shell installed into the
     # user prefix from pinned releases; foot is yami's default terminal. niri
-    # registers itself as a Wayland session in ly; no unit of its own.
+    # registers itself as a Wayland session in ly; no unit of its own. It also
+    # installs the yami-greet login screen in greetd, the display manager while
+    # ly_enabled is false.
     - role: niri
       when: niri_enabled | default(true) | bool
     - role: fingerprint
