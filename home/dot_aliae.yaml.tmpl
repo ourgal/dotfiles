@@ -17,9 +17,11 @@ alias:
     if: and (eq .Shell "pwsh") (eq .OS "windows")
   # niri owns DPMS on Wayland; xset only works under X11/XWayland. Wrap the
   # branch in sh -c so the same function body parses in bash, zsh and fish.
+  # Shells started outside niri (herdr panes) have WAYLAND_DISPLAY but no
+  # NIRI_SOCKET, so find the niri socket from the runtime dir when it is unset.
   - name: scroff
     value: |
-      sh -c 'if [ -n "$WAYLAND_DISPLAY" ] && command -v niri >/dev/null 2>&1 && niri msg version >/dev/null 2>&1; then niri msg action power-off-monitors; else xset dpms force off; fi'
+      sh -c 'if [ -n "$WAYLAND_DISPLAY" ] && command -v niri >/dev/null 2>&1; then NIRI_SOCKET=${NIRI_SOCKET:-$(ls "$XDG_RUNTIME_DIR"/niri."$WAYLAND_DISPLAY".*.sock 2>/dev/null | head -n1)}; if [ -n "$NIRI_SOCKET" ]; then export NIRI_SOCKET; niri msg action power-off-monitors; else xset dpms force off; fi; else xset dpms force off; fi'
     type: function
     if: eq .OS "linux"
   - name: scroff
