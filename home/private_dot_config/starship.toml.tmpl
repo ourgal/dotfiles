@@ -1,7 +1,12 @@
 {{ $is_android := eq .chezmoi.os "android" -}}
 {{ $preset := .my.starship.preset | default "" -}}
 {{ if $preset -}}
-{{ includeTemplate (print "starship/presets/" $preset ".toml") . -}}
+{{ $presetConfig := includeTemplate (print "starship/presets/" $preset ".toml") . -}}
+{{ if $is_android -}}
+{{ $presetConfig | replace "$battery" "" -}}
+{{ else -}}
+{{ $presetConfig -}}
+{{ end -}}
 {{ else -}}
 add_newline = true
 format = "$directory$cmd_duration$hostname$localip$shlvl$shell$env_var$username$sudo$character"
