@@ -34,18 +34,18 @@
     group: "{{ dunst_user }}"
     mode: "0644"
 
-- name: Check whether yami-shell owns the notifications
+- name: Check whether yami-shell or a Wayland session owns the display
   tags:
     - service
     - dunst
-  ansible.builtin.command:
-    argv:
-      - pgrep
-      - -x
-      - yami-shell
-  register: dunst_yami_shell
+  ansible.builtin.shell:
+    cmd: |
+      if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 0; fi
+      [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" = wayland ]
+  register: dunst_session_owned
   changed_when: false
   failed_when: false
+  check_mode: false
 
 - name: Enable and start the dunst user service
   become: true
@@ -57,9 +57,10 @@
     scope: user
     name: "{{ dunst_service }}.service"
     enabled: true
-    # yami-shell runs its own org.freedesktop.Notifications server in niri;
-    # keep dunst stopped there, and start it in X11 sessions.
-    state: "{{ 'stopped' if dunst_yami_shell.rc == 0 else 'started' }}"
+    # yami-shell runs its own org.freedesktop.Notifications server in niri and
+    # dunst is X11-only; keep it stopped in yami/Wayland sessions and start it
+    # in X11 sessions.
+    state: "{{ 'stopped' if dunst_session_owned.rc == 0 else 'started' }}"
     daemon_reload: true
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"

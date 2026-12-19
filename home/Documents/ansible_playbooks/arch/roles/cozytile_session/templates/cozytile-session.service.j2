@@ -6,6 +6,9 @@ After=graphical-session.target
 Type=simple
 Environment=DISPLAY={{ cozytile_session_display }}
 Environment=XAUTHORITY={{ cozytile_session_xauth }}
+# X11-only stack (autorandr, wal, picom); niri is the compositor and yami-shell
+# draws the wallpaper and colours, so skip this under yami or in Wayland.
+ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != wayland ]'
 # The packaged autorandr.service is a sleep/hotplug hook and does not run at
 # login; --batch also has no X session to apply to at boot. Apply the profile
 # as the user before the compositor starts.

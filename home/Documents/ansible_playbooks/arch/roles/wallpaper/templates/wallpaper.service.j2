@@ -5,4 +5,7 @@ After=graphical-session.target
 [Service]
 Type=oneshot
 Environment=DISPLAY={{ wallpaper_display }}
+# feh paints the X11 root window; yami-shell draws its own wallpaper on a
+# Wayland layer surface, so skip the rotation under yami or in Wayland.
+ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != wayland ]'
 ExecStart={{ wallpaper_fetch_script }}

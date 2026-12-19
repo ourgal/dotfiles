@@ -4,6 +4,9 @@ After=graphical-session.target
 
 [Service]
 Type=simple
+# Only feeds redshift's automatic location; skip with redshift under yami or
+# in a Wayland session.
+ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != wayland ]'
 ExecStart={{ redshift_geoclue_agent_bin }}
 Restart=on-failure
 RestartSec=2

@@ -87,6 +87,19 @@
     group: "{{ wallpaper_user }}"
     mode: "0644"
 
+- name: Check whether yami-shell or a Wayland session owns the display
+  tags:
+    - service
+    - wallpaper
+  ansible.builtin.shell:
+    cmd: |
+      if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 0; fi
+      [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" = wayland ]
+  register: wallpaper_session_owned
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: Enable and start the wallpaper timer
   become: true
   become_user: "{{ wallpaper_user }}"
@@ -97,7 +110,9 @@
     scope: user
     name: "{{ wallpaper_timer }}"
     enabled: true
-    state: started
+    # yami-shell draws the wallpaper in niri; keep the timer stopped in
+    # yami/Wayland sessions and start it in X11 sessions.
+    state: "{{ 'stopped' if wallpaper_session_owned.rc == 0 else 'started' }}"
     daemon_reload: true
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"

@@ -26,6 +26,27 @@ yami_release_dir: "{{ yami_cache_dir }}/{{ yami_release_name }}"
 yami_archive_path: "{{ yami_cache_dir }}/{{ yami_release_name }}.tar.gz"
 yami_niri_config: "{{ yami_config_dir }}/niri/config.kdl"
 yami_binds_file: "{{ yami_config_dir }}/yami/niri/binds.kdl"
+# X11 session units whose work yami-shell does itself in niri: its own bar
+# (dwmblocks), wallpaper (feh), night light via wlsunset (redshift + its
+# geoclue agent, which only feeds redshift's location), and compositor
+# (picom/wal/autorandr). Stopped before niri starts and started again after
+# niri exits for the X11 sessions; the units also carry an ExecCondition that
+# skips them under yami-shell or any Wayland session.
+niri_yami_off_units:
+  - cozytile-session.service
+  - dwmblocks.service
+  - geoclue-agent.service
+  - redshift.service
+  - wallpaper-rotate.timer
+# XDG autostart entries that duplicate the X11-only units or yami-shell's own
+# services in a graphical-systemd session (niri): picom and autorandr are
+# X11-only (niri composits, yami draws the wallpaper), and the geoclue demo
+# agent only feeds redshift's location. Hidden=true user overrides stop
+# systemd-xdg-autostart-generator from creating their app-*@autostart units.
+niri_hidden_autostart:
+  - { name: autorandr, title: Autorandr }
+  - { name: geoclue-demo-agent, title: GeoClue demo agent }
+  - { name: picom, title: Picom }
 # Modules installed from the release archive. connect (phone), login
 # (yami-greet; ly is the display manager), games and fork (yami-niri built from
 # source) are left out on purpose.

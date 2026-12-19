@@ -243,6 +243,48 @@
     group: "{{ niri_user }}"
     mode: "0644"
 
+- name: Install the niri user service X11-units drop-in
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: niri-yami-x11.conf.j2
+    dest: "{{ yami_config_dir }}/systemd/user/niri.service.d/60-yami-x11.conf"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+
+- name: Create the user autostart directory
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.file:
+    path: "{{ yami_config_dir }}/autostart"
+    state: directory
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0755"
+
+- name: Hide X11-only XDG autostart entries in the yami session
+  become: true
+  become_user: "{{ niri_user }}"
+  tags:
+    - config
+    - niri
+  ansible.builtin.template:
+    src: xdg-autostart-hidden.desktop.j2
+    dest: "{{ yami_config_dir }}/autostart/{{ item.name }}.desktop"
+    owner: "{{ niri_user }}"
+    group: "{{ niri_user }}"
+    mode: "0644"
+  loop: "{{ niri_hidden_autostart }}"
+  loop_control:
+    label: "{{ item.name }}"
+
 # yami writes this file itself once it runs; seeding it only when absent keeps
 # the palette, language and restyle choices the user makes in yami's settings.
 - name: Seed the yami shell settings

@@ -6,6 +6,9 @@ After=graphical-session.target
 Type=simple
 Environment=DISPLAY={{ redshift_display }}
 Environment=XAUTHORITY={{ redshift_xauth }}
+# Redshift adjusts X11 RandR gamma only; yami-shell runs wlsunset for night
+# light on niri, and a Wayland session has no X11 gamma ramp to change.
+ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != wayland ]'
 ExecStart=/usr/bin/redshift
 Restart=on-failure
 RestartSec=2

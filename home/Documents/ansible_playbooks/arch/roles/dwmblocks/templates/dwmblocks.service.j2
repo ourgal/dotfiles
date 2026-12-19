@@ -6,6 +6,9 @@ After=graphical-session.target
 Type=simple
 Environment=DISPLAY={{ dwmblocks_display }}
 Environment=XAUTHORITY={{ dwmblocks_xauth }}
+# X11 bar for dwm; yami-shell has its own bar under niri, so skip this under
+# yami or in a Wayland session.
+ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != wayland ]'
 ExecStart={{ dwmblocks_binary }}
 Restart=on-failure
 RestartSec=2

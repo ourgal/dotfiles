@@ -1,0 +1,10 @@
+# yami-shell replaces the X11 session units' work in niri: its own bar (not
+# dwmblocks), wallpaper (not feh), night light through wlsunset (not redshift
+# and its geoclue agent) and compositor (not picom/wal/autorandr). Stop them
+# before the compositor starts and start them again after niri exits for the
+# X11 sessions. `systemctl cat` skips units whose role is switched off. The
+# user manager can outlive a graphical login when an SSH session is connected,
+# so default.target does not bring them back by itself.
+[Service]
+ExecStartPre=-/bin/sh -c 'for u in {{ niri_yami_off_units | join(" ") }}; do systemctl --user cat "$u" >/dev/null 2>&1 || continue; systemctl --user stop "$u" 2>/dev/null || true; done'
+ExecStopPost=-/bin/sh -c 'case "$(systemctl --user is-system-running 2>/dev/null)" in running|degraded) ;; *) exit 0 ;; esac; for u in {{ niri_yami_off_units | join(" ") }}; do systemctl --user cat "$u" >/dev/null 2>&1 || continue; systemctl --user start --no-block "$u" 2>/dev/null || true; done'
