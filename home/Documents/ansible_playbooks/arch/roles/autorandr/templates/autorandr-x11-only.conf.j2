@@ -1,0 +1,7 @@
+[Service]
+# autorandr applies an X11 RandR layout with xrandr. Under niri the only X
+# display is xwayland-satellite's Xwayland, where xrandr fails and the udev
+# DRM-hotplug rule logs an error on every hotplug and resume. Skip the hook
+# unless a real Xorg server is running; the udev rule and the sleep.target
+# hook stay in place for the X11 sessions.
+ExecCondition=/bin/sh -c '[ -n "$(/usr/bin/pgrep -x Xorg)" ]'

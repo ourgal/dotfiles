@@ -1,4 +1,45 @@
 ---
+# The packaged unit is started by a udev DRM-hotplug rule and by sleep.target,
+# both of which fire in Wayland sessions too, where the only X display is
+# Xwayland. The drop-in makes it a no-op unless an Xorg server is running.
+- name: Ensure the autorandr drop-in directory exists
+  become: true
+  tags:
+    - service
+    - autorandr
+  ansible.builtin.file:
+    path: /etc/systemd/system/autorandr.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: ansible_facts.hostname == "surface"
+
+- name: Skip autorandr.service when no Xorg server is running
+  become: true
+  tags:
+    - service
+    - autorandr
+  ansible.builtin.template:
+    src: autorandr-x11-only.conf.j2
+    dest: /etc/systemd/system/autorandr.service.d/10-x11-only.conf
+    owner: root
+    group: root
+    mode: "0644"
+  register: autorandr_dropin
+  when: ansible_facts.hostname == "surface"
+
+- name: Reload systemd for the autorandr drop-in
+  become: true
+  tags:
+    - service
+    - autorandr
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when:
+    - ansible_facts.hostname == "surface"
+    - autorandr_dropin.changed
+
 - name: Enable and start autorandr on surface
   become: true
   tags:
@@ -23,6 +64,23 @@
     state: stopped
   when: ansible_facts.hostname != "surface"
 
+# DISPLAY :0 is Xwayland inside the niri session: xrandr --query succeeds
+# there but changing the screen size fails with BadMatch, so the layout tasks
+# only run when a real Xorg server is up (the X11 sessions). Under niri the
+# layout comes from the compositor, not from xrandr.
+- name: Check whether an Xorg server is running
+  become: true
+  become_user: "{{ autorandr_user }}"
+  tags:
+    - config
+    - autorandr
+  ansible.builtin.command:
+    cmd: pgrep -x Xorg
+  register: autorandr_xorg
+  changed_when: false
+  failed_when: false
+  when: ansible_facts.hostname == "surface"
+
 # The panel layout is hardcoded here rather than captured, so the playbook is
 # the single source of truth for it. These tasks come AFTER the service above on
 # purpose: autorandr.service is a oneshot that reapplies the saved profile, so
@@ -41,7 +99,9 @@
   register: autorandr_before
   changed_when: false
   failed_when: false
-  when: ansible_facts.hostname == "surface"
+  when:
+    - ansible_facts.hostname == "surface"
+    - autorandr_xorg.rc == 0
 
 - name: Set the eDP-1 layout on surface
   become: true
@@ -67,6 +127,7 @@
   changed_when: false
   when:
     - ansible_facts.hostname == "surface"
+    - autorandr_xorg.rc == 0
     - autorandr_before.rc == 0
 
 - name: Read the resulting eDP-1 geometry on surface
@@ -85,6 +146,7 @@
   failed_when: false
   when:
     - ansible_facts.hostname == "surface"
+    - autorandr_xorg.rc == 0
     - autorandr_before.rc == 0
 
 - name: Fail when the hardcoded layout did not take effect
@@ -96,6 +158,7 @@
           | select('search', autorandr_output) | list | first) | default('<nothing>') }}
   when:
     - ansible_facts.hostname == "surface"
+    - autorandr_xorg.rc == 0
     - autorandr_before.rc == 0
     - autorandr_fb not in (autorandr_after.stdout | default(''))
 
@@ -106,4 +169,5 @@
     (autorandr_before.stdout | default('')) != (autorandr_after.stdout | default(''))
   when:
     - ansible_facts.hostname == "surface"
+    - autorandr_xorg.rc == 0
     - autorandr_before.rc == 0
