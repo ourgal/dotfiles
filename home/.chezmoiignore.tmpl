@@ -1466,6 +1466,12 @@ AppData/Roaming/maki/*
 !.config/syncthing/key.pem
 {{ end -}}
 # ]]]
+# [[[ niri (surface Wayland compositor)
+{{ if and (eq .chezmoi.os "linux") (lookPath "niri") -}}
+!.config/niri/
+!.config/niri/**
+{{ end -}}
+# ]]]
 # [[[ autorandr (surface)
 {{ if and (eq .chezmoi.os "linux") (eq .chezmoi.hostname "surface") -}}
 !.config/autorandr/
