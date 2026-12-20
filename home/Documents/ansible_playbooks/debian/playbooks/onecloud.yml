@@ -11,6 +11,8 @@
       when: mihomo_enabled | default(true) | bool
     - role: git_http
       when: git_http_enabled | default(true) | bool
+    - role: homer
+      when: homer_enabled | default(true) | bool
     - role: dufs
       when: dufs_enabled | default(true) | bool
     - role: seanime

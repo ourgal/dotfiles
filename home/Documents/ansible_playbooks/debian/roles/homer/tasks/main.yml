@@ -1,0 +1,30 @@
+---
+- name: Install Homer prerequisites
+  ansible.builtin.apt:
+    name: "{{ homer_packages }}"
+    state: present
+  tags: [homer, install]
+
+- name: Download Homer
+  ansible.builtin.get_url:
+    url: "{{ homer_download_url }}"
+    dest: "{{ homer_archive }}"
+    mode: '0644'
+  tags: [homer, install]
+
+- name: Deploy Homer to the nginx document root
+  ansible.builtin.unarchive:
+    src: "{{ homer_archive }}"
+    dest: "{{ homer_docroot }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [homer, install]
+
+- name: Deploy the Homer configuration
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: "{{ homer_docroot }}/assets/config.yml"
+    mode: '0644'
+  tags: [homer, config]

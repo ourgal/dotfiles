@@ -1,0 +1,9 @@
+---
+homer_enabled: true
+homer_version: "26.12.2"
+homer_title: onecloud
+homer_packages:
+  - unzip
+homer_archive: "/tmp/homer-{{ homer_version }}.zip"
+homer_download_url: "https://github.com/homer-dashboard/homer/releases/download/v{{ homer_version }}/homer.zip"  # noqa: yaml[line-length]
+homer_docroot: /var/www/html
