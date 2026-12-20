@@ -10,7 +10,7 @@
         name: sops
     - name: Load encrypted credentials
       community.sops.load_vars:
-        file: secrets.sops.yml
+        file: "{{ inventory_dir }}/group_vars/secrets.sops.yml"
   roles:
     - role: hostname
     - role: hosts
