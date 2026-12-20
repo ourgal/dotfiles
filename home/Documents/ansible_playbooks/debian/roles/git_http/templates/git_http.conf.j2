@@ -1,5 +1,6 @@
 server {
     listen {{ git_http_port }};
+    listen [::]:{{ git_http_port }};
     server_name {{ git_http_server_name }};
     root /var/www/html;
     index index.html;
