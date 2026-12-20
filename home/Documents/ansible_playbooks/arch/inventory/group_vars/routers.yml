@@ -40,18 +40,33 @@ dnsmasq_dhcp_range: 192.168.123.100,192.168.123.249,24h
 dnsmasq_dhcp_gateway: 192.168.123.1
 dnsmasq_dhcp_dns: 192.168.123.1
 dnsmasq_dhcp_hosts:
+  home:
+    mac: '08:bf:b8:88:ec:3a'
+    ip: 192.168.123.155
   nuc:
     mac: '1c:69:7a:0b:ee:69'
     ip: 192.168.123.123
   surface:
     mac: 'bc:83:85:18:42:df'
     ip: 192.168.123.181
+  surface_usb:
+    mac: '00:0e:da:b6:d3:6e'
+    ip: 192.168.123.160
   brix:
     mac: 'e0:d5:5e:c6:60:b5'
     ip: 192.168.123.206
   onecloud:
     mac: '02:ff:07:9d:ab:7d'
     ip: 192.168.123.217
+  note20:
+    mac: '18:48:ca:b2:01:6f'
+    ip: 192.168.123.232
+  m6:
+    mac: 'b2:69:f3:77:95:7f'
+    ip: 192.168.123.192
+  s10:
+    mac: 'd4:53:83:d7:35:80'
+    ip: 192.168.123.235
 # Static reservations, e.g.:
 # dnsmasq_dhcp_hosts:
 #   brix: { mac: 'aa:bb:cc:dd:ee:ff', ip: 192.168.123.10 }
