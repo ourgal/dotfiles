@@ -1,0 +1,18 @@
+---
+mnemosyne_enabled: true
+mnemosyne_packages:
+  - python3
+  - python3-venv
+mnemosyne_user: zxc
+mnemosyne_group: zxc
+mnemosyne_home: /opt/mnemosyne
+mnemosyne_data_dir: "{{ mnemosyne_home }}/data"
+mnemosyne_venv: "{{ mnemosyne_home }}/venv"
+mnemosyne_db_path: "{{ mnemosyne_data_dir }}/relay.db"
+mnemosyne_api_key_file: "{{ mnemosyne_home }}/api.key"
+mnemosyne_api_key: ""  # from inventory/group_vars/secrets.sops.yml; set with `sops edit`
+mnemosyne_host: 0.0.0.0
+mnemosyne_port: 8765
+mnemosyne_unit: mnemosyne
+# shortcut: no TLS proxy on onecloud, so the bearer token crosses the LAN in cleartext;
+# put a TLS reverse proxy in front and add --behind-tls-proxy before exposing beyond the LAN.

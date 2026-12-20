@@ -1,0 +1,6 @@
+---
+- name: Restart mnemosyne
+  ansible.builtin.systemd_service:
+    name: "{{ mnemosyne_unit }}"
+    daemon_reload: true
+    state: restarted

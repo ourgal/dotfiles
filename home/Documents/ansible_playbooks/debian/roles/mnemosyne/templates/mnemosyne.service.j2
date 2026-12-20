@@ -1,0 +1,16 @@
+[Unit]
+Description=Mnemosyne sync server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ mnemosyne_user }}
+Group={{ mnemosyne_group }}
+Environment=MNEMOSYNE_DATA_DIR={{ mnemosyne_data_dir }}
+ExecStart={{ mnemosyne_venv }}/bin/mnemosyne sync-serve --host {{ mnemosyne_host }} --port {{ mnemosyne_port }} --db-path {{ mnemosyne_db_path }} --initialize-surface --api-key-file {{ mnemosyne_api_key_file }}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,71 @@
+---
+- name: Install Mnemosyne dependencies
+  ansible.builtin.apt:
+    name: "{{ mnemosyne_packages }}"
+    state: present
+  tags: [mnemosyne, pkg]
+
+- name: Create the Mnemosyne directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ mnemosyne_user }}"
+    group: "{{ mnemosyne_group }}"
+    mode: '0700'
+  loop:
+    - "{{ mnemosyne_home }}"
+    - "{{ mnemosyne_data_dir }}"
+  tags: [mnemosyne, config]
+
+- name: Check the sync API key is configured
+  ansible.builtin.assert:
+    that: mnemosyne_api_key | length > 0
+    fail_msg: Set mnemosyne_api_key in inventory/group_vars/secrets.sops.yml
+  no_log: true
+  tags: [mnemosyne, config]
+
+- name: Write the sync API key
+  ansible.builtin.copy:
+    dest: "{{ mnemosyne_api_key_file }}"
+    content: "{{ mnemosyne_api_key }}\n"
+    owner: "{{ mnemosyne_user }}"
+    group: "{{ mnemosyne_group }}"
+    mode: '0600'
+  no_log: true
+  notify: Restart mnemosyne
+  tags: [mnemosyne, config]
+
+- name: Create the Mnemosyne virtualenv
+  ansible.builtin.command:
+    cmd: "python3 -m venv {{ mnemosyne_venv }}"
+    creates: "{{ mnemosyne_venv }}/bin/python3"
+  become: true
+  become_user: "{{ mnemosyne_user }}"
+  tags: [mnemosyne, pkg]
+
+- name: Install the Mnemosyne sync server
+  ansible.builtin.pip:
+    name: "mnemosyne-memory[sync]"
+    state: present
+    executable: "{{ mnemosyne_venv }}/bin/pip"
+  become: true
+  become_user: "{{ mnemosyne_user }}"
+  tags: [mnemosyne, pkg]
+
+- name: Install the Mnemosyne systemd service
+  ansible.builtin.template:
+    src: mnemosyne.service.j2
+    dest: "/etc/systemd/system/{{ mnemosyne_unit }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart mnemosyne
+  tags: [mnemosyne, service]
+
+- name: Enable and start Mnemosyne
+  ansible.builtin.systemd_service:
+    name: "{{ mnemosyne_unit }}"
+    daemon_reload: true
+    enabled: true
+    state: started
+  tags: [mnemosyne, service]

@@ -15,3 +15,5 @@
       when: dufs_enabled | default(true) | bool
     - role: seanime
       when: seanime_enabled | default(true) | bool
+    - role: mnemosyne
+      when: mnemosyne_enabled | default(true) | bool
