@@ -9,7 +9,7 @@
 #   ⚡NN%  charging / plugged in
 #   🔋NN%  on battery (discharging)
 #   🔌NN%  plugged in but held at full / not charging
-#   🔋NN%! low battery (below LOW_PERCENT while on battery)
+#   NN%  low battery (nf-fa-battery_1, below LOW_PERCENT while on battery)
 
 LOW_PERCENT=20
 
@@ -38,6 +38,9 @@ percent=$((capacity / count))
 if [ -n "${HERDR_ASCII_STATUS:-}" ]; then
     icon="bat"
     [ "$status" = "Charging" ] && icon="chg"
+    if [ "$status" != "Charging" ] && [ "$percent" -lt "$LOW_PERCENT" ]; then
+        icon="low"
+    fi
     echo "$icon$percent%"
     exit 0
 fi
@@ -48,9 +51,9 @@ case "$status" in
     *)        icon="🔋" ;;
 esac
 
-# Low battery marker (only meaningful on battery).
+# Low battery gets its own icon (only meaningful while on battery).
 if [ "$status" != "Charging" ] && [ "$percent" -lt "$LOW_PERCENT" ]; then
-    echo "${icon}${percent}%!"
-else
-    echo "${icon}${percent}%"
+    icon=""
 fi
+
+echo "${icon}${percent}%"
