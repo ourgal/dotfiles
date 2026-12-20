@@ -14,7 +14,7 @@ PLAYBOOK := playbooks/main.yml
 all:
 	$(ANSIBLE_ENV) ansible-playbook -i $(INVENTORY) $(PLAYBOOK) $(if $(TAGS),--tags $(TAGS),)
 
-run: lint
+run:
 	$(ANSIBLE_ENV) ansible-playbook -i $(INVENTORY) $(PLAYBOOK) $(if $(TAGS),--tags $(TAGS),)
 
 lint:
