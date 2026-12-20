@@ -20,6 +20,7 @@ ENDGROUP
 
 {{ if ne .chezmoi.hostname "surface" -}}
 GROUP "surface"
+  ENTRY "home" URL "sh://surface:/home/zxc"
   ENTRY "Downloads" URL "sh://surface:/home/zxc/Downloads"
   ENTRY "my_repos" URL "sh://surface:/home/zxc/Documents/my_repos"
   ENTRY "linovel" URL "sh://surface:/home/zxc/Documents/my_repos/linovel"
