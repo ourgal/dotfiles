@@ -39,6 +39,8 @@ server {
         proxy_set_header Accept-Encoding "";
         sub_filter 'href="/' 'href="/seanime/';
         sub_filter 'src="/' 'src="/seanime/';
+        sub_filter '/api/' '/seanime/api/';
+        sub_filter_types application/javascript;
         sub_filter_once off;
     }
 
