@@ -3,7 +3,9 @@
   become: true
   tags: [pkg, docker]
   community.general.pacman:
-    name: docker
+    name:
+      - docker
+      - python-requests
     state: present
 
 - name: Enable and start docker
