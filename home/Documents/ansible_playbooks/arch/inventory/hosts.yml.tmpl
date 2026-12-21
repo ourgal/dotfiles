@@ -23,3 +23,10 @@ routers:
     ansible_become_pass: {{ includeTemplate "secrets" . | fromToml | dig "password" "linux" "user" "" }}
   hosts:
     router:
+
+brix:
+  vars:
+    ansible_become_pass: {{ includeTemplate "secrets" . | fromToml | dig "password" "linux" "user" "" }}
+    ansible_user: zxc
+  hosts:
+    brix:

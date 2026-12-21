@@ -14,3 +14,9 @@ AI_PLAYBOOK := playbooks/ai.yml
 
 ai: lint
 	$(ANSIBLE_ENV) ansible-playbook -i $(INVENTORY) $(AI_PLAYBOOK) $(if $(TAGS),--tags $(TAGS),)
+
+BRIX_PLAYBOOK := playbooks/brix.yml
+.PHONY: brix
+
+brix:
+	$(ANSIBLE_ENV) ansible-playbook -i $(INVENTORY) $(BRIX_PLAYBOOK) $(if $(TAGS),--tags $(TAGS),)

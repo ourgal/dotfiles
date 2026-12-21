@@ -1,0 +1,12 @@
+---
+- name: Configure Arch Linux brix
+  hosts: brix
+  ignore_unreachable: true
+  vars:
+    pacman_packages:
+      tools:
+        - vim
+        - btop
+  roles:
+    - role: pacman
+      when: pacman_enabled | default(true) | bool
