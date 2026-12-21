@@ -1,0 +1,13 @@
+[Unit]
+Description=Mnemosyne sync server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ mnemosyne_user }}
+ExecStart={{ mnemosyne_user_dir }}/.local/bin/mnemosyne sync-serve --db-path {{ mnemosyne_db_path }} --host {{ mnemosyne_host }} --port {{ mnemosyne_port }}
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

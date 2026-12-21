@@ -14,3 +14,5 @@
       when: docker_enabled | default(true) | bool
     - role: flaresolverr
       when: flaresolverr_enabled | default(true) | bool
+    - role: mnemosyne_sync_server
+      when: mnemosyne_sync_server_enabled | default(true) | bool
