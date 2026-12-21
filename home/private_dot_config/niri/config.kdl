@@ -13,6 +13,12 @@ include optional=true "~/.config/yami/niri/yami.kdl"
 output "eDP-1" {
     scale 1.5
 }
+
+// Open calibre's ebook editor maximized.
+window-rule {
+    match app-id="ebook-edit$"
+    open-maximized true
+}
 // for example:
 //   input { keyboard { repeat-rate 30; } }
 //   binds { Mod+Return { spawn "foot"; } }
