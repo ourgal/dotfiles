@@ -22,12 +22,13 @@
   ansible.builtin.file:
     path: "{{ mnemosyne_api_key_file | dirname }}"
     state: directory
-    owner: root
-    group: root
+    owner: "{{ mnemosyne_user }}"
+    group: "{{ mnemosyne_user }}"
     mode: '0700'
 
 - name: Generate sync API key
   become: true
+  become_user: "{{ mnemosyne_user }}"
   tags: [config, mnemosyne_sync_server]
   ansible.builtin.shell:
     cmd: "umask 077 && openssl rand -hex 32 > {{ mnemosyne_api_key_file }}"
