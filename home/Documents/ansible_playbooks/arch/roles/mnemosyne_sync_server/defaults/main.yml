@@ -5,3 +5,8 @@ mnemosyne_user_dir: /home/zxc
 mnemosyne_db_path: /var/lib/mnemosyne/mnemosyne.db
 mnemosyne_host: 0.0.0.0
 mnemosyne_port: 8765
+mnemosyne_api_key_file: /etc/mnemosyne/api-key
+# shortcut: upstream requires --behind-tls-proxy to bind beyond loopback; it is an explicit
+# acknowledgement of cleartext LAN use, not a requirement for an actual proxy.
+# Upgrade: bind 127.0.0.1 over an SSH tunnel, or set --tls-cert/--tls-key for real TLS.
+mnemosyne_behind_tls_proxy: true

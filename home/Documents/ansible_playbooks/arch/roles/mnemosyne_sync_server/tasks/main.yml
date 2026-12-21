@@ -16,6 +16,22 @@
   environment:
     HOME: "{{ mnemosyne_user_dir }}"
 
+- name: Create mnemosyne config directory
+  become: true
+  tags: [config, mnemosyne_sync_server]
+  ansible.builtin.file:
+    path: "{{ mnemosyne_api_key_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Generate sync API key
+  become: true
+  tags: [config, mnemosyne_sync_server]
+  ansible.builtin.shell:
+    cmd: "umask 077 && openssl rand -hex 32 > {{ mnemosyne_api_key_file }}"
+    creates: "{{ mnemosyne_api_key_file }}"
 - name: Create mnemosyne data directory
   become: true
   tags: [config, mnemosyne_sync_server]
