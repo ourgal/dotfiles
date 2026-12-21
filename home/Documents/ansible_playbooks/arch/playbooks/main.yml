@@ -31,6 +31,7 @@
       - { gate: dwmblocks_enabled, default: true, units: [dwmblocks.service] }
       - { gate: dunst_enabled, default: true, units: [dunst.service] }
       - { gate: fcitx5_enabled, default: true, units: [fcitx5.service] }
+      - { gate: gnome_keyring_enabled, default: false, units: [gnome-keyring-daemon.service, gnome-keyring-daemon.socket] }
       - { gate: herdr_enabled, default: true, units: [herdr-server.service] }
       - { gate: kdeconnect_enabled, default: false, units: [kdeconnectd.service] }
       - { gate: redshift_enabled, default: true, units: [redshift.service, geoclue-agent.service] }
