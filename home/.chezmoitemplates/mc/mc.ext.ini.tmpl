@@ -803,7 +803,7 @@ Open=@EXTHELPERSDIR@/doc.sh open comic
 [epub]
 Regex=\\.epub$
 RegexIgnoreCase=true
-Open=ebook-edit %f &
+Open=nohup ebook-edit %f </dev/null >/dev/null 2>&1 &
 View=%view{ascii} @EXTHELPERSDIR@/doc.sh view ebook
 
 {{ end -}}
