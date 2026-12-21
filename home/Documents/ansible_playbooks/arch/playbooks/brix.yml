@@ -10,3 +10,7 @@
   roles:
     - role: pacman
       when: pacman_enabled | default(true) | bool
+    - role: docker
+      when: docker_enabled | default(true) | bool
+    - role: flaresolverr
+      when: flaresolverr_enabled | default(true) | bool

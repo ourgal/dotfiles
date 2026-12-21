@@ -1,0 +1,11 @@
+---
+- name: Run flaresolverr container
+  become: true
+  tags: [flaresolverr]
+  community.docker.docker_container:
+    name: "{{ flaresolverr_container }}"
+    image: "{{ flaresolverr_image }}"
+    state: started
+    restart_policy: unless-stopped
+    ports:
+      - "{{ flaresolverr_host_port }}:8191"
