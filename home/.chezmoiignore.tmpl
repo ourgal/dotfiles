@@ -474,7 +474,7 @@ Videos/*
 !AppData/Roaming/Midnight Commander/
 !AppData/Roaming/Midnight Commander/**
 {{ end -}}
-{{ if eq .chezmoi.os "linux" "android" -}}
+{{ if eq .chezmoi.os "linux" "android" "darwin" -}}
 !.config/mc/
 !.config/mc/**
 {{ end -}}
@@ -898,7 +898,7 @@ AppData/Roaming/Microsoft/Windows/Start Menu/Programs/*
 !AppData/Roaming/gitui/
 !AppData/Roaming/gitui/**
 {{ end -}}
-{{ if eq .chezmoi.os "linux" "android" -}}
+{{ if eq .chezmoi.os "linux" "android" "darwin" -}}
 !.config/gitui/
 !.config/gitui/**
 {{ end -}}

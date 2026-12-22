@@ -6,6 +6,7 @@ homebrew_migrate_prefix: "{{ homebrew_prefix }}"
 homebrew_packages:
   - git
   - lazygit
+  - gitui
   - worktrunk
   - gopass
   - gh
@@ -17,6 +18,8 @@ homebrew_packages:
   - duf
   - btop
   - htop
+  # Terminal file manager (Midnight Commander, via the `mc` Homebrew alias)
+  - mc
   - emacs
   - helix
   - fish
