@@ -21,5 +21,44 @@ hermes-tui:
 mnemosyne-sleep:
 	mnemosyne sleep
 
+# Manual bidirectional Mnemosyne sync. v4 CLI rejects cleartext non-loopback
+# remotes, so tunnel brix's port to localhost. Hermes memories are copied into
+# a dedicated surface DB if that DB is empty.
+mnemosyne-sync:
+	@umask 077; \
+	native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$$1"; else printf '%s' "$$1"; fi; }; \
+	keyfile=$$(mktemp "$${TMPDIR:-/tmp}/mnemosyne-api.XXXXXX"); \
+	encfile=$$(mktemp "$${TMPDIR:-/tmp}/mnemosyne-enc.XXXXXX"); \
+	exportfile=$$(mktemp "$${TMPDIR:-/tmp}/mnemosyne-export.XXXXXX.json"); \
+	tunnel_pid=; \
+	trap 'rm -f "$$keyfile" "$$encfile" "$$exportfile"; [ -n "$$tunnel_pid" ] && kill "$$tunnel_pid" 2>/dev/null || true' EXIT; \
+	chezmoi execute-template '{{ includeTemplate "secrets" . | fromToml | dig "mnemosyne" "api" "" }}' > "$$keyfile"; \
+	chezmoi execute-template '{{ includeTemplate "secrets" . | fromToml | dig "mnemosyne" "encrypt" "" }}' > "$$encfile"; \
+	surface_db=$$(native "$$HOME/.mnemosyne/data/shared/mnemosyne.db"); \
+	surface_dir=$$(native "$$HOME/.mnemosyne/data/shared"); \
+	mkdir -p "$$surface_dir"; \
+	if [ "$$(MNEMOSYNE_DATA_DIR="$$surface_dir" uvx --from 'mnemosyne-memory[sync]' mnemosyne stats 2>/dev/null | awk '/Working memory:/ {print $$3}')" = "0" ]; then \
+		hermes_db=$$(native "$$HOME/.hermes/mnemosyne/data/mnemosyne.db"); \
+		if [ ! -f "$$hermes_db" ]; then hermes_db=$$(native "$$LOCALAPPDATA/hermes/mnemosyne/data/mnemosyne.db"); fi; \
+		if [ ! -f "$$hermes_db" ]; then echo 'No Hermes Mnemosyne DB found' >&2; exit 1; fi; \
+		MNEMOSYNE_DATA_DIR="$$(native "$$(dirname "$$hermes_db")")" uvx --from 'mnemosyne-memory[sync]' mnemosyne export --include-sync-events "$$(native "$$exportfile")"; \
+		MNEMOSYNE_DATA_DIR="$$surface_dir" uvx --from 'mnemosyne-memory[sync]' mnemosyne import "$$(native "$$exportfile")"; \
+		uv run --quiet --with sqlite-vec python scripts/mnemosyne_sync_seed.py "$$surface_db"; \
+	fi; \
+	if ! (exec 3<>/dev/tcp/127.0.0.1/18765) 2>/dev/null; then \
+		ssh -i "$$HOME/.ssh/id_ed25519_brix" -o IdentitiesOnly=yes \
+			-o ExitOnForwardFailure=yes -N \
+			-L 127.0.0.1:18765:127.0.0.1:8765 brix & \
+		tunnel_pid=$$!; \
+		sleep 2; \
+	fi; \
+	uvx --from 'mnemosyne-memory[sync]' mnemosyne sync \
+		--remote http://127.0.0.1:18765 \
+		--db-path "$$surface_db" \
+		--mode bidirectional \
+		--api-key-file "$$(native "$$keyfile")" \
+		--encrypt-key-file "$$(native "$$encfile")" \
+		--initialize-surface
+
 geminicommit:
 	gmc -ap

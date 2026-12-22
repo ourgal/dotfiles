@@ -31,7 +31,7 @@
   become_user: "{{ mnemosyne_user }}"
   tags: [config, mnemosyne_sync_server]
   ansible.builtin.shell:
-    cmd: "umask 077 && openssl rand -hex 32 > {{ mnemosyne_api_key_file }}"
+    cmd: "umask 077 && openssl rand -hex 32 | tr -d '\\n' > {{ mnemosyne_api_key_file }}"
     creates: "{{ mnemosyne_api_key_file }}"
 - name: Create mnemosyne data directory
   become: true
