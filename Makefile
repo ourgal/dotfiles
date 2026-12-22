@@ -36,6 +36,7 @@ mnemosyne-sync:
 	chezmoi execute-template '{{ includeTemplate "secrets" . | fromToml | dig "mnemosyne" "encrypt" "" }}' > "$$encfile"; \
 	surface_db=$$(native "$$HOME/.mnemosyne/data/shared/mnemosyne.db"); \
 	surface_dir=$$(native "$$HOME/.mnemosyne/data/shared"); \
+	ssh_opts=; if [ -f "$$HOME/.ssh/id_ed25519_brix" ]; then ssh_opts="-i $$HOME/.ssh/id_ed25519_brix -o IdentitiesOnly=yes"; fi; \
 	mkdir -p "$$surface_dir"; \
 	if [ "$$(MNEMOSYNE_DATA_DIR="$$surface_dir" uvx --from 'mnemosyne-memory[sync]' mnemosyne stats 2>/dev/null | awk '/Working memory:/ {print $$3}')" = "0" ]; then \
 		hermes_db=$$(native "$$HOME/.hermes/mnemosyne/data/mnemosyne.db"); \
@@ -46,8 +47,7 @@ mnemosyne-sync:
 		uv run --quiet --with sqlite-vec python scripts/mnemosyne_sync_seed.py "$$surface_db"; \
 	fi; \
 	if ! (exec 3<>/dev/tcp/127.0.0.1/18765) 2>/dev/null; then \
-		ssh -i "$$HOME/.ssh/id_ed25519_brix" -o IdentitiesOnly=yes \
-			-o ExitOnForwardFailure=yes -N \
+		ssh $$ssh_opts -o ExitOnForwardFailure=yes -N \
 			-L 127.0.0.1:18765:127.0.0.1:8765 brix & \
 		tunnel_pid=$$!; \
 		sleep 2; \
