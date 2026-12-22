@@ -24,8 +24,11 @@ mnemosyne-sleep:
 # Manual bidirectional Mnemosyne sync. v4 CLI rejects cleartext non-loopback
 # remotes, so tunnel brix's port to localhost. Hermes memories are copied into
 # a dedicated surface DB if that DB is empty.
+# Hermes exports a 768-dim MNEMOSYNE_EMBEDDING_MODEL; the shared surface DB and
+# brix's sync server use the CLI default 384-dim model, so drop it for uvx.
 mnemosyne-sync:
 	@umask 077; \
+	unset MNEMOSYNE_EMBEDDING_MODEL MNEMOSYNE_EMBEDDING_DIM; \
 	native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$$1"; else printf '%s' "$$1"; fi; }; \
 	keyfile=$$(mktemp "$${TMPDIR:-/tmp}/mnemosyne-api.XXXXXX"); \
 	encfile=$$(mktemp "$${TMPDIR:-/tmp}/mnemosyne-enc.XXXXXX"); \
@@ -55,13 +58,14 @@ mnemosyne-sync:
 		for i in 1 2 3 4 5; do (exec 3<>/dev/tcp/127.0.0.1/18765) 2>/dev/null && break; sleep 1; done; \
 		(exec 3<>/dev/tcp/127.0.0.1/18765) 2>/dev/null || { echo 'SSH tunnel to brix did not open port 18765' >&2; exit 1; }; \
 	fi; \
+	uvx --from 'mnemosyne-memory[sync]' mnemosyne sync-init \
+		--db-path "$$surface_db" --claim-existing --yes; \
 	uvx --from 'mnemosyne-memory[sync]' mnemosyne sync \
 		--remote http://127.0.0.1:18765 \
 		--db-path "$$surface_db" \
 		--mode bidirectional \
 		--api-key-file "$$(native "$$keyfile")" \
-		--encrypt-key-file "$$(native "$$encfile")" \
-		--initialize-surface
+		--encrypt-key-file "$$(native "$$encfile")"
 
 geminicommit:
 	gmc -ap

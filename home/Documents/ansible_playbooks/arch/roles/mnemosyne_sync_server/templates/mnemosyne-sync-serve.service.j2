@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User={{ mnemosyne_user }}
-ExecStart={{ mnemosyne_user_dir }}/.local/bin/mnemosyne sync-serve --db-path {{ mnemosyne_db_path }} --host {{ mnemosyne_host }} --port {{ mnemosyne_port }}{% if mnemosyne_behind_tls_proxy %} --behind-tls-proxy{% endif %} --api-key-file {{ mnemosyne_api_key_file }} --initialize-surface
+ExecStart={{ mnemosyne_user_dir }}/.local/bin/mnemosyne sync-serve --db-path {{ mnemosyne_db_path }} --host {{ mnemosyne_host }} --port {{ mnemosyne_port }} --api-key-file {{ mnemosyne_api_key_file }} --initialize-surface
 Restart=on-failure
 
 [Install]
