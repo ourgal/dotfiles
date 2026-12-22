@@ -1,6 +1,10 @@
 Host soft
   Port 23231
   HostName {{ if eq .chezmoi.hostname "soft" }}localhost{{ else }}192.168.123.206{{ end }}
+Host brix
+  Port 22
+  User zxc
+  HostName {{ if eq .chezmoi.hostname "brix" }}localhost{{ else }}192.168.123.206{{ end }}
 Host nuc
   Port 22
   User zxc
