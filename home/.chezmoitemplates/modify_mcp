@@ -16,21 +16,25 @@
 {{- /* Other hosts use the built-in memory; strip the Mnemosyne server. */ -}}
 {{- $servers = unset $servers "mnemosyne" -}}
 {{- else -}}
-{{- $hermesHome := "" -}}
+{{- $hermesHome := includeTemplate "mnemosyne_hermes_home" (dict "ctx" $ctx) -}}
 {{- $mnemosyneCmd := "" -}}
 {{- if eq $ctx.chezmoi.os "windows" -}}
-{{- $hermesHome = joinPath $ctx.chezmoi.homeDir "AppData" "Local" "hermes" -}}
 {{- $mnemosyneCmd = joinPath $hermesHome ".mnemosyne" "venv" "Scripts" "mnemosyne.exe" -}}
 {{- else -}}
-{{- $hermesHome = joinPath $ctx.chezmoi.homeDir ".hermes" -}}
 {{- /* Catalog plugins install into a hashed side-venv, so "mnemosyne" is not
        on PATH here. Use the stable wrapper that resolves the active venv. */ -}}
 {{- $mnemosyneCmd = joinPath $ctx.chezmoi.homeDir ".local" "bin" "mnemosyne" -}}
 {{- end -}}
+{{- /* Hermes exports a 768-dim embedding model from ~/.hermes/.env, while the
+       shared Mnemosyne DB uses the CLI default 384-dim model. Empty values
+       clear that inherited override for the spawned MCP server. */ -}}
 {{- $entry := dict
       "command" ($mnemosyneCmd | replace "\\" "/")
       "args" (list "mcp")
-      "env" (dict "HERMES_HOME" ($hermesHome | replace "\\" "/")) -}}
+      "env" (dict
+          "HERMES_HOME" ($hermesHome | replace "\\" "/")
+          "MNEMOSYNE_EMBEDDING_MODEL" ""
+          "MNEMOSYNE_EMBEDDING_DIM" "") -}}
 {{- if .stdio -}}
 {{- $_ := set $entry "type" "stdio" -}}
 {{- end -}}

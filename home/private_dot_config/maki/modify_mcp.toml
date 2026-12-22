@@ -22,13 +22,11 @@
 {{- /* Other hosts use the built-in memory; strip the Mnemosyne server. */ -}}
 {{- $mcp = unset $mcp "mnemosyne" -}}
 {{- else -}}
-{{- $hermesHome := "" -}}
+{{- $hermesHome := includeTemplate "mnemosyne_hermes_home" (dict "ctx" .) -}}
 {{- $mnemosyneCmd := "" -}}
 {{- if eq .chezmoi.os "windows" -}}
-{{- $hermesHome = joinPath .chezmoi.homeDir "AppData" "Local" "hermes" -}}
 {{- $mnemosyneCmd = joinPath $hermesHome ".mnemosyne" "venv" "Scripts" "mnemosyne.exe" -}}
 {{- else -}}
-{{- $hermesHome = joinPath .chezmoi.homeDir ".hermes" -}}
 {{- $mnemosyneCmd = joinPath .chezmoi.homeDir ".local" "bin" "mnemosyne" -}}
 {{- end -}}
 {{- $managed := dict "mnemosyne" (dict

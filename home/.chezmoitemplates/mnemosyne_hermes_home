@@ -1,0 +1,16 @@
+{{- /* Resolve the Hermes home whose Mnemosyne DB all agents share.
+       Windows uses the default agent home (%LOCALAPPDATA%\hermes), which is
+       already the active home there. On Linux use the named profile from
+       my.mnemosyne.linux_profile so external agents land on the same store as
+       the active Hermes agent; without it, fall back to the default home. */ -}}
+{{- $ctx := .ctx -}}
+{{- if eq $ctx.chezmoi.os "windows" -}}
+{{-   joinPath $ctx.chezmoi.homeDir "AppData" "Local" "hermes" -}}
+{{- else -}}
+{{-   $home := joinPath $ctx.chezmoi.homeDir ".hermes" -}}
+{{-   $profile := dig "my" "mnemosyne" "linux_profile" "" $ctx -}}
+{{-   if and (eq $ctx.chezmoi.os "linux") $profile -}}
+{{-     $home = joinPath $home "profiles" $profile -}}
+{{-   end -}}
+{{-   $home -}}
+{{- end -}}

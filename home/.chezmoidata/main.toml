@@ -12,6 +12,9 @@ preset = "jetpack_legacy"
 # Everywhere else the built-in Auto Memory of each agent is used instead.
 [my.mnemosyne]
 hosts = ["nuc", "surface", "home"]
+# On Linux, agents share this Hermes profile's Mnemosyne DB. Windows uses the
+# default agent home, which is already the active store there.
+linux_profile = "omh-tui"
 
 [my.msys2]
 packages = ["fish", "nnn", "atool", "libarchive", "tmux", "zsh"]

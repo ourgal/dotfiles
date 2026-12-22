@@ -22,13 +22,11 @@ hook add TurnEnd \
   hashed side-venv. HERMES_HOME points both at the active store, otherwise
   the CLI falls back to an empty DB.
 */ -}}
-{{- $hermesHome := "" -}}
+{{- $hermesHome := includeTemplate "mnemosyne_hermes_home" (dict "ctx" .) -}}
 {{- $mnemosyneCmd := "" -}}
 {{- if eq .chezmoi.os "windows" -}}
-{{- $hermesHome = joinPath .chezmoi.homeDir "AppData" "Local" "hermes" -}}
 {{- $mnemosyneCmd = joinPath $hermesHome ".mnemosyne" "venv" "Scripts" "mnemosyne.exe" -}}
 {{- else -}}
-{{- $hermesHome = joinPath .chezmoi.homeDir ".hermes" -}}
 {{- $mnemosyneCmd = joinPath .chezmoi.homeDir ".local" "bin" "mnemosyne" -}}
 {{- end -}}
 mcp add mnemosyne \

@@ -19,24 +19,38 @@ fi
 export HERMES_HOME
 
 find_mnemosyne() {
-  local facts venv bin
+  local facts venv bin home
+  local -a homes=("$HERMES_HOME")
 
-  # Authoritative: the venv Hermes recorded as current.
-  for facts in "$HERMES_HOME"/installs/*/facts.json; do
-    [ -f "$facts" ] || continue
-    venv="$(sed -n 's/.*"environment"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$facts" | head -1)"
-    if [ -n "$venv" ] && [ -x "$venv/bin/mnemosyne" ]; then
-      printf '%s\n' "$venv/bin/mnemosyne"
+  # A named profile owns the DB but not the catalog install: the CLI lives
+  # under the default agent home. Try that too, plus the Windows home.
+  if [ -n "${HERMES_REAL_HOME:-}" ]; then
+    homes+=("${HERMES_REAL_HOME}/.hermes")
+  elif [ -n "${HOME:-}" ]; then
+    homes+=("${HOME}/.hermes")
+  fi
+  if [ -n "${LOCALAPPDATA:-}" ]; then
+    homes+=("${LOCALAPPDATA}/hermes")
+  fi
+
+  for home in "${homes[@]}"; do
+    # Authoritative: the venv Hermes recorded as current.
+    for facts in "$home"/installs/*/facts.json; do
+      [ -f "$facts" ] || continue
+      venv="$(sed -n 's/.*"environment"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$facts" | head -1)"
+      if [ -n "$venv" ] && [ -x "$venv/bin/mnemosyne" ]; then
+        printf '%s\n' "$venv/bin/mnemosyne"
+        return 0
+      fi
+    done
+
+    # Fallback: newest catalog side-venv that actually has the binary.
+    bin="$(ls -t "$home"/installs/*/environments/*/venv/bin/mnemosyne 2>/dev/null | head -1 || true)"
+    if [ -n "$bin" ] && [ -x "$bin" ]; then
+      printf '%s\n' "$bin"
       return 0
     fi
   done
-
-  # Fallback: newest catalog side-venv that actually has the binary.
-  bin="$(ls -t "$HERMES_HOME"/installs/*/environments/*/venv/bin/mnemosyne 2>/dev/null | head -1 || true)"
-  if [ -n "$bin" ] && [ -x "$bin" ]; then
-    printf '%s\n' "$bin"
-    return 0
-  fi
 
   return 1
 }

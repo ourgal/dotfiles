@@ -20,13 +20,11 @@
 {{- end -}}
 {{- $enabled := has .chezmoi.hostname (default (list) (dig "my" "mnemosyne" "hosts" (list) .)) -}}
 {{- if $enabled -}}
-{{-   $hermesHome := "" -}}
+{{-   $hermesHome := includeTemplate "mnemosyne_hermes_home" (dict "ctx" .) -}}
 {{-   $cmd := "" -}}
 {{-   if eq .chezmoi.os "windows" -}}
-{{-     $hermesHome = joinPath .chezmoi.homeDir "AppData" "Local" "hermes" -}}
 {{-     $cmd = joinPath $hermesHome ".mnemosyne" "venv" "Scripts" "mnemosyne.exe" -}}
 {{-   else -}}
-{{-     $hermesHome = joinPath .chezmoi.homeDir ".hermes" -}}
 {{-     $cmd = joinPath .chezmoi.homeDir ".local" "bin" "mnemosyne" -}}
 {{-   end -}}
 {{-   $row := dict "id" "mnemosyne-mcp" "name" "@deepseek-ai/dsh-mcp-client" "config" (dict "serverName" "mnemosyne" "transport" "stdio" "command" ($cmd | replace "\\" "/") "args" (list "mcp") "env" (dict "HERMES_HOME" ($hermesHome | replace "\\" "/"))) -}}
