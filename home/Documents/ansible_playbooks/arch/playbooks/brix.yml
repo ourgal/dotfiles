@@ -16,3 +16,5 @@
       when: flaresolverr_enabled | default(true) | bool
     - role: mnemosyne_sync_server
       when: mnemosyne_sync_server_enabled | default(true) | bool
+    - role: caddy
+      when: caddy_enabled | default(true) | bool
