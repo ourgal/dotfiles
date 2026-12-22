@@ -40,10 +40,10 @@
   };
   dufs = {
     pname = "dufs";
-    version = "0.47.0";
+    version = "0.48.0";
     src = fetchurl {
-      url = "https://github.com/sigoden/dufs/releases/download/v0.47.0/dufs-v0.47.0-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-xxXESxlfYTPKD0fm/cjWAV7GS3/ZrI4cV4yiOpIgaqQ=";
+      url = "https://github.com/sigoden/dufs/releases/download/v0.48.0/dufs-v0.48.0-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-p2f2/hGNYec8/98yEI2alojU8yhu0hXE4y7UzrcbIL4=";
     };
   };
   espanso = {
@@ -136,26 +136,26 @@
   };
   maki = {
     pname = "maki";
-    version = "0.8.0";
+    version = "0.8.1";
     src = fetchurl {
-      url = "https://github.com/tontinton/maki/releases/download/v0.8.0/maki-v0.8.0-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-lMH1FKWpSNkWopQJSueFA+B3M/nz2pbtL0WE9nDZSlM=";
+      url = "https://github.com/tontinton/maki/releases/download/v0.8.1/maki-v0.8.1-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-8g4baImy7jjXTZQKUYJvBnt3Erk0xp7kNl3EEciges0=";
     };
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.8.6";
+    version = "19.8.9";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-linux-x64";
-      sha256 = "sha256-22FELLiS/xV3EkJDIlUSGlatwW+CBNvg9P2NwELjbRQ=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.9/omp-linux-x64";
+      sha256 = "sha256-nnvBIXmG7b9AwBP6ibQbztO4vv1Ce6znNtCqdEFRCOk=";
     };
   };
   pi-coding-agent = {
     pname = "pi-coding-agent";
-    version = "1.10.0";
+    version = "1.11.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz";
-      sha256 = "sha256-nTq2PIj5l0t0UmsgZZL1Cy725YWKUBbRdKAjSyimvYI=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz";
+      sha256 = "sha256-NH4vnyoz7KCLYFh+In6pJidyvx80Rwipt/wx99K8tro=";
     };
   };
   rtk = {
