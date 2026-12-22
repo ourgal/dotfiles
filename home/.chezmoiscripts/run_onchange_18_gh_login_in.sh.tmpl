@@ -1,16 +1,13 @@
 {{ if and (ne .chezmoi.os "windows") (ne .chezmoi.hostname "user-PC") (lookPath "gh") -}}
 
-{{ $config_file := joinPath .chezmoi.homeDir ".confg" "gh" "hosts.yml" -}}
-{{ $data := dict -}}
-{{ if stat $config_file -}}
-{{ $data = include $config_file | fromYaml -}}
-{{ end -}}
-{{ if dig "github.com" "user" "" $data | not -}}
 {{ $token := includeTemplate "secrets" . | fromToml | dig "github" "ourgal" "token" "" -}}
 {{ if $token -}}
 #!{{ lookPath "bash" }}
-echo "{{ $token }}" | gh auth login --hostname github.com --with-token
-{{ end -}}
+# gh stores the token in the OS keyring on macOS, so hosts.yml alone is not
+# a reliable "already logged in" check; ask gh itself.
+if ! gh auth status -h github.com >/dev/null 2>&1; then
+  echo "{{ $token }}" | gh auth login --hostname github.com --with-token
+fi
 {{ end -}}
 
 {{ end -}}

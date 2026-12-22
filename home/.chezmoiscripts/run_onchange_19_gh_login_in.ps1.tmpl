@@ -1,15 +1,12 @@
 {{ if and (eq .chezmoi.os "windows") (ne .chezmoi.hostname "user-PC") (lookPath "gh") -}}
 
-{{ $config_file := joinPath .chezmoi.homeDir "AppData" "Roaming" "GitHub CLI" "hosts.yml" -}}
-{{ $data := dict -}}
-{{ if stat $config_file -}}
-{{ $data = include $config_file | fromYaml -}}
-{{ end -}}
-{{ if dig "github.com" "user" "" $data | not -}}
-    {{ $token := includeTemplate "secrets" . | fromToml | dig "github" "ourgal" "token" "" -}}
-    {{ if $token -}}
-     "{{ $token }}" | gh auth login --hostname github.com --with-token
-    {{- end -}}
+{{ $token := includeTemplate "secrets" . | fromToml | dig "github" "ourgal" "token" "" -}}
+{{ if $token -}}
+# gh stores the token in the OS keyring on Windows too, so ask gh directly.
+gh auth status -h github.com *> $null
+if ($LASTEXITCODE -ne 0) {
+    "{{ $token }}" | gh auth login --hostname github.com --with-token
+}
 {{ end -}}
 
 {{ end -}}
