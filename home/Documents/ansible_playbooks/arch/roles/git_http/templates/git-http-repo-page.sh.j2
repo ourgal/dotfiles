@@ -1,0 +1,38 @@
+#!/bin/sh
+# shortcut: render a bare repo's README.md as a minimal HTML page
+set -eu
+
+repo=${PATH_INFO#/}
+repo=${repo%/}
+case "$repo" in
+  *.git)
+    case "$repo" in
+      *[!A-Za-z0-9._-]*|.*) repo= ;;
+    esac
+    ;;
+  *) repo= ;;
+esac
+
+if [ -z "$repo" ] || [ ! -d "/srv/git/$repo" ]; then
+  printf 'Status: 404 Not Found\r\n'
+  printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
+  printf '<!doctype html>\n<meta charset="utf-8">\n<title>not found</title>\n<h1>not found</h1>\n'
+  exit 0
+fi
+
+printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
+name=$(printf '%s' "$repo" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')
+printf '<!doctype html>\n<meta charset="utf-8">\n<title>%s</title>\n<h1>%s</h1>\n' "$name" "$name"
+printf '<p>Clone: <code>git clone %s:%s</code></p>\n' "brix" "$name"
+readme=
+for doc in README.md readme.md; do
+  readme=$(git --git-dir="/srv/git/$repo" show "HEAD:$doc" 2>/dev/null || true)
+  [ -n "$readme" ] && break
+done
+if [ -n "$readme" ]; then
+  printf '<pre>'
+  printf '%s' "$readme" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g'
+  printf '</pre>\n'
+else
+  printf '<p>No README.md in this repository.</p>\n'
+fi

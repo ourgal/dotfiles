@@ -1,0 +1,10 @@
+#!/bin/sh
+# shortcut: static HTML index of bare repos; names are escaped for safe display
+printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
+printf '<!doctype html>\n<meta charset="utf-8">\n<title>git repositories</title>\n<h1>git repositories</h1>\n<ul>\n'
+for repo in "/srv/git"/*.git; do
+  [ -d "$repo" ] || continue
+  name=$(basename "$repo" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')
+  printf '<li><a href="/git/%s">%s</a></li>\n' "$name" "$name"
+done
+printf '</ul>\n'

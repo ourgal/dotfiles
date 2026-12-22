@@ -18,3 +18,5 @@
       when: mnemosyne_sync_server_enabled | default(true) | bool
     - role: caddy
       when: caddy_enabled | default(true) | bool
+    - role: git_http
+      when: git_http_enabled | default(true) | bool

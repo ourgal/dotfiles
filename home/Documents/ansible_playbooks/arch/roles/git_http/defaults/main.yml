@@ -1,0 +1,25 @@
+---
+git_http_enabled: true
+git_http_packages:
+  - git
+  - fcgiwrap
+  - cgit
+git_http_repo_root: /srv/git
+git_http_owner: zxc
+git_http_group: http
+git_http_port: 80
+git_http_backend: /usr/lib/git-core/git-http-backend
+git_http_wrapper: /usr/local/bin/git-http-backend-create
+git_http_index: /usr/local/bin/git-http-repo-index
+git_http_page: /usr/local/bin/git-http-repo-page
+git_http_cgit_config: /etc/cgitrc
+git_http_fcgi_socket: /run/fcgiwrap.socket
+git_http_caddy_conf: /etc/caddy/conf.d/git_http.caddyfile
+git_http_caddyfile: /etc/caddy/Caddyfile
+git_http_allow:
+  - 192.168.0.0/16
+git_http_git_config:
+  - key: 'http.receivepack'
+    value: "true"
+  - key: 'core.sharedRepository'
+    value: group

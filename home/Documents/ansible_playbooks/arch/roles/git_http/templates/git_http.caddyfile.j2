@@ -1,0 +1,47 @@
+http://:{{ git_http_port }} {
+	@denied not remote_ip {% for network in git_http_allow %}{{ network }} {% endfor %}
+	respond @denied "Forbidden" 403
+
+	handle /cgit-css/* {
+		root * /usr/share/cgit
+		file_server
+	}
+	@cgit path_regexp cgit ^/cgit(/.*)$
+	handle @cgit {
+		reverse_proxy unix//{{ git_http_fcgi_socket }} {
+			transport fastcgi {
+				env SCRIPT_FILENAME /usr/lib/cgit/cgit.cgi
+				env PATH_INFO {re.cgit.1}
+			}
+		}
+	}
+	@index path /git/ /git
+	handle @index {
+		reverse_proxy unix//{{ git_http_fcgi_socket }} {
+			transport fastcgi {
+				env SCRIPT_FILENAME {{ git_http_index }}
+			}
+		}
+	}
+	@page path_regexp page ^/git(/[^/]+[.]git)/?$
+	handle @page {
+		reverse_proxy unix//{{ git_http_fcgi_socket }} {
+			transport fastcgi {
+				env SCRIPT_FILENAME {{ git_http_page }}
+				env PATH_INFO {re.page.1}
+			}
+		}
+	}
+	@git path_regexp git ^/git(/.*)$
+	handle @git {
+		reverse_proxy unix//{{ git_http_fcgi_socket }} {
+			transport fastcgi {
+				env SCRIPT_FILENAME {{ git_http_wrapper }}
+				env GIT_HTTP_EXPORT_ALL 1
+				env GIT_PROJECT_ROOT {{ git_http_repo_root }}
+				env PATH_INFO {re.git.1}
+				env REMOTE_USER {http.auth.user.id}
+			}
+		}
+	}
+}

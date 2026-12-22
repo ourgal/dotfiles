@@ -1,0 +1,108 @@
+---
+- name: Install git HTTP service packages
+  become: true
+  tags: [git_http, pkg]
+  community.general.pacman:
+    name: "{{ git_http_packages }}"
+    state: present
+
+- name: Create the git repository directory
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.file:
+    path: "{{ git_http_repo_root }}"
+    state: directory
+    owner: "{{ git_http_owner }}"
+    group: "{{ git_http_group }}"
+    mode: '2775'
+
+- name: Configure git for HTTP push
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.git_config:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    scope: system
+  loop: "{{ git_http_git_config }}"
+
+- name: Enable the fcgiwrap socket
+  become: true
+  tags: [git_http, service]
+  ansible.builtin.systemd_service:
+    name: fcgiwrap.socket
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Deploy the push-to-create wrapper
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.template:
+    src: git-http-backend-create.sh.j2
+    dest: "{{ git_http_wrapper }}"
+    mode: '0755'
+
+- name: Find bare repositories
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.find:
+    paths: "{{ git_http_repo_root }}"
+    patterns: "*.git"
+    file_type: directory
+  register: git_http_repos
+
+- name: Repair bare repository HEAD when its branch is missing
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.shell: |
+    head_ref=$(git --git-dir="{{ item.path }}" symbolic-ref -q HEAD || true)
+    if [ -n "$head_ref" ] && ! git --git-dir="{{ item.path }}" show-ref --verify --quiet "$head_ref"; then
+      git --git-dir="{{ item.path }}" symbolic-ref HEAD refs/heads/main
+      echo repaired
+    fi
+  loop: "{{ git_http_repos.files }}"
+  register: git_http_head_repair
+  changed_when: "'repaired' in git_http_head_repair.stdout"
+
+- name: Deploy the repository index CGI
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.template:
+    src: git-http-repo-index.sh.j2
+    dest: "{{ git_http_index }}"
+    mode: '0755'
+
+- name: Deploy the repository page CGI
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.template:
+    src: git-http-repo-page.sh.j2
+    dest: "{{ git_http_page }}"
+    mode: '0755'
+
+- name: Deploy the cgit configuration
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.template:
+    src: cgitrc.j2
+    dest: "{{ git_http_cgit_config }}"
+    mode: '0644'
+
+- name: Import conf.d snippets in the Caddyfile
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.lineinfile:
+    path: "{{ git_http_caddyfile }}"
+    line: "import conf.d/*.caddyfile"
+    create: true
+    mode: '0644'
+  notify: Reload caddy
+
+- name: Deploy the git HTTP Caddy site
+  become: true
+  tags: [git_http, config]
+  ansible.builtin.template:
+    src: git_http.caddyfile.j2
+    dest: "{{ git_http_caddy_conf }}"
+    mode: '0644'
+  notify: Reload caddy
