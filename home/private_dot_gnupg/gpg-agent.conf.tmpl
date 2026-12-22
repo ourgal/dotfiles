@@ -11,8 +11,10 @@ enable-ssh-support
 {{ end -}}
 grab
 
-{{ if lookPath "pinentry-gtk-2" -}}
+{{ if and (eq .chezmoi.os "darwin") (lookPath "pinentry-mac") -}}
+pinentry-program {{ lookPath "pinentry-mac" }}
+{{ else if lookPath "pinentry-gtk-2" -}}
 pinentry-program {{ lookPath "pinentry-gtk-2" }}
-{{ else if eq .chezmoi.os "android" -}}
+{{ else if lookPath "pinentry-tty" -}}
 pinentry-program {{ lookPath "pinentry-tty" }}
 {{ end -}}

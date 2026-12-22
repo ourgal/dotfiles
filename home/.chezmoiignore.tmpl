@@ -335,6 +335,11 @@ Videos/*
 !.gnupg/
 !.gnupg/**
 {{ end -}}
+{{ if eq .chezmoi.os "darwin" -}}
+!.gnupg/
+.gnupg/*
+!.gnupg/gpg-agent.conf
+{{ end -}}
 {{ end -}}
 # ]]]
 # [[[ fdroidcl
