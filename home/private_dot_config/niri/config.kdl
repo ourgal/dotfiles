@@ -7,6 +7,10 @@
 // What you write below wins. `yami niri disconnect` takes these lines out.
 include optional=true "~/.config/yami/niri/yami.kdl"
 
+// Tablet UX from roles/niri_touch (touch-to-output mapping); optional so the
+// config still loads before the playbook has run.
+include optional=true "~/.config/niri/touch.kdl"
+
 // ─── your settings ─────────────────────────────────────────────────────────
 // Fractional scale instead of the automatic 2x niri picks from the high-DPI
 // panel, so the yami bar widgets do not eat half the desktop.

@@ -88,3 +88,22 @@
   ansible.builtin.command:
     cmd: modprobe uinput
   changed_when: true
+
+- name: Enable touchscreen palm and stylus rejection in iptsd
+  become: true
+  ansible.builtin.blockinfile:
+    path: /etc/iptsd.conf
+    marker: "# {mark} ANSIBLE MANAGED BLOCK touchscreen rejection"
+    insertafter: '^\[Touchscreen\]$'
+    block: |
+      DisableOnPalm = true
+      DisableOnStylus = true
+  register: surface_touch_rejection_config
+  when: surface_touch_palm_rejection | bool
+
+- name: Restart iptsd to apply touchscreen rejection  # noqa: no-handler
+  become: true
+  ansible.builtin.systemd_service:
+    name: iptsd@dev-hidraw2.service
+    state: restarted
+  when: (surface_touch_palm_rejection | bool) and surface_touch_rejection_config is changed

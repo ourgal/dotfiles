@@ -1,0 +1,11 @@
+---
+niri_touch_enabled: true
+niri_touch_user: "{{ ansible_facts.user_id }}"
+niri_touch_bin_dir: "{{ ansible_facts.user_dir }}/.local/bin"
+niri_touch_config_dir: "{{ ansible_facts.user_dir }}/.config/niri"
+niri_touch_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
+# niri output name used for touch mapping and rotation.
+niri_touch_output: eDP-1
+# Accelerometer-driven rotation through iio-sensor-proxy.
+niri_touch_rotate_enabled: true
+niri_touch_rotate_service: iio-niri

@@ -1,0 +1,86 @@
+---
+- name: Ensure the niri config directory exists
+  become: true
+  become_user: "{{ niri_touch_user }}"
+  tags:
+    - config
+    - niri_touch
+  ansible.builtin.file:
+    path: "{{ niri_touch_config_dir }}"
+    state: directory
+    owner: "{{ niri_touch_user }}"
+    group: "{{ niri_touch_user }}"
+    mode: "0755"
+
+- name: Install the niri touch configuration
+  become: true
+  become_user: "{{ niri_touch_user }}"
+  tags:
+    - config
+    - niri_touch
+  ansible.builtin.template:
+    src: touch.kdl.j2
+    dest: "{{ niri_touch_config_dir }}/touch.kdl"
+    owner: "{{ niri_touch_user }}"
+    group: "{{ niri_touch_user }}"
+    mode: "0644"
+
+- name: Ensure the user systemd unit directory exists
+  become: true
+  become_user: "{{ niri_touch_user }}"
+  tags:
+    - config
+    - niri_touch
+  ansible.builtin.file:
+    path: "{{ niri_touch_unit_dir }}"
+    state: directory
+    owner: "{{ niri_touch_user }}"
+    group: "{{ niri_touch_user }}"
+    mode: "0755"
+
+- name: Install the iio-niri rotation service
+  become: true
+  become_user: "{{ niri_touch_user }}"
+  tags:
+    - config
+    - niri_touch
+  ansible.builtin.template:
+    src: iio-niri.service.j2
+    dest: "{{ niri_touch_unit_dir }}/{{ niri_touch_rotate_service }}.service"
+    owner: "{{ niri_touch_user }}"
+    group: "{{ niri_touch_user }}"
+    mode: "0644"
+  when: niri_touch_rotate_enabled | bool
+
+- name: Enable and start the rotation service
+  become: true
+  become_user: "{{ niri_touch_user }}"
+  tags:
+    - service
+    - niri_touch
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ niri_touch_rotate_service }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"
+  when: niri_touch_rotate_enabled | bool
+
+- name: Stop and disable the rotation service when rotation is off
+  become: true
+  become_user: "{{ niri_touch_user }}"
+  tags:
+    - service
+    - niri_touch
+  ansible.builtin.systemd_service:
+    scope: user
+    name: "{{ niri_touch_rotate_service }}.service"
+    enabled: false
+    state: stopped
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ ansible_facts.user_uid }}/bus"
+  when: not (niri_touch_rotate_enabled | bool)

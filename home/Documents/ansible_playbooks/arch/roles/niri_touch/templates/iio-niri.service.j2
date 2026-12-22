@@ -1,0 +1,14 @@
+[Unit]
+Description=Auto-rotate the niri output from the accelerometer
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/iio-niri listen --monitor {{ niri_touch_output }}
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=niri.service

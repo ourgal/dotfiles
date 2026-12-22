@@ -16,3 +16,6 @@ surface_touch_packages:
 
 surface_touch_stock_preset: /etc/mkinitcpio.d/linux.preset
 surface_touch_preset: "/etc/mkinitcpio.d/{{ surface_touch_kernel_package }}.preset"
+# Ignore accidental touchscreen contacts while typing on the type cover or
+# using the pen. These are iptsd.conf [Touchscreen] options.
+surface_touch_palm_rejection: true

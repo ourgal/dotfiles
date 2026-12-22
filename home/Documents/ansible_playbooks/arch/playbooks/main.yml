@@ -6,6 +6,9 @@
     # The mihomo presence dispatcher starts/stops tailscaled with mihomo, so
     # tailscaled must not be enabled at boot while that dispatcher is active.
     tailscale_presence_enabled: "{{ (mihomo_enabled | default(true) | bool) and (mihomo_presence_enabled | default(true) | bool) }}"
+    # Rotation must stop when the whole touch role or just its rotation part is
+    # switched off, and on hosts without a touchscreen.
+    niri_touch_rotate_service_enabled: "{{ (niri_touch_enabled | default(true) | bool) and (niri_touch_rotate_enabled | default(true) | bool) and (ansible_facts.hostname == 'surface') }}"
     # A role that is switched off is skipped, so a unit an earlier run started
     # keeps running. Stop those units before the roles run. `default` mirrors
     # roles/<name>/defaults/main.yml (role defaults are not in scope here) and
@@ -27,6 +30,7 @@
     # bluetooth, ...) are system services it only switches on, not its daemon.
     arch_off_user_units:
       - { gate: battery_notify_enabled, default: true, units: [battery-low-notify.timer, battery-low-notify.service] }
+      - { gate: niri_touch_rotate_service_enabled, default: true, units: [iio-niri.service] }
       - { gate: cozytile_session_enabled, default: true, units: [cozytile-session.service] }
       - { gate: dwmblocks_enabled, default: true, units: [dwmblocks.service] }
       - { gate: dunst_enabled, default: true, units: [dunst.service] }
@@ -202,6 +206,11 @@
     # ly_enabled is false.
     - role: niri
       when: niri_enabled | default(true) | bool
+    # Tablet UX for the Surface: touch-to-output mapping and accelerometer
+    # rotation. Packages come from the pacman/aur roles; niri's config.kdl
+    # includes the generated ~/.config/niri/touch.kdl.
+    - role: niri_touch
+      when: (niri_touch_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: fingerprint
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent

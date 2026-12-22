@@ -17,6 +17,9 @@ aur_packages:
   # Luke Smith dwm components that are AUR-only (verified via the AUR RPC).
   - st
   - abook
+  # Accelerometer-driven rotation for the niri tablet session; consumed by
+  # roles/niri_touch (AUR-only).
+  - iio-niri
 # Helper the module drives; must already be installed (paru role).
 aur_helper: paru
 # Track what this role installs; names dropped from aur_packages get removed.
