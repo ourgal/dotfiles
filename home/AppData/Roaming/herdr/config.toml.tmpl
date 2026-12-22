@@ -154,7 +154,9 @@ next_tab = "alt+l"
 [[keys.command]]
 key = "alt+g"
 type = "popup"
-command = "gitui"
+# Herdr's server PATH is the GUI launchd PATH (no Homebrew bin), so use the
+# resolved binary path when available; fall back to the bare name pre-install.
+command = {{ lookPath "gitui" | default "gitui" | quote }}
 width = "100%"
 height = "100%"
 
