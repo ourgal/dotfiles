@@ -223,6 +223,8 @@
       when: hermes_agent_enabled | default(true) | bool
     - role: npm
       when: npm_enabled | default(true) | bool
+    - role: corepack
+      when: corepack_enabled | default(true) | bool
     - role: default_apps
       when: default_apps_enabled | default(true) | bool
     - role: blogtato

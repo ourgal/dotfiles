@@ -1,0 +1,4 @@
+---
+windows_corepack_enabled: true
+# User-scope shims; matches the removed chezmoi corepack script.
+windows_corepack_install_directory: "{{ ansible_facts.user_dir }}\\.local\\bin"

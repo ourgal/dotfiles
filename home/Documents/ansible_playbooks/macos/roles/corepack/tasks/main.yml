@@ -1,0 +1,12 @@
+---
+- name: Check for user-scope corepack yarn shim
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.user_dir }}/.local/bin/yarn"
+  register: corepack_yarn_shim
+
+- name: Enable corepack in user scope
+  ansible.builtin.command:
+    argv: [corepack, enable, --install-directory, "{{ ansible_facts.user_dir }}/.local/bin"]
+  environment:
+    PATH: "{{ corepack_homebrew_prefix }}/bin:{{ ansible_env.PATH }}"
+  when: not corepack_yarn_shim.stat.exists

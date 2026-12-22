@@ -142,6 +142,10 @@
     - role: windows_npm
       tags:
         - npm
+    - role: windows_corepack
+      when: windows_corepack_enabled | default(true) | bool
+      tags:
+        - corepack
     - role: windows_dsh
       when: windows_dsh_enabled | default(true) | bool
       tags:

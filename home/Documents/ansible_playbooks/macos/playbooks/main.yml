@@ -75,6 +75,8 @@
       when: deskflow_enabled | bool
     # Needs npm from the Homebrew `node` formula above.
     - role: npm
+    - role: corepack
+      when: corepack_enabled | default(true) | bool
     - role: pipx
     # Hermes Agent + Mnemosyne memory plugin; both installed into the user's
     # own home by the official unattended installer.

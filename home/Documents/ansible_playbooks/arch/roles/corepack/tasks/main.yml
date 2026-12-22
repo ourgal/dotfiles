@@ -1,0 +1,21 @@
+---
+- name: Install corepack
+  become: true
+  tags: [pkg, corepack]
+  community.general.pacman:
+    name: corepack
+    state: present
+
+- name: Check for system-wide corepack yarn shim
+  become: true
+  tags: [config, corepack]
+  ansible.builtin.stat:
+    path: "{{ corepack_install_directory }}/yarn"
+  register: corepack_yarn_shim
+
+- name: Enable corepack system-wide
+  become: true
+  tags: [config, corepack]
+  ansible.builtin.command:
+    cmd: "corepack enable --install-directory {{ corepack_install_directory }}"
+  when: not corepack_yarn_shim.stat.exists
