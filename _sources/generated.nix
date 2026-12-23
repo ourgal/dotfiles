@@ -136,18 +136,18 @@
   };
   maki = {
     pname = "maki";
-    version = "0.8.1";
+    version = "0.8.2";
     src = fetchurl {
-      url = "https://github.com/tontinton/maki/releases/download/v0.8.1/maki-v0.8.1-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-8g4baImy7jjXTZQKUYJvBnt3Erk0xp7kNl3EEciges0=";
+      url = "https://github.com/tontinton/maki/releases/download/v0.8.2/maki-v0.8.2-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-58guuCIc3JEGYaOJkrA28OYIsxmEuB6r8yt/QFIkMtU=";
     };
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.8.9";
+    version = "19.8.11";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.9/omp-linux-x64";
-      sha256 = "sha256-nnvBIXmG7b9AwBP6ibQbztO4vv1Ce6znNtCqdEFRCOk=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.11/omp-linux-x64";
+      sha256 = "sha256-nNM7NxQQ67/7NiuF/nJDFhNxp8OBDOZjoiFrxX6OGTY=";
     };
   };
   pi-coding-agent = {
