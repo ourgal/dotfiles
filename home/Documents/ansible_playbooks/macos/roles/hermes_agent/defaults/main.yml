@@ -26,3 +26,31 @@ hermes_agent_env: {}
 # own Python dependencies (and re-apply them after `hermes update`).
 hermes_agent_mnemosyne_enabled: true
 hermes_agent_mnemosyne_plugin: mnemosyne
+
+# Expose the Hermes Webapp on TCP 9120 so a phone on the same LAN can connect.
+# macOS Application Firewall is disabled here (as on Windows), so "opening the
+# port" means binding the Webapp listener to 0.0.0.0 rather than adding a pf
+# rule. The Webapp uses a one-use sign-in link / browser credential, but the
+# login page is reachable by anyone on the LAN.
+hermes_agent_webapp_enabled: true
+hermes_agent_webapp_host: "0.0.0.0"
+hermes_agent_webapp_port: 9120
+# The running standalone gateway serves this profile (HERMES_HOME); the root
+# ~/.hermes/config.yaml only configures the default profile. Change this if the
+# active profile moves.
+hermes_agent_profile: omh-tui
+hermes_agent_profile_home: "{{ hermes_agent_home }}/profiles/{{ hermes_agent_profile }}"
+hermes_agent_webapp_config:
+  webapp.enabled: "{{ 'true' if hermes_agent_webapp_enabled | bool else 'false' }}"
+  webapp.host: "{{ hermes_agent_webapp_host }}"
+  webapp.port: "{{ hermes_agent_webapp_port | string }}"
+# Non-loopback Webapp binds are refused unless an auth provider is registered.
+# Supply password auth from inventory/group_vars/secrets.sops.yml (never here):
+#   hermes_agent_dashboard_auth_config:
+#     dashboard.basic_auth.username: <user>
+#     dashboard.basic_auth.password_hash: <scrypt hash from hash_password()>
+# Compute the hash with:
+#   HERMES_PYTHON=$(ls -d ~/.hermes/installs/*/environments/*/venv/bin/python | tail -1)
+#   PYTHONPATH=~/.hermes/hermes-agent "$HERMES_PYTHON" -c \
+#     "from plugins.dashboard_auth.basic import hash_password; print(hash_password('your-password'))"
+hermes_agent_dashboard_auth_config: {}

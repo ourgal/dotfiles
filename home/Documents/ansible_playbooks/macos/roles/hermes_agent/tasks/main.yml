@@ -134,3 +134,45 @@
       {{ key }}={{ value }}
       {% endfor %}
     mode: "0600"
+
+# The active gateway is a standalone profile with its own config.yaml; the root
+# config above only reaches the default profile. These `hermes config set`
+# calls configure the profile that actually serves the Webapp on 9120.
+- name: Check the active Hermes profile
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.stat:
+    path: "{{ hermes_agent_profile_home }}/config.yaml"
+  register: hermes_agent_profile_config
+
+- name: Read the active profile's Webapp and auth settings
+  when: hermes_agent_profile_config.stat.exists
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["{{ hermes_agent_launcher }}", "config", "get", "{{ item }}"]
+  loop: "{{ (hermes_agent_webapp_config | combine(hermes_agent_dashboard_auth_config)).keys() | list }}"
+  register: hermes_agent_webapp_current
+  changed_when: false
+  environment:
+    HOME: "{{ hermes_agent_user_home }}"
+    HERMES_HOME: "{{ hermes_agent_profile_home }}"
+
+- name: Expose the Hermes Webapp on the LAN and apply auth
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["{{ hermes_agent_launcher }}", "config", "set", "{{ item.key }}", "{{ item.value }}"]
+  loop: "{{ hermes_agent_webapp_config | combine(hermes_agent_dashboard_auth_config) | dict2items }}"
+  when: >-
+    hermes_agent_profile_config.stat.exists and
+    (hermes_agent_webapp_current.results
+      | selectattr('item', 'equalto', item.key)
+      | map(attribute='stdout') | first | trim) != item.value
+  changed_when: true
+  environment:
+    HOME: "{{ hermes_agent_user_home }}"
+    HERMES_HOME: "{{ hermes_agent_profile_home }}"
