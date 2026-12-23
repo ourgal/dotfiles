@@ -1,7 +1,8 @@
 ---
 herdr_enabled: true
-# Homebrew installs the `herdr` formula (see the homebrew role); this role only
-# manages its plugins. An absolute path keeps Ansible's non-login shell off PATH.
+# Homebrew installs the `herdr` formula (see the homebrew role); this role
+# installs its plugins and owns the user LaunchAgent for `herdr server`.
+# An absolute path keeps Ansible's non-login shell off PATH.
 herdr_prefix: /opt/homebrew
 herdr_binary: "{{ herdr_prefix }}/bin/herdr"
 herdr_plugins:
@@ -9,3 +10,11 @@ herdr_plugins:
     repo: persiyanov/herdr-reviewr
   - id: annotate
     repo: plannotator/herdr-annotate/lite
+
+# User LaunchAgent (no become, no root-owned /Library/LaunchDaemons file) so
+# `herdr server` starts at login in the user's GUI session, matching Windows'
+# Startup shortcut that runs `herdr.exe server` hidden.
+herdr_service: local.herdr
+herdr_launch_agents: "{{ ansible_facts.user_dir }}/Library/LaunchAgents"
+herdr_plist: "{{ herdr_launch_agents }}/{{ herdr_service }}.plist"
+herdr_log_dir: "{{ ansible_facts.user_dir }}/.local/share/herdr/logs"

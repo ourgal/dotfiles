@@ -12,8 +12,9 @@
     - role: xcode_clt
     - role: homebrew
     # Homebrew installs the herdr binary and chezmoi manages ~/.config/herdr;
-    # this role only installs the plugins (reviewr, annotate) on macmini, like
-    # the windows_herdr role. It has to run after homebrew.
+    # this role installs the plugins (reviewr, annotate) and the user
+    # LaunchAgent for `herdr server`, like windows_herdr's Startup shortcut.
+    # It has to run after homebrew.
     - role: herdr
       when: herdr_enabled | bool
       tags:

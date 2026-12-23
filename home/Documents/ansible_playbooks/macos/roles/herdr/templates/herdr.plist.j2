@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{{ herdr_service }}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{ herdr_binary }}</string>
+    <string>server</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>{{ ansible_facts.user_dir }}</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>{{ herdr_log_dir }}/herdr-server.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{ herdr_log_dir }}/herdr-server.err.log</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+</dict>
+</plist>

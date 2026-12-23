@@ -1,0 +1,6 @@
+---
+- name: Restart herdr
+  community.general.launchd:
+    name: "{{ herdr_service }}"
+    # `restarted` unloads/loads the job so an updated plist is picked up.
+    state: restarted

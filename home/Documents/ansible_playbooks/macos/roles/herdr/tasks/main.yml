@@ -1,7 +1,8 @@
 ---
 # Config (including the plugin keybindings) comes from chezmoi at
-# ~/.config/herdr/config.toml. This role only installs the plugins, mirroring
-# windows/roles/windows_herdr and the plugin half of the arch/alpine roles.
+# ~/.config/herdr/config.toml. This role installs the plugins, mirroring
+# windows/roles/windows_herdr and the plugin half of the arch/alpine roles,
+# and owns the user LaunchAgent that runs `herdr server` at login.
 - name: Check the herdr binary
   ansible.builtin.stat:
     path: "{{ herdr_binary }}"
@@ -37,3 +38,34 @@
   tags:
     - pkg
     - herdr
+
+- name: Create the herdr LaunchAgent and log directories
+  tags:
+    - config
+    - herdr
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ herdr_launch_agents }}"
+    - "{{ herdr_log_dir }}"
+
+- name: Install the herdr server LaunchAgent
+  tags:
+    - config
+    - herdr
+  ansible.builtin.template:
+    src: herdr.plist.j2
+    dest: "{{ herdr_plist }}"
+    mode: "0644"
+  notify: Restart herdr
+
+- name: Enable and start herdr server
+  tags:
+    - service
+    - herdr
+  community.general.launchd:
+    name: "{{ herdr_service }}"
+    state: started
+    enabled: true
