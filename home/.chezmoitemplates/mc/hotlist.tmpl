@@ -1,5 +1,6 @@
 {{ if eq .chezmoi.os "windows" -}}
 ENTRY "AppData" URL "{{ .chezmoi.homeDir }}/AppData/Roaming"
+ENTRY "Downloads" URL "{{ .chezmoi.homeDir }}/Downloads"
 GROUP "note20"
   ENTRY "note20" URL "sh://note20:/data/data/com.termux/files/home"
   ENTRY "note20 sdcard" URL "sh://note20:/sdcard"
