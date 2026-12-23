@@ -23,9 +23,9 @@
     mode: "0755"
 
 # Every setting lives in config.json and the app reloads it within a couple of
-# seconds, so the file is the only way to set the Hypr key, keybinds and
-# windowRules from here. Those three are rewritten; the rest is the app's own
-# state. Its decoder requires keybinds, gapSize, outerPadding and enabled, so a
+# seconds, so the file is the only way to set the Hypr key, focus indicator,
+# keybinds and windowRules from here. Those are rewritten; the rest is the app's
+# own state. Its decoder requires keybinds, gapSize, outerPadding and enabled, so a
 # fresh Mac gets a skeleton with the app's own defaults and an empty keybind
 # list, which the loader fills with the full default set.
 - name: Read the HyprMac config
@@ -37,7 +37,7 @@
   register: hyprmac_config_raw
   failed_when: false
 
-- name: Point the Hypr key at the Command key, bind Hyper+Return at kitty, Hyper+` at the menu bar reveal and pin window rules
+- name: Point the Hypr key at the Command key, turn off the focus outline, bind Hyper+Return at kitty, Hyper+` at the menu bar reveal and pin window rules
   tags:
     - config
     - hyprmac
@@ -72,6 +72,8 @@
       {%- endfor -%}
       {{ hyprmac_saved | combine({
            'hyprKey': hyprmac_hypr_key,
+           'focusBracketStyle': hyprmac_focus_bracket_style,
+           'showFocusBorder': hyprmac_show_focus_border,
            'keybinds': kept + [{
              'keyCode': hyprmac_terminal_key_code | int,
              'modifiers': 1,
