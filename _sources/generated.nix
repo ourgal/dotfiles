@@ -152,10 +152,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.8.11";
+    version = "19.8.14";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.11/omp-linux-x64";
-      sha256 = "sha256-nNM7NxQQ67/7NiuF/nJDFhNxp8OBDOZjoiFrxX6OGTY=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.14/omp-linux-x64";
+      sha256 = "sha256-kTg8rJvuYP9cTIQ0pBIXZoKMSx4mOcXvTgqFY3xqclo=";
     };
   };
   pi-coding-agent = {
