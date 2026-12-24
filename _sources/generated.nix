@@ -62,6 +62,14 @@
       sha256 = "sha256-1LOyhMb6v28qc9wmkYn7WgZhFUdSmFPIe1jQeqfSla4=";
     };
   };
+  f4 = {
+    pname = "f4";
+    version = "0.4.0-beta";
+    src = fetchurl {
+      url = "https://github.com/unxed/f4/releases/download/v0.4.0-beta/f4-linux-amd64.tar.gz";
+      sha256 = "sha256-VnVvqZL6pqms2YNpPF5dO6PaF52Y9smMJzTpYnFuqCg=";
+    };
+  };
   fff = {
     pname = "fff";
     version = "2.2";
