@@ -185,10 +185,3 @@ nvfetcher_bins:
   - name: fff
     install: raw
     paths: [fff]
-  # f4 ships its help, lang, plugins and desktop files beside the binary.
-  - name: f4
-    install: dir
-    include: "f4/*"
-    binary: f4
-    paths: [f4]
-    libexec_paths: [f4/f4]
