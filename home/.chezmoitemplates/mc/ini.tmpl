@@ -85,7 +85,11 @@ editor_backup_extension=~
 editor_filesize_threshold=64M
 editor_stop_format_chars=-+*\\,.;:&>
 mcview_eof=
-skin=dark
+{{ if eq .chezmoi.os "windows" -}}
+skin={{ .chezmoi.homeDir }}/AppData/Roaming/Midnight Commander/skins/dracula256.ini
+{{ else -}}
+skin={{ .chezmoi.homeDir }}/.config/mc/skins/dracula256.ini
+{{ end -}}
 filepos_max_saved_entries=1024
 
 [Layout]
