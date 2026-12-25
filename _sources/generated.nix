@@ -32,18 +32,18 @@
   };
   crush = {
     pname = "crush";
-    version = "1.1.0";
+    version = "1.2.1";
     src = fetchurl {
-      url = "https://github.com/charmbracelet/crush/releases/download/v1.1.0/crush_1.1.0_Linux_x86_64.tar.gz";
-      sha256 = "sha256-JAwPBjXygXQytX6d7NuztV4U/QcWrlHCW3FlmTpCM7k=";
+      url = "https://github.com/charmbracelet/crush/releases/download/v1.2.1/crush_1.2.1_Linux_x86_64.tar.gz";
+      sha256 = "sha256-CM6MuIXDVNCmWFtI5s/BiCKbGS7+MVR1gc1Vo4J5CPM=";
     };
   };
   dufs = {
     pname = "dufs";
-    version = "0.48.0";
+    version = "0.49.0";
     src = fetchurl {
-      url = "https://github.com/sigoden/dufs/releases/download/v0.48.0/dufs-v0.48.0-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-p2f2/hGNYec8/98yEI2alojU8yhu0hXE4y7UzrcbIL4=";
+      url = "https://github.com/sigoden/dufs/releases/download/v0.49.0/dufs-v0.49.0-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-LYbj6hM5HhI75zSQ8ejHBb3aez3oHFyPQjH8i/C3Jjg=";
     };
   };
   espanso = {
