@@ -1,6 +1,15 @@
 ---
 - name: Configure macos
   hosts: all
+  pre_tasks:
+    # secrets.sops.yml is not named after an inventory group, so the sops vars
+    # plugin never loads it; decrypt it explicitly before roles consume
+    # credentials such as dashboard.basic_auth.
+    - name: Load encrypted credentials
+      tags:
+        - always
+      community.sops.load_vars:
+        file: "{{ inventory_dir }}/group_vars/secrets.sops.yml"
   roles:
     # Run first: the removal reboots into a Mac that no longer offers NixOS.
     - role: nixos_uninstall

@@ -249,7 +249,7 @@
     - config
     - hermes_agent
   ansible.builtin.command:
-    argv: ["lsof", "-nP", "-iTCP:{{ hermes_agent_webapp_port }}", "-sTCP:LISTEN", "-t"]
+    argv: ["lsof", "-nP", "-iTCP:{{ hermes_agent_webapp_port }}", "-sTCP:LISTEN"]
   register: hermes_agent_webapp_listen_before
   changed_when: false
   failed_when: false
@@ -258,6 +258,7 @@
 # sessions otherwise, and `hermes webapp`'s own restart omits it and fails with
 # "The restart failed (hermes gateway restart --yes ...)". --detach lets the
 # replacement gateway outlive this playbook's short-lived Ansible process.
+# lsof prints `*:9120` for a wildcard bind, so treat that as matching 0.0.0.0.
 - name: Restart the Hermes gateway to apply Webapp settings
   when:
     - hermes_agent_profile_config.stat.exists
@@ -266,7 +267,12 @@
       hermes_agent_root_config_set.changed or
       hermes_agent_profile_config_set.changed or
       hermes_agent_auth_secret_set.changed or
-      hermes_agent_webapp_listen_before.rc != 0
+      not (
+        (hermes_agent_webapp_host ~ ':' ~ (hermes_agent_webapp_port | string)) in
+        hermes_agent_webapp_listen_before.stdout or
+        ('*:' ~ (hermes_agent_webapp_port | string)) in
+        hermes_agent_webapp_listen_before.stdout
+      )
   tags:
     - config
     - hermes_agent
