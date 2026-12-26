@@ -24,10 +24,10 @@
   };
   codegpt = {
     pname = "codegpt";
-    version = "1.8.0";
+    version = "1.9.0";
     src = fetchurl {
-      url = "https://github.com/appleboy/CodeGPT/releases/download/v1.8.0/CodeGPT-1.8.0-linux-amd64";
-      sha256 = "sha256-EnIpMEfLn0oVO/KkEeLME3+SVC5gqaBL9eBPYaFf+q8=";
+      url = "https://github.com/appleboy/CodeGPT/releases/download/v1.9.0/CodeGPT-1.9.0-linux-amd64";
+      sha256 = "sha256-AA5VW7RnFf9UDYHarQusvPWgNCDxsPP3OFi8aSEwiq8=";
     };
   };
   crush = {
@@ -160,10 +160,10 @@
   };
   pi-coding-agent = {
     pname = "pi-coding-agent";
-    version = "1.11.0";
+    version = "1.12.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz";
-      sha256 = "sha256-NH4vnyoz7KCLYFh+In6pJidyvx80Rwipt/wx99K8tro=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.12.0/pi-linux-x64.tar.gz";
+      sha256 = "sha256-mT5Tnvi0mguQ5uor80NSGvHzQJF+S77vZsMLcXEaCWY=";
     };
   };
   rtk = {
