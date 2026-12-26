@@ -41,11 +41,13 @@ niri_yami_off_units:
 # XDG autostart entries that duplicate the X11-only units or yami-shell's own
 # services in a graphical-systemd session (niri): picom and autorandr are
 # X11-only (niri composits, yami draws the wallpaper), and the geoclue demo
-# agent only feeds redshift's location. Hidden=true user overrides stop
+# agent only feeds redshift's location. nm-applet duplicates yami's `net` bar
+# module (which hides it from the tray anyway). Hidden=true user overrides stop
 # systemd-xdg-autostart-generator from creating their app-*@autostart units.
 niri_hidden_autostart:
   - { name: autorandr, title: Autorandr }
   - { name: geoclue-demo-agent, title: GeoClue demo agent }
+  - { name: nm-applet, title: NetworkManager Applet }
   - { name: picom, title: Picom }
 # Modules installed from the release archive. games and fork (yami-niri built
 # from source) are left out on purpose. connect is the yami phone bridge
