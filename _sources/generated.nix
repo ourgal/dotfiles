@@ -150,6 +150,14 @@
       sha256 = "sha256-58guuCIc3JEGYaOJkrA28OYIsxmEuB6r8yt/QFIkMtU=";
     };
   };
+  mmv = {
+    pname = "mmv";
+    version = "0.1.6";
+    src = fetchurl {
+      url = "https://github.com/itchyny/mmv/releases/download/v0.1.6/mmv_v0.1.6_linux_amd64.tar.gz";
+      sha256 = "sha256-Svs7BvBV9IMhLXGORkYNeiQWmO1QvUXgktG8jAwIhSs=";
+    };
+  };
   oh-my-pi = {
     pname = "oh-my-pi";
     version = "19.8.14";
