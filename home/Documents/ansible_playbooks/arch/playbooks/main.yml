@@ -44,6 +44,15 @@
       - { gate: tmux_server_enabled, default: true, units: [tmux-server.service] }
       - { gate: wallpaper_enabled, default: true, units: [wallpaper-rotate.timer, wallpaper-rotate.service] }
   pre_tasks:
+    # secrets.sops.yml is not named after an inventory group, so the sops vars
+    # plugin never loads it; decrypt it explicitly (as playbooks/ai.yml does)
+    # before roles consume credentials such as dashboard.basic_auth.
+    - name: Load encrypted credentials
+      tags:
+        - always
+      community.sops.load_vars:
+        file: "{{ inventory_dir }}/group_vars/secrets.sops.yml"
+
     - name: Stop and disable system units of roles that are switched off
       become: true
       tags:

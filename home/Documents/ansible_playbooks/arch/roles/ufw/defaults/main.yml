@@ -4,5 +4,7 @@ ufw_allowed_tcp_ports:
   - '22'
   # KDE Connect protocol, used by yami-connect (phone pairing and transfers).
   - '1714:1764'
+  # Hermes Webapp, served by the gateway on 0.0.0.0:9120 for LAN/phone access.
+  - '9120'
 ufw_allowed_udp_ports:
   - '1714:1764'

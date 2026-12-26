@@ -17,7 +17,8 @@ hermes_agent_skip_browser: true
 # Applied with `hermes config set <key> <value>` after install — config.yaml is
 # never hand-edited. Example: {llm.provider: openrouter, llm.model: "..."}
 hermes_agent_config: {}
-# Written to ~/.hermes/.env (0600). Secrets belong in
+# Keys managed line-by-line in ~/.hermes/.env (0600) via lineinfile; other
+# lines in that file are left untouched. Secrets belong in
 # inventory/group_vars/secrets.sops.yml, never in this file.
 hermes_agent_env: {}
 # Hermes >= 0.21.4 ships a curated plugin catalog; newer releases dropped the

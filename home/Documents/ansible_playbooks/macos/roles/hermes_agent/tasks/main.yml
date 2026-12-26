@@ -122,22 +122,28 @@
     HERMES_HOME: "{{ hermes_agent_home }}"
   changed_when: false
 
-- name: Write Hermes Agent secrets
+# Only manage the keys declared in hermes_agent_env: Hermes and the user add
+# other entries (e.g. API keys) to ~/.hermes/.env, so never replace the file.
+- name: Manage Hermes Agent env entries
   when: hermes_agent_env | length > 0
   tags:
     - config
     - hermes_agent
-  ansible.builtin.copy:
-    dest: "{{ hermes_agent_home }}/.env"
-    content: |
-      {% for key, value in hermes_agent_env.items() %}
-      {{ key }}={{ value }}
-      {% endfor %}
+  ansible.builtin.lineinfile:
+    path: "{{ hermes_agent_home }}/.env"
+    regexp: '^{{ item.key }}\s*='
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
     mode: "0600"
+  loop: "{{ hermes_agent_env | dict2items }}"
 
 # The active gateway is a standalone profile with its own config.yaml; the root
-# config above only reaches the default profile. These `hermes config set`
-# calls configure the profile that actually serves the Webapp on 9120.
+# config above only reaches the default profile. OMH's TUI rebuilds the active
+# profile's config.yaml from root config.yaml on every launch, so these keys
+# must be managed in BOTH places: root for persistence, profile for the running
+# gateway. A running gateway reads webapp.host/port only at startup, and its
+# model-catalog refresh rewrites config.yaml from its startup snapshot — hence
+# the immediate restart once the keys are written.
 - name: Check the active Hermes profile
   tags:
     - config
@@ -146,33 +152,140 @@
     path: "{{ hermes_agent_profile_home }}/config.yaml"
   register: hermes_agent_profile_config
 
-- name: Read the active profile's Webapp and auth settings
+- name: Select Webapp keys readable via `hermes config get`
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.set_fact:
+    # `hermes config get` masks dashboard.basic_auth.secret, so it is managed
+    # separately on the raw config.yaml files below instead of through the CLI.
+    hermes_agent_webapp_cli_config: >-
+      {{ (hermes_agent_webapp_config | combine(hermes_agent_dashboard_auth_config))
+         | dict2items | rejectattr('key', 'equalto', 'dashboard.basic_auth.secret')
+         | items2dict }}
+
+- name: Read Webapp and auth settings from root Hermes config
   when: hermes_agent_profile_config.stat.exists
   tags:
     - config
     - hermes_agent
   ansible.builtin.command:
-    argv: ["{{ hermes_agent_launcher }}", "config", "get", "{{ item }}"]
-  loop: "{{ (hermes_agent_webapp_config | combine(hermes_agent_dashboard_auth_config)).keys() | list }}"
+    argv: ["{{ hermes_agent_launcher }}", "-p", "default", "config", "get", "{{ item }}"]
+  loop: "{{ hermes_agent_webapp_cli_config.keys() | list }}"
+  register: hermes_agent_root_config_current
+  changed_when: false
+  environment:
+    HOME: "{{ hermes_agent_user_home }}"
+
+- name: Read Webapp and auth settings from the active profile
+  when: hermes_agent_profile_config.stat.exists
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["{{ hermes_agent_launcher }}", "-p", "{{ hermes_agent_profile }}", "config", "get", "{{ item }}"]
+  loop: "{{ hermes_agent_webapp_cli_config.keys() | list }}"
   register: hermes_agent_webapp_current
   changed_when: false
   environment:
     HOME: "{{ hermes_agent_user_home }}"
     HERMES_HOME: "{{ hermes_agent_profile_home }}"
 
-- name: Expose the Hermes Webapp on the LAN and apply auth
+- name: Apply Webapp and dashboard sign-in settings to root Hermes config
   tags:
     - config
     - hermes_agent
   ansible.builtin.command:
-    argv: ["{{ hermes_agent_launcher }}", "config", "set", "{{ item.key }}", "{{ item.value }}"]
-  loop: "{{ hermes_agent_webapp_config | combine(hermes_agent_dashboard_auth_config) | dict2items }}"
+    argv: ["{{ hermes_agent_launcher }}", "-p", "default", "config", "set", "{{ item.key }}", "{{ item.value }}"]
+  loop: "{{ hermes_agent_webapp_cli_config | dict2items }}"
+  when: >-
+    hermes_agent_profile_config.stat.exists and
+    (hermes_agent_root_config_current.results
+      | selectattr('item', 'equalto', item.key)
+      | map(attribute='stdout') | first | trim) != item.value
+  register: hermes_agent_root_config_set
+  changed_when: true
+  environment:
+    HOME: "{{ hermes_agent_user_home }}"
+
+- name: Apply Webapp and dashboard sign-in settings to the active profile
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["{{ hermes_agent_launcher }}", "-p", "{{ hermes_agent_profile }}", "config", "set", "{{ item.key }}", "{{ item.value }}"]
+  loop: "{{ hermes_agent_webapp_cli_config | dict2items }}"
   when: >-
     hermes_agent_profile_config.stat.exists and
     (hermes_agent_webapp_current.results
       | selectattr('item', 'equalto', item.key)
       | map(attribute='stdout') | first | trim) != item.value
+  register: hermes_agent_profile_config_set
   changed_when: true
   environment:
     HOME: "{{ hermes_agent_user_home }}"
     HERMES_HOME: "{{ hermes_agent_profile_home }}"
+
+- name: Manage dashboard auth secret in root and active profile config
+  when:
+    - hermes_agent_profile_config.stat.exists
+    - "'dashboard.basic_auth.secret' in hermes_agent_dashboard_auth_config"
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^    secret:'
+    line: "    secret: {{ hermes_agent_dashboard_auth_config['dashboard.basic_auth.secret'] }}"
+  loop:
+    - "{{ hermes_agent_home }}/config.yaml"
+    - "{{ hermes_agent_profile_home }}/config.yaml"
+  register: hermes_agent_auth_secret_set
+  no_log: true
+
+- name: Read the current Webapp listener
+  when: hermes_agent_profile_config.stat.exists
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["lsof", "-nP", "-iTCP:{{ hermes_agent_webapp_port }}", "-sTCP:LISTEN", "-t"]
+  register: hermes_agent_webapp_listen_before
+  changed_when: false
+  failed_when: false
+
+# `--yes` is required: Hermes refuses to restart a gateway with live agent
+# sessions otherwise, and `hermes webapp`'s own restart omits it and fails with
+# "The restart failed (hermes gateway restart --yes ...)". --detach lets the
+# replacement gateway outlive this playbook's short-lived Ansible process.
+- name: Restart the Hermes gateway to apply Webapp settings
+  when:
+    - hermes_agent_profile_config.stat.exists
+    - hermes_agent_webapp_enabled | bool
+    - >-
+      hermes_agent_root_config_set.changed or
+      hermes_agent_profile_config_set.changed or
+      hermes_agent_auth_secret_set.changed or
+      hermes_agent_webapp_listen_before.rc != 0
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["{{ hermes_agent_launcher }}", "-p", "{{ hermes_agent_profile }}", "gateway", "restart", "--yes", "--detach"]
+  changed_when: true
+  environment:
+    HOME: "{{ hermes_agent_user_home }}"
+    HERMES_HOME: "{{ hermes_agent_profile_home }}"
+
+- name: Verify the Hermes Webapp is listening
+  when:
+    - hermes_agent_profile_config.stat.exists
+    - hermes_agent_webapp_enabled | bool
+  tags:
+    - config
+    - hermes_agent
+  ansible.builtin.command:
+    argv: ["lsof", "-nP", "-iTCP:{{ hermes_agent_webapp_port }}", "-sTCP:LISTEN", "-t"]
+  register: hermes_agent_webapp_listen
+  changed_when: false
+  failed_when: hermes_agent_webapp_listen.rc != 0
