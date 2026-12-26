@@ -60,6 +60,8 @@ nvfetcher_bins_retired_aur_packages:
   - clifm-bin
   - clifm
   - walk
+  # AUR package for itchyny/mmv, now installed via nvfetcher pin.
+  - mmv-go-bin
   # Replaced by nvfetcher pins, or dropped entirely.
   - joshuto
   - joshuto-bin
@@ -185,3 +187,9 @@ nvfetcher_bins:
   - name: fff
     install: raw
     paths: [fff]
+  # mmv (itchyny/mmv, AUR mmv-go-bin): the release tarball wraps the binary
+  # in a versioned directory.
+  - name: mmv
+    install: flat_tar
+    include: "*/mmv"
+    paths: [mmv]
