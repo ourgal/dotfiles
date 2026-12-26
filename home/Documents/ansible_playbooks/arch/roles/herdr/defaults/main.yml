@@ -3,6 +3,9 @@ herdr_enabled: true
 herdr_user: "{{ ansible_facts.user_id }}"
 herdr_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
 herdr_service: herdr-server
+# Start helper installs the headless server with the desktop session env and
+# replaces an SSH-spawned server that owns the socket without a GUI display.
+herdr_start_script: "{{ herdr_unit_dir }}/herdr-server-start.sh"
 # nvfetcher_bins installs herdr into the user prefix (~/.local/bin).
 herdr_binary: "{{ ansible_facts.user_dir }}/.local/bin/herdr"
 # ly launches the Xorg session and imports DISPLAY/XAUTHORITY into the user

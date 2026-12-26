@@ -1,0 +1,75 @@
+#!/bin/sh
+# Start herdr server with the desktop session environment, replacing a server
+# that an SSH peer started before this user unit got a chance to run.
+# Rendered from herdr-server-start.sh.j2 by the arch herdr role.
+set -u
+
+HERDR_BIN={{ herdr_binary | quote }}
+GUI_ENV_KEYS='^(DISPLAY|XAUTHORITY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|SSH_AUTH_SOCK)='
+# A real local display (Xorg :N or Wayland); sshd without X11 forwarding sets
+# neither, so this distinguishes an SSH-spawned server from a desktop one.
+GUI_DISPLAY_RE='^(WAYLAND_DISPLAY=.+|DISPLAY=:[0-9]+)'
+WAIT_SECONDS=30
+STOP_WAIT_SECONDS=15
+
+# ly imports DISPLAY/XAUTHORITY into the user manager after default.target
+# jobs have started, so wait for it before starting the server. The unit's
+# Environment= lines act as a headless fallback when no graphical login exists.
+i=0
+until systemctl --user show-environment | grep -q '^DISPLAY='; do
+  i=$((i + 1))
+  [ "$i" -ge "$WAIT_SECONDS" ] && break
+  sleep 1
+done
+
+set -a
+eval "$(systemctl --user show-environment | grep -E "$GUI_ENV_KEYS")"
+set +a
+
+i=0
+until xrandr --query >/dev/null 2>&1; do
+  i=$((i + 1))
+  [ "$i" -ge "$WAIT_SECONDS" ] && break
+  sleep 1
+done
+
+uid=$(id -u)
+# Match only the server executable itself, not client TUIs, remote bridges,
+# plugins or ssh commands that mention herdr in their arguments.
+server_pid() {
+  for p in $(pgrep -u "$uid" -f "^${HERDR_BIN} server$"); do
+    # Ignore zombies (their cmdline lingers until the parent reaps them).
+    grep -q ') Z ' "/proc/$p/stat" 2>/dev/null && continue
+    printf '%s\n' "$p"
+    return 0
+  done
+  return 1
+}
+
+# A saved-machine SSH connection can start `herdr server` before the desktop
+# session is ready. Panes inherit the server's env, so stop that one process
+# gracefully and let this unit start a replacement with the GUI env. Keep saved
+# machines enabled: their background connections reconnect to the new server.
+attempt=0
+while [ "$attempt" -lt 3 ]; do
+  pid=$(server_pid || :)
+  [ -n "$pid" ] || break
+  if tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -qE "$GUI_DISPLAY_RE"; then
+    break
+  fi
+  attempt=$((attempt + 1))
+  "$HERDR_BIN" server stop 2>/dev/null || kill -TERM "$pid" 2>/dev/null || :
+  i=0
+  while server_pid >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ "$i" -ge "$STOP_WAIT_SECONDS" ] && break
+    sleep 1
+  done
+done
+
+# Never start a competing server alongside a healthy one.
+while "$HERDR_BIN" status server 2>/dev/null | grep -q '^status: running'; do
+  sleep 2
+done
+
+exec "$HERDR_BIN" server

@@ -12,6 +12,20 @@
     group: "{{ herdr_user }}"
     mode: "0755"
 
+- name: Install the herdr server start helper
+  become: true
+  become_user: "{{ herdr_user }}"
+  tags:
+    - config
+    - herdr
+  ansible.builtin.template:
+    src: herdr-server-start.sh.j2
+    dest: "{{ herdr_start_script }}"
+    owner: "{{ herdr_user }}"
+    group: "{{ herdr_user }}"
+    mode: "0755"
+  notify: Restart herdr server
+
 - name: Install the herdr server user service
   become: true
   become_user: "{{ herdr_user }}"
@@ -24,6 +38,7 @@
     owner: "{{ herdr_user }}"
     group: "{{ herdr_user }}"
     mode: "0644"
+  notify: Restart herdr server
 
 - name: Enable and start the herdr server user service
   become: true

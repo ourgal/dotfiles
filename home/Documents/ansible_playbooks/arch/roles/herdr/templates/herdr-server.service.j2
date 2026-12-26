@@ -15,9 +15,9 @@ ExecStartPre=/usr/bin/test -x {{ herdr_binary }}
 # Fallback for headless hosts where no graphical login ever happens.
 Environment=DISPLAY={{ herdr_display }}
 Environment=XAUTHORITY={{ herdr_xauth }}
-# ly imports DISPLAY/XAUTHORITY into the user manager at login, which happens
-# after the default.target jobs have already started. Wait up to 30s for it.
-ExecStart=/bin/sh -c 'i=0; until systemctl --user show-environment | grep -q "^DISPLAY="; do i=$((i + 1)); [ "$i" -ge 30 ] && break; sleep 1; done; set -a; eval "$(systemctl --user show-environment | grep -E "^(DISPLAY|XAUTHORITY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|SSH_AUTH_SOCK)=")"; set +a; i=0; until xrandr --query >/dev/null 2>&1; do i=$((i + 1)); [ "$i" -ge 30 ] && break; sleep 1; done; while {{ herdr_binary }} status server 2>/dev/null | grep -q "^status: running"; do sleep 2; done; exec {{ herdr_binary }} server'
+# The helper waits for the graphical session, imports its environment, and
+# replaces a server started by an SSH peer without a GUI display.
+ExecStart={{ herdr_start_script }}
 Restart=on-failure
 RestartSec=2
 
