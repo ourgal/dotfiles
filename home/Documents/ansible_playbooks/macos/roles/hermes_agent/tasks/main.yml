@@ -288,4 +288,9 @@
     argv: ["lsof", "-nP", "-iTCP:{{ hermes_agent_webapp_port }}", "-sTCP:LISTEN", "-t"]
   register: hermes_agent_webapp_listen
   changed_when: false
+  # `gateway restart --detach` returns before the replacement process binds
+  # the Webapp; poll instead of checking once.
   failed_when: hermes_agent_webapp_listen.rc != 0
+  until: hermes_agent_webapp_listen.rc == 0
+  retries: 60
+  delay: 2

@@ -323,6 +323,13 @@
     argv: ["ss", "-tlnH", "( sport = :{{ hermes_agent_webapp_port }} )"]
   register: hermes_agent_webapp_listen
   changed_when: false
+  # `gateway restart --detach` returns before the replacement process binds
+  # the Webapp; startup can take ~40s, so poll instead of checking once.
   failed_when: >-
     (hermes_agent_webapp_host ~ ':' ~ (hermes_agent_webapp_port | string)) not in
     hermes_agent_webapp_listen.stdout
+  until: >-
+    (hermes_agent_webapp_host ~ ':' ~ (hermes_agent_webapp_port | string)) in
+    hermes_agent_webapp_listen.stdout
+  retries: 60
+  delay: 2
