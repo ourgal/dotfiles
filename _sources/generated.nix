@@ -144,10 +144,10 @@
   };
   maki = {
     pname = "maki";
-    version = "0.8.2";
+    version = "0.8.3";
     src = fetchurl {
-      url = "https://github.com/tontinton/maki/releases/download/v0.8.2/maki-v0.8.2-x86_64-unknown-linux-musl.tar.gz";
-      sha256 = "sha256-58guuCIc3JEGYaOJkrA28OYIsxmEuB6r8yt/QFIkMtU=";
+      url = "https://github.com/tontinton/maki/releases/download/v0.8.3/maki-v0.8.3-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-hZIvEaWisyDd6AurLNBpMWtwDlfFhUdw4o1151pOK74=";
     };
   };
   oh-my-pi = {
@@ -184,26 +184,26 @@
   };
   seanime = {
     pname = "seanime";
-    version = "3.10.5";
+    version = "3.10.6";
     src = fetchurl {
-      url = "https://github.com/5rahim/seanime/releases/download/v3.10.5/seanime-3.10.5_Linux_x86_64.tar.gz";
-      sha256 = "sha256-GlWm6UVdmPGAp1and1x6SgeCiOxnN/Eogeo4L1yght0=";
+      url = "https://github.com/5rahim/seanime/releases/download/v3.10.6/seanime-3.10.6_Linux_x86_64.tar.gz";
+      sha256 = "sha256-asshp5k1XTpQQrGth2elEtYlOIPwhPOHHzH+BPcE/DY=";
     };
   };
   seanime_macos_arm64 = {
     pname = "seanime_macos_arm64";
-    version = "3.10.5";
+    version = "3.10.6";
     src = fetchurl {
-      url = "https://github.com/5rahim/seanime/releases/download/v3.10.5/seanime-3.10.5_MacOS_arm64.tar.gz";
-      sha256 = "sha256-xfPbdz+Bbf7uifZJsuAopM5Z2N9mtfMphYw4uTGvWt0=";
+      url = "https://github.com/5rahim/seanime/releases/download/v3.10.6/seanime-3.10.6_MacOS_arm64.tar.gz";
+      sha256 = "sha256-pkhqedWBDZmYrpYukIzq9bwsceSpSK4twhVYTrdh/4Q=";
     };
   };
   seanime_macos_x86_64 = {
     pname = "seanime_macos_x86_64";
-    version = "3.10.5";
+    version = "3.10.6";
     src = fetchurl {
-      url = "https://github.com/5rahim/seanime/releases/download/v3.10.5/seanime-3.10.5_MacOS_x86_64.tar.gz";
-      sha256 = "sha256-W/EdL6GEYKkNGBT+hZ1VneRLbx9eooxKLj0N/CTc2iY=";
+      url = "https://github.com/5rahim/seanime/releases/download/v3.10.6/seanime-3.10.6_MacOS_x86_64.tar.gz";
+      sha256 = "sha256-defYV2gkQ0GBpwi1Ossneor9n8sYvvBbFJ+Sx2p7TN0=";
     };
   };
   tuios = {
