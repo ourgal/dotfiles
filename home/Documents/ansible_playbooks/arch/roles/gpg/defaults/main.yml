@@ -1,0 +1,11 @@
+---
+gpg_enabled: true
+gpg_packages:
+  - gnupg
+  - pinentry
+# Arch's /usr/bin/pinentry dispatcher picks the best available GTK/Qt frontend
+# and supports ~/.config/pinentry/preexec hooks.
+gpg_pinentry_program: /usr/bin/pinentry
+gpg_agent_conf: /etc/gnupg/gpg-agent.conf
+gpg_tty_profile: /etc/profile.d/gpg-tty.sh
+gpg_tty_fish_conf: /etc/fish/conf.d/gpg-tty.fish

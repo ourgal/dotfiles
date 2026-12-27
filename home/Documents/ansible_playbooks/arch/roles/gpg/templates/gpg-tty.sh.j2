@@ -1,0 +1,10 @@
+# Supervised gpg-agent has no controlling TTY; refresh its startup TTY so
+# pinentry can prompt for smart-card PINs even from non-TTY callers.
+if command -v gpg >/dev/null 2>&1; then
+    _gpg_tty=$(tty 2>/dev/null)
+    if [ -n "$_gpg_tty" ]; then
+        export GPG_TTY="$_gpg_tty"
+        gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
+    fi
+    unset _gpg_tty
+fi

@@ -1,0 +1,75 @@
+---
+- name: Install gnupg and pinentry
+  become: true
+  tags:
+    - pkg
+    - gpg
+  community.general.pacman:
+    name: "{{ gpg_packages }}"
+    state: present
+
+- name: Create /etc/gnupg
+  become: true
+  tags:
+    - config
+    - gpg
+  ansible.builtin.file:
+    path: /etc/gnupg
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# GnuPG reads sysconfdir/gpg-agent.conf before ~/.gnupg/gpg-agent.conf, so this
+# applies to every user and shell; a user config can still override it.
+- name: Configure the system-wide pinentry program
+  become: true
+  tags:
+    - config
+    - gpg
+  ansible.builtin.copy:
+    dest: "{{ gpg_agent_conf }}"
+    content: |
+      pinentry-program {{ gpg_pinentry_program }}
+    owner: root
+    group: root
+    mode: "0644"
+
+# Supervised gpg-agent has no controlling TTY. Refresh its startup TTY from
+# every login shell so pinentry can prompt for smart-card PINs regardless of
+# which shell or application invoked gpg.
+- name: Install the POSIX login shell GPG_TTY hook
+  become: true
+  tags:
+    - config
+    - gpg
+  ansible.builtin.template:
+    src: gpg-tty.sh.j2
+    dest: "{{ gpg_tty_profile }}"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create /etc/fish/conf.d
+  become: true
+  tags:
+    - config
+    - gpg
+  ansible.builtin.file:
+    path: /etc/fish/conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the system-wide fish GPG_TTY hook
+  become: true
+  tags:
+    - config
+    - gpg
+  ansible.builtin.template:
+    src: gpg-tty.fish.j2
+    dest: "{{ gpg_tty_fish_conf }}"
+    owner: root
+    group: root
+    mode: "0644"

@@ -11,10 +11,18 @@ enable-ssh-support
 {{ end -}}
 grab
 
+{{ if ne (dig "osRelease" "id" "" .chezmoi) "arch" -}}
 {{ if and (eq .chezmoi.os "darwin") (lookPath "pinentry-mac") -}}
 pinentry-program {{ lookPath "pinentry-mac" }}
 {{ else if lookPath "pinentry-gtk-2" -}}
 pinentry-program {{ lookPath "pinentry-gtk-2" }}
+{{ else if lookPath "pinentry-gtk" -}}
+# Arch's pinentry package ships the GTK2/3 frontend as pinentry-gtk.
+pinentry-program {{ lookPath "pinentry-gtk" }}
+{{ else if lookPath "pinentry-qt" -}}
+pinentry-program {{ lookPath "pinentry-qt" }}
 {{ else if lookPath "pinentry-tty" -}}
 pinentry-program {{ lookPath "pinentry-tty" }}
 {{ end -}}
+{{ end -}}
+# On Arch, the gpg role owns pinentry-program in /etc/gnupg/gpg-agent.conf.

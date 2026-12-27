@@ -224,6 +224,9 @@
       when: (fingerprint_enabled | default(true) | bool) and ansible_facts.hostname == "surface"
     - role: ssh_agent
       when: ssh_agent_enabled | default(true) | bool
+    # System-wide pinentry and GPG_TTY hooks for smart-card unlock.
+    - role: gpg
+      when: gpg_enabled | default(true) | bool
     - role: syncthing
       when: syncthing_enabled | default(true) | bool
     - role: kdeconnect
