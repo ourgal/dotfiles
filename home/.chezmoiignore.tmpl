@@ -801,6 +801,15 @@ Library/Deskflow/*
 {{ end -}}
 {{ end -}}
 # ]]]
+# [[[ calibre
+{{ if lookPath "calibre" -}}
+{{ if eq .chezmoi.os "linux" "android" -}}
+!.config/calibre/
+!.config/calibre/gui.py.json
+!.config/calibre/save_to_disk.py.json
+{{ end -}}
+{{ end -}}
+# ]]]
 # [[[ pip
 {{ if lookPath "pip" -}}
 {{ if eq .chezmoi.os "windows" -}}

@@ -1,0 +1,13 @@
+{{- /*{ chezmoi:modify-template */ -}}
+{{- $cfg := dict -}}
+{{- if .chezmoi.stdin -}}
+{{- $cfg = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- $kavita_template := "{series:'re(ifempty($,field('title')),':',' -')'}/{series:'re(ifempty($,field('title')),':',' -')'}{series_index:0>2s| - |}" -}}
+{{- $ok := and (eq (index $cfg "template") $kavita_template) (eq (index $cfg "save_cover") false) (eq (index $cfg "update_metadata") true) (eq (index $cfg "write_opf") false) -}}
+{{- if $ok -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- $cfg = $cfg | setValueAtPath "template" $kavita_template | setValueAtPath "save_cover" false | setValueAtPath "update_metadata" true | setValueAtPath "write_opf" false -}}
+{{- $cfg | toPrettyJson -}}
+{{- end -}}

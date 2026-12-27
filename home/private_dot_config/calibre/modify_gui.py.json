@@ -1,0 +1,13 @@
+{{- /*{ chezmoi:modify-template */ -}}
+{{- $gui := dict -}}
+{{- if .chezmoi.stdin -}}
+{{- $gui = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- $no_anim := and (hasKey $gui "disable_animations") (eq (index $gui "disable_animations") true) -}}
+{{- $dark := and (hasKey $gui "color_palette") (eq (index $gui "color_palette") "dark") -}}
+{{- if and $no_anim $dark -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- $gui = $gui | setValueAtPath "disable_animations" true | setValueAtPath "color_palette" "dark" -}}
+{{- $gui | toPrettyJson -}}
+{{- end -}}
