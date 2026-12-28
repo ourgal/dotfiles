@@ -9,6 +9,7 @@
     nvfetcher_asset: >-
       {{ nvfetcher_bins_cache_dir }}/{{ nvfetcher_source.src.url.split('/') | last }}
     nvfetcher_marker: "{{ nvfetcher_source.version }}|{{ nvfetcher_source.src.sha256 }}"
+    nvfetcher_bins_stage_dir: "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}-stage"
   tags: "{{ nvfetcher_bins_tags }}"
 
 - name: Check the installed {{ binary.name }} marker
@@ -72,12 +73,34 @@
       retries: 3
       delay: 5
 
+    - name: Prepare the {{ binary.name }} staging directory
+      # Overwriting a running executable in place fails with ETXTBSY
+      # ("Text file busy"), so every install mode stages into the cache
+      # and moves files over their destinations with an atomic rename.
+      ansible.builtin.file:
+        path: "{{ nvfetcher_bins_stage_dir }}"
+        state: absent
+
+    - name: Create the {{ binary.name }} staging directory
+      ansible.builtin.file:
+        path: "{{ nvfetcher_bins_stage_dir }}"
+        state: directory
+        mode: '0700'
+
     - name: Extract {{ binary.name }} from a tarball
       when: binary.install == 'flat_tar'
       ansible.builtin.command:
         cmd: >-
-          tar -xf "{{ nvfetcher_asset }}" -C "{{ nvfetcher_bins_bin_dir }}"
-          --overwrite --transform='s:.*/::' --wildcards "{{ binary.include }}"
+          tar -xf "{{ nvfetcher_asset }}" -C "{{ nvfetcher_bins_stage_dir }}"
+          --transform='s:.*/::' --wildcards "{{ binary.include }}"
+      changed_when: true
+
+    - name: Install {{ binary.name }} staged executables
+      when: binary.install == 'flat_tar'
+      ansible.builtin.shell: |
+        set -e
+        cd "{{ nvfetcher_bins_stage_dir }}"
+        find . -mindepth 1 -type f -exec mv -f {} "{{ nvfetcher_bins_bin_dir }}/" \;
       changed_when: true
 
     - name: Ensure the {{ binary.name }} data directory exists
@@ -124,12 +147,24 @@
         mode: '0755'
         remote_src: true
 
-    - name: Extract the {{ binary.name }} bundle into libexec
+    - name: Extract the {{ binary.name }} bundle into the staging directory
       when: binary.install == 'dir'
       ansible.builtin.command:
         cmd: >-
-          tar -xf "{{ nvfetcher_asset }}" -C "{{ nvfetcher_bins_libexec_dir }}"
-          --overwrite --wildcards "{{ binary.include }}"
+          tar -xf "{{ nvfetcher_asset }}" -C "{{ nvfetcher_bins_stage_dir }}"
+          --wildcards "{{ binary.include }}"
+      changed_when: true
+
+    - name: Install the {{ binary.name }} staged bundle files
+      when: binary.install == 'dir'
+      ansible.builtin.shell: |
+        set -e
+        cd "{{ nvfetcher_bins_stage_dir }}"
+        find . -mindepth 1 \( -type f -o -type l \) -print | while IFS= read -r f; do
+          dest="{{ nvfetcher_bins_libexec_dir }}/${f#./}"
+          mkdir -p "$(dirname "$dest")"
+          mv -f "$f" "$dest"
+        done
       changed_when: true
 
     - name: Link the {{ binary.name }} executable
@@ -143,8 +178,10 @@
     - name: Extract {{ binary.name }} members from the zip
       when: binary.install == 'zip'
       ansible.builtin.shell: |
-        unzip -p "{{ nvfetcher_asset }}" "{{ item.src }}" > "{{ nvfetcher_bins_bin_dir }}/{{ item.dest }}"
-        chmod 0755 "{{ nvfetcher_bins_bin_dir }}/{{ item.dest }}"
+        set -e
+        unzip -p "{{ nvfetcher_asset }}" "{{ item.src }}" > "{{ nvfetcher_bins_stage_dir }}/{{ item.dest }}"
+        chmod 0755 "{{ nvfetcher_bins_stage_dir }}/{{ item.dest }}"
+        mv -f "{{ nvfetcher_bins_stage_dir }}/{{ item.dest }}" "{{ nvfetcher_bins_bin_dir }}/{{ item.dest }}"
       loop: "{{ binary.files }}"
       changed_when: true
 
@@ -181,14 +218,33 @@
         state: directory
         mode: '0755'
 
-    - name: Install the {{ binary.name }} deb payload
+    - name: Create the {{ binary.name }} deb payload staging directory
+      when: binary.install == 'deb'
+      ansible.builtin.file:
+        path: "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}/payload"
+        state: directory
+        mode: '0700'
+
+    - name: Unpack the {{ binary.name }} deb payload into staging
       when: binary.install == 'deb'
       ansible.builtin.command:
         cmd: >-
           bsdtar -xf "{{ nvfetcher_bins_deb_data.files[0].path }}"
-          -C "{{ binary.deb_dest | default(nvfetcher_bins_prefix) }}"
+          -C "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}/payload"
           --strip-components={{ binary.deb_strip | default(1) }}
           {{ (binary.deb_paths | default([])) | join(' ') }}
+      changed_when: true
+
+    - name: Install the {{ binary.name }} staged deb payload
+      when: binary.install == 'deb'
+      ansible.builtin.shell: |
+        set -e
+        cd "{{ nvfetcher_bins_cache_dir }}/{{ binary.name }}/payload"
+        find . -mindepth 1 \( -type f -o -type l \) -print | while IFS= read -r f; do
+          dest="{{ binary.deb_dest | default(nvfetcher_bins_prefix) }}/${f#./}"
+          mkdir -p "$(dirname "$dest")"
+          mv -f "$f" "$dest"
+        done
       changed_when: true
 
     - name: Give the {{ binary.name }} desktop entry a category
@@ -218,6 +274,16 @@
         content: "{{ nvfetcher_marker }}\n"
         dest: "{{ nvfetcher_bins_data_dir }}/{{ binary.name }}/version"
         mode: '0644'
+
+    - name: Flag a seanime binary update for its service
+      when: binary.name == 'seanime'
+      ansible.builtin.set_fact:
+        nvfetcher_bins_seanime_binary_changed: true
+
+    - name: Remove the {{ binary.name }} staging directory
+      ansible.builtin.file:
+        path: "{{ nvfetcher_bins_stage_dir }}"
+        state: absent
 
     - name: Remove the {{ binary.name }} download
       ansible.builtin.file:

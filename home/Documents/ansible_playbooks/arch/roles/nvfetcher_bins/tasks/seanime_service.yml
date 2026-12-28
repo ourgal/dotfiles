@@ -40,10 +40,13 @@
     mode: '0644'
   register: nvfetcher_bins_seanime_dropin
 
-- name: Restart seanime when its unit changes
+- name: Restart seanime when its unit or binary changes
   when:
     - nvfetcher_bins_systemd.stat.exists
-    - nvfetcher_bins_seanime_unit.changed or nvfetcher_bins_seanime_dropin.changed
+    - >-
+      nvfetcher_bins_seanime_unit.changed or
+      nvfetcher_bins_seanime_dropin.changed or
+      (nvfetcher_bins_seanime_binary_changed | default(false) | bool)
   ansible.builtin.systemd_service:
     scope: user
     name: seanime.service
