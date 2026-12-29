@@ -11,8 +11,9 @@
         },
         "fonts_config": {
             "fonts": [
-                "noto-fonts-cjk",
-                "noto-fonts-emoji"
+                "noto-fonts",
+                "noto-fonts-emoji",
+                "noto-fonts-cjk"
             ]
         },
         "power_management_config": {
@@ -45,7 +46,7 @@
                         "fs_type": "fat32",
                         "mount_options": [],
                         "mountpoint": "/boot",
-                        "obj_id": "37dfd265-201b-4918-aa91-23290bf1e10f",
+                        "obj_id": "6bdced34-e920-467e-92f6-256b8542b11f",
                         "size": {
                             "sector_size": {
                                 "unit": "B",
@@ -91,7 +92,7 @@
                             "compress=zstd"
                         ],
                         "mountpoint": null,
-                        "obj_id": "edf8a717-7e43-4559-96c3-943b62591c2d",
+                        "obj_id": "b931f420-6f28-48a7-bc5a-9afc97e3eca2",
                         "size": {
                             "sector_size": {
                                 "unit": "B",
@@ -142,6 +143,7 @@
                 "http://mirrors.zju.edu.cn/archlinux/$repo/os/$arch",
                 "http://mirror.lzu.edu.cn/archlinux/$repo/os/$arch",
                 "https://mirrors.xjtu.edu.cn/archlinux/$repo/os/$arch",
+                "https://mirrors.sjtug.sjtu.edu.cn/archlinux/$repo/os/$arch",
                 "http://mirrors.bfsu.edu.cn/archlinux/$repo/os/$arch",
                 "https://mirrors.bfsu.edu.cn/archlinux/$repo/os/$arch",
                 "http://mirrors.nju.edu.cn/archlinux/$repo/os/$arch",
@@ -166,23 +168,21 @@
     },
     "ntp": true,
     "packages": [
-        "openssh"
+        "openssh",
+        "vim",
+        "btop"
     ],
     "pacman_config": {
         "color": true,
         "parallel_downloads": 5
     },
     "profile_config": {
-        "gfx_driver": "AMD / ATI (open-source)",
-        "greeter": "ly",
+        "gfx_driver": null,
+        "greeter": null,
         "profile": {
-            "custom_settings": {
-                "Qtile": {}
-            },
-            "details": [
-                "Qtile"
-            ],
-            "main": "Desktop"
+            "custom_settings": {},
+            "details": [],
+            "main": "Minimal"
         }
     },
     "script": null,
