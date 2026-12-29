@@ -12,10 +12,14 @@ niri_terminal: foot
 # home-directory part of yami's installer; yami's install.sh prompts for the
 # sudo password itself and rewrites other apps' configs, which Ansible and
 # chezmoi already own here.
-yami_version: 3.1.0
-yami_release_url: "https://github.com/Trendorin/yami/releases/download/v{{ yami_version }}/yami-{{ yami_version }}-x86_64-linux.tar.gz"
-# sha256 of the release archive (same value as yami's packaging/arch/PKGBUILD).
-yami_release_sha256: c5a5a8f420a2d6dbc640ad35e108b9d4adb4b28e7d721302cc1ae2f8aabc84b4
+# Version and sha256 come from the shared nvfetcher pin, refreshed daily by
+# .github/workflows/nvfetcher.yaml. Ansible only consumes generated.json.
+yami_sources: "{{ ansible_facts.user_dir }}/.local/share/chezmoi/_sources/generated.json"
+yami_pin: "{{ (lookup('file', yami_sources) | from_json)['yami'] }}"
+yami_version: "{{ yami_pin.version }}"
+yami_release_url: "{{ yami_pin.src.url }}"
+# Hex sha256 of the release archive, derived from nvfetcher's SRI digest.
+yami_release_sha256: "{{ yami_pin.src.sha256 | sri_sha256_hex }}"
 yami_release_name: "yami-{{ yami_version }}-x86_64-linux"
 yami_bin_dir: "{{ niri_user_dir }}/.local/bin"
 yami_data_dir: "{{ niri_user_dir }}/.local/share"

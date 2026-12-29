@@ -230,4 +230,12 @@
       sha256 = "sha256-ANJVXQzD1c7nH4lyT1cVDj68TtHDj6naeAI+dnRNvTs=";
     };
   };
+  yami = {
+    pname = "yami";
+    version = "4.0.0";
+    src = fetchurl {
+      url = "https://github.com/Trendorin/yami/releases/download/v4.0.0/yami-4.0.0-x86_64-linux.tar.gz";
+      sha256 = "sha256-3fMv4xspunsC8YvbwU5OVLau6comTDTtvW/fHhldX5c=";
+    };
+  };
 }
