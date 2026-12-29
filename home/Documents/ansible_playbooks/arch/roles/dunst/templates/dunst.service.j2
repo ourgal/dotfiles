@@ -8,7 +8,7 @@ Environment=DISPLAY={{ dunst_display }}
 Environment=XAUTHORITY={{ dunst_xauth }}
 # yami-shell serves org.freedesktop.Notifications itself in niri and dunst is
 # X11-only: do not start underneath the shell or in a Wayland session.
-ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != wayland ]'
+ExecCondition=/bin/sh -c 'if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 1; fi; [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" = x11 ]'
 ExecStart=/usr/bin/dunst
 Restart=on-failure
 RestartSec=2

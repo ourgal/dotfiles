@@ -5,6 +5,10 @@ After=graphical-session.target
 [Service]
 Type=simple
 Environment=DISPLAY={{ fcitx5_display }}
+# Skip cleanly when the host has no graphical session (e.g. tty-only/headless).
+# An ExecCondition skip does not mark the unit failed, so Restart=on-failure
+# does not enter a restart loop waiting for a display that will not appear.
+ExecCondition=/bin/sh -c 'case "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" in x11|wayland) exit 0;; *) exit 1;; esac'
 # ly starts the user session before the Xauthority cookie is usable. Without
 # this gate fcitx5 loads classicui with no X connection, so no candidate window
 # appears until the service is restarted manually.
