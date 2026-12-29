@@ -94,7 +94,7 @@
   ansible.builtin.shell:
     cmd: |
       if /usr/bin/pgrep -u "$(id -u)" -x yami-shell >/dev/null 2>&1; then exit 0; fi
-      [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" = wayland ]
+      [ "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" != x11 ]
   register: wallpaper_session_owned
   changed_when: false
   failed_when: false

@@ -54,6 +54,21 @@
     group: "{{ fcitx5_user }}"
     mode: "0644"
 
+- name: Check for a graphical session on the host
+  tags:
+    - service
+    - fcitx5
+  ansible.builtin.shell:
+    cmd: |
+      case "$(/usr/bin/loginctl show-session "$(/usr/bin/loginctl show-user "$(id -un)" -p Display --value 2>/dev/null)" -p Type --value 2>/dev/null)" in
+        x11|wayland) exit 0 ;;
+        *) exit 1 ;;
+      esac
+  register: fcitx5_display_available
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: Enable and start the fcitx5 user service
   become: true
   become_user: "{{ fcitx5_user }}"
@@ -64,7 +79,9 @@
     scope: user
     name: "{{ fcitx5_service }}.service"
     enabled: true
-    state: started
+    # Keep it enabled for the next graphical login, but stop it when the host
+    # has no display server so the role does not fail on a tty-only session.
+    state: "{{ 'started' if fcitx5_display_available.rc == 0 else 'stopped' }}"
     daemon_reload: true
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.user_uid }}"
@@ -92,6 +109,16 @@
     - fcitx5
     - rime
     - download
+
+- name: Create the Rime user directory
+  ansible.builtin.file:
+    path: "{{ fcitx5_rime_user_dir }}"
+    state: directory
+    mode: "0755"
+  when: fcitx5_sbsrf | bool
+  tags:
+    - fcitx5
+    - rime
 
 # *.custom.yaml belongs to chezmoi; the upstream multi-schema copy must not
 # overwrite it. `unarchive` puts extra_opts before the archive path, which
