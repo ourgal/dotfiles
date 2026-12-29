@@ -14,7 +14,7 @@
     # roles/<name>/defaults/main.yml (role defaults are not in scope here) and
     # the unit names mirror the same files.
     arch_off_system_units:
-      - { gate: autorandr_enabled, default: true, units: [autorandr.service] }
+      - { gate: autorandr_enabled, default: false, units: [autorandr.service] }
       - { gate: mihomo_enabled, default: true, units: [mihomo] }
       - { gate: miryoku_enabled, default: true, units: [kanata, kmonad] }
       - { gate: pcscd_enabled, default: true, units: [pcscd.service, pcscd.socket] }
@@ -31,18 +31,18 @@
     arch_off_user_units:
       - { gate: battery_notify_enabled, default: true, units: [battery-low-notify.timer, battery-low-notify.service] }
       - { gate: niri_touch_rotate_service_enabled, default: true, units: [iio-niri.service] }
-      - { gate: cozytile_session_enabled, default: true, units: [cozytile-session.service] }
-      - { gate: dwmblocks_enabled, default: true, units: [dwmblocks.service] }
-      - { gate: dunst_enabled, default: true, units: [dunst.service] }
+      - { gate: cozytile_session_enabled, default: false, units: [cozytile-session.service] }
+      - { gate: dwmblocks_enabled, default: false, units: [dwmblocks.service] }
+      - { gate: dunst_enabled, default: false, units: [dunst.service] }
       - { gate: fcitx5_enabled, default: true, units: [fcitx5.service] }
       - { gate: gnome_keyring_enabled, default: false, units: [gnome-keyring-daemon.service, gnome-keyring-daemon.socket] }
       - { gate: herdr_enabled, default: true, units: [herdr-server.service] }
       - { gate: kdeconnect_enabled, default: false, units: [kdeconnectd.service] }
-      - { gate: redshift_enabled, default: true, units: [redshift.service, geoclue-agent.service] }
+      - { gate: redshift_enabled, default: false, units: [redshift.service, geoclue-agent.service] }
       - { gate: ssh_agent_enabled, default: true, units: [ssh-agent.socket] }
       - { gate: syncthing_enabled, default: true, units: [syncthing.service] }
       - { gate: tmux_server_enabled, default: true, units: [tmux-server.service] }
-      - { gate: wallpaper_enabled, default: true, units: [wallpaper-rotate.timer, wallpaper-rotate.service] }
+      - { gate: wallpaper_enabled, default: false, units: [wallpaper-rotate.timer, wallpaper-rotate.service] }
   pre_tasks:
     # secrets.sops.yml is not named after an inventory group, so the sops vars
     # plugin never loads it; decrypt it explicitly (as playbooks/ai.yml does)

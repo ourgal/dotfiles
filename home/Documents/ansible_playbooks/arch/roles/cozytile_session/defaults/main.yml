@@ -1,6 +1,7 @@
 ---
-cozytile_session_enabled: true
-# Enable alongside [my.modules.qtile].cozytile = true in chezmoi data.
+cozytile_session_enabled: false
+# Off: niri+yami owns the desktop. Enable alongside
+# [my.modules.qtile].cozytile = true in chezmoi data to restore the X11 stack.
 cozytile_session_user: "{{ ansible_facts.user_id }}"
 cozytile_session_unit_dir: "{{ ansible_facts.user_dir }}/.config/systemd/user"
 cozytile_session_unit: cozytile-session
