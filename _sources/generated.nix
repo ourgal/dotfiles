@@ -160,10 +160,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.8.16";
+    version = "19.9.0";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.8.16/omp-linux-x64";
-      sha256 = "sha256-mKQbkZz0eVfYtpvAi0YWuj/xJjyyxUFi2mtWLzLjWPc=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.9.0/omp-linux-x64";
+      sha256 = "sha256-Vn6PrvSXYRJeisbg5sArKZwso42daW8VHRMNpNV30UI=";
     };
   };
   pi-coding-agent = {
@@ -232,10 +232,10 @@
   };
   yami = {
     pname = "yami";
-    version = "4.0.0";
+    version = "4.0.1";
     src = fetchurl {
-      url = "https://github.com/Trendorin/yami/releases/download/v4.0.0/yami-4.0.0-x86_64-linux.tar.gz";
-      sha256 = "sha256-3fMv4xspunsC8YvbwU5OVLau6comTDTtvW/fHhldX5c=";
+      url = "https://github.com/Trendorin/yami/releases/download/v4.0.1/yami-4.0.1-x86_64-linux.tar.gz";
+      sha256 = "sha256-5ht+2UgGBHTzCYKg2Wfpeb+sa2Dc3X3ROxUzU0SqcDg=";
     };
   };
 }
