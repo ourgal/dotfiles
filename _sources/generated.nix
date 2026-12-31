@@ -160,10 +160,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.9.0";
+    version = "19.9.1";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.9.0/omp-linux-x64";
-      sha256 = "sha256-Vn6PrvSXYRJeisbg5sArKZwso42daW8VHRMNpNV30UI=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-linux-x64";
+      sha256 = "sha256-Wmw03WxEuCNZLbbh0BgU5vqhNQyjeJ2+gAq/T/bqbkY=";
     };
   };
   pi-coding-agent = {
@@ -216,10 +216,10 @@
   };
   tuios = {
     pname = "tuios";
-    version = "0.13.3";
+    version = "0.14.0";
     src = fetchurl {
-      url = "https://github.com/Gaurav-Gosain/tuios/releases/download/v0.13.3/tuios_0.13.3_Linux_x86_64.tar.gz";
-      sha256 = "sha256-e/Z5vzXFWF9PSiGqP56aJwxRQ/GcbAwVyFHkyxSeckw=";
+      url = "https://github.com/Gaurav-Gosain/tuios/releases/download/v0.14.0/tuios_0.14.0_Linux_x86_64.tar.gz";
+      sha256 = "sha256-v07Wwr8ReMSKBP+mlbH9lNDb3aOVpAwYBYvyOuyIdKU=";
     };
   };
   walk = {
