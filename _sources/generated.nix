@@ -104,10 +104,10 @@
   };
   handy = {
     pname = "handy";
-    version = "0.10.3";
+    version = "0.10.4";
     src = fetchurl {
-      url = "https://github.com/cjpais/Handy/releases/download/v0.10.3/Handy_0.10.3_amd64.deb";
-      sha256 = "sha256-E+UN46TdQ7kXQmWdMy83l782UWlESCa8fA5/wZLDVQ4=";
+      url = "https://github.com/cjpais/Handy/releases/download/v0.10.4/Handy_0.10.4_amd64.deb";
+      sha256 = "sha256-VXdJNhGyxE0rLGEdJqWUxUPjUj7qDQsr3dVbMwwfp5o=";
     };
   };
   herdr = {
@@ -160,10 +160,10 @@
   };
   oh-my-pi = {
     pname = "oh-my-pi";
-    version = "19.9.1";
+    version = "19.9.2";
     src = fetchurl {
-      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-linux-x64";
-      sha256 = "sha256-Wmw03WxEuCNZLbbh0BgU5vqhNQyjeJ2+gAq/T/bqbkY=";
+      url = "https://github.com/can1357/oh-my-pi/releases/download/v19.9.2/omp-linux-x64";
+      sha256 = "sha256-c2GQBwJ1pJgNJ+WV/2PLajleTuk4+NKrZN/wlQcIgB8=";
     };
   };
   pi-coding-agent = {
